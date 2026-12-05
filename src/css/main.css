@@ -3631,3 +3631,24 @@ body.map-page {
         grid-template-columns: 1fr;
     }
 }
+
+/* ===== Hoạt động của nhóm (lịch 7 ngày) & giao diện thành viên ===== */
+.gm-act-form { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; }
+.gm-act-form-foot { display: flex; gap: 10px; margin-top: 10px; align-items: center; }
+.gm-act-form-foot .form-control { flex: 1; }
+.gm-week { display: flex; flex-direction: column; gap: 8px; }
+.gm-day { display: flex; gap: 12px; border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 12px; }
+.gm-day.has-items { border-color: var(--accent-teal); }
+.gm-day-head { display: flex; flex-direction: column; min-width: 78px; font-size: 13px; }
+.gm-day-head span { color: var(--text-muted); font-size: 12px; }
+.gm-day-body { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.gm-day-empty { font-size: 13px; color: var(--text-muted); padding: 4px 0; }
+.gm-act { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.gm-act-title { font-weight: 600; font-size: 14px; }
+.gm-act-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.gm-desc { font-size: 14px; line-height: 1.6; margin: 0; }
+@media (max-width: 600px) {
+    .gm-day { flex-direction: column; gap: 6px; }
+    .gm-day-head { flex-direction: row; gap: 8px; align-items: baseline; }
+    .gm-act-form-foot { flex-direction: column; align-items: stretch; }
+}

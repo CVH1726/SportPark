@@ -111,11 +111,11 @@
              KHU VỰC 2: QUẢN LÝ NHÓM (ĐÃ TẠO & ĐÃ THAM GIA)
              ================================================================== -->
         <section id="groupManageSection" class="hidden">
-            <!-- Phần A: Nhóm do chính bạn tạo -->
+            <!-- Phần A: Nhóm bạn đã tạo -->
             <div class="manage-section-box">
                 <div class="manage-section-header">
                     <h2 class="manage-section-title">
-                        <i class="fa-solid fa-pen-to-square" style="color: var(--accent-orange);"></i> Nhóm Do Bạn Tạo
+                        <i class="fa-solid fa-pen-to-square" style="color: var(--accent-orange);"></i> Nhóm Bạn Đã Tạo
                     </h2>
                     <button type="button" class="btn-primary" onclick="openGroupModal()">
                         <i class="fa-solid fa-plus"></i> Tạo Nhóm Mới
@@ -227,6 +227,7 @@
                 <button type="button" class="mg-tab-btn active" id="gmTabOverview" onclick="switchGroupManageTab('overview')"><i class="fa-solid fa-chart-pie"></i> Tổng quan</button>
                 <button type="button" class="mg-tab-btn" id="gmTabRequests" onclick="switchGroupManageTab('requests')"><i class="fa-solid fa-user-check"></i> Yêu cầu tham gia <span class="mg-tab-count" id="gmReqCount">0</span></button>
                 <button type="button" class="mg-tab-btn" id="gmTabMembers" onclick="switchGroupManageTab('members')"><i class="fa-solid fa-user-group"></i> Thành viên <span class="mg-tab-count" id="gmMemCount">0</span></button>
+                <button type="button" class="mg-tab-btn" id="gmTabActivities" onclick="switchGroupManageTab('activities')"><i class="fa-solid fa-calendar-days"></i> Hoạt động <span class="mg-tab-count" id="gmActCount">0</span></button>
                 <button type="button" class="mg-tab-btn" id="gmTabAnnounce" onclick="switchGroupManageTab('announce')"><i class="fa-solid fa-bullhorn"></i> Thông báo</button>
                 <button type="button" class="mg-tab-btn" id="gmTabSettings" onclick="switchGroupManageTab('settings')"><i class="fa-solid fa-gear"></i> Cài đặt nhóm</button>
             </div>
@@ -249,6 +250,24 @@
                     </select>
                 </div>
                 <div class="mg-list" id="gmMemberList"></div>
+            </div>
+
+            <!-- Tab: Hoạt động (lịch 7 ngày sắp tới) -->
+            <div id="gmPanelActivities" class="hidden">
+                <div class="gm-act-form">
+                    <div class="mg-section-title" style="margin-bottom: 10px;"><i class="fa-solid fa-plus" style="color: var(--accent-orange);"></i> Thêm hoạt động cho nhóm</div>
+                    <input type="text" id="gmActTitle" class="form-control" placeholder="Tên hoạt động (VD: Buổi chạy sáng hồ Bảy Mẫu)" maxlength="80">
+                    <div class="form-grid-2" style="margin-top: 10px;">
+                        <input type="date" id="gmActDate" class="form-control">
+                        <input type="text" id="gmActTime" class="form-control" placeholder="Giờ (VD: 06:00 - 07:30)">
+                    </div>
+                    <div class="gm-act-form-foot">
+                        <input type="text" id="gmActPlace" class="form-control" placeholder="Địa điểm (mặc định: công viên của nhóm)">
+                        <button type="button" class="btn-save" onclick="addGroupActivity()"><i class="fa-solid fa-plus"></i> Thêm</button>
+                    </div>
+                </div>
+                <div class="mg-section-title" style="margin: 16px 0 10px;"><i class="fa-solid fa-calendar-week" style="color: var(--accent-teal);"></i> 7 ngày sắp tới</div>
+                <div id="gmActWeek"></div>
             </div>
 
             <!-- Tab: Thông báo -->
@@ -339,6 +358,49 @@
         </div>
     </div>
 
+    <!-- Modal nhóm đã tham gia (giao diện dành cho thành viên: chỉ xem) -->
+    <div class="modal-overlay hidden" id="joinedGroupModal" onclick="closeJoinedGroupOnBackdrop(event)">
+        <div class="modal-box manage-modal-box group-manage-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-user-group" style="color: var(--accent-teal);"></i> <span id="jmTitle"></span></h3>
+                <button type="button" onclick="closeJoinedGroup()" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="mg-status-card">
+                <div class="mg-status-row">
+                    <div class="mg-status-left">
+                        <span class="mg-pill">Thành viên</span>
+                        <span><i class="fa-solid fa-user-group"></i> <strong id="jmCountText"></strong> thành viên</span>
+                    </div>
+                    <button type="button" class="btn-danger-outline" onclick="leaveGroupFromMemberView()"><i class="fa-solid fa-right-from-bracket"></i> Rời nhóm</button>
+                </div>
+            </div>
+
+            <div class="mg-tabs">
+                <button type="button" class="mg-tab-btn active" id="jmTabOverview" onclick="switchJoinedTab('overview')"><i class="fa-solid fa-chart-pie"></i> Tổng quan</button>
+                <button type="button" class="mg-tab-btn" id="jmTabMembers" onclick="switchJoinedTab('members')"><i class="fa-solid fa-user-group"></i> Thành viên <span class="mg-tab-count" id="jmMemCount">0</span></button>
+                <button type="button" class="mg-tab-btn" id="jmTabActivities" onclick="switchJoinedTab('activities')"><i class="fa-solid fa-calendar-days"></i> Hoạt động <span class="mg-tab-count" id="jmActCount">0</span></button>
+                <button type="button" class="mg-tab-btn" id="jmTabAnnounce" onclick="switchJoinedTab('announce')"><i class="fa-solid fa-bullhorn"></i> Thông báo</button>
+            </div>
+
+            <div id="jmPanelOverview"></div>
+            <div id="jmPanelMembers" class="hidden">
+                <div class="mg-toolbar" style="margin-bottom: 12px;">
+                    <input type="text" id="jmMemberSearch" class="form-control" placeholder="Tìm thành viên theo tên..." oninput="renderJoinedMembers()">
+                    <select id="jmMemberRole" class="form-control mg-select" onchange="renderJoinedMembers()">
+                        <option value="all">Tất cả vai trò</option>
+                        <option value="leader">Nhóm trưởng</option>
+                        <option value="deputy">Nhóm phó</option>
+                        <option value="member">Thành viên</option>
+                    </select>
+                </div>
+                <div class="mg-list" id="jmMemberList"></div>
+            </div>
+            <div id="jmPanelActivities" class="hidden"></div>
+            <div id="jmPanelAnnounce" class="hidden"></div>
+        </div>
+    </div>
+
     <!-- Khung chứa Footer, Modal và Toast dùng chung -->
     <div id="shared-footer"></div>
     <div id="shared-modals"></div>
@@ -394,6 +456,13 @@
                 ],
                 log: [
                     { text: "Chấp nhận Cao Thị Hồng vào nhóm", time: "2 tháng trước" }
+                ],
+                // Hoạt động của nhóm: offset = số ngày kể từ hôm nay (mẫu, sau này lấy từ API Spring Boot)
+                activities: [
+                    { id: 1, title: "Chạy bộ sáng quanh hồ Bảy Mẫu", offset: 1, time: "06:00 - 07:30", place: "Công viên Thống Nhất" },
+                    { id: 2, title: "Chạy tempo & giãn cơ tập thể", offset: 3, time: "17:30 - 19:00", place: "Công viên Thống Nhất" },
+                    { id: 3, title: "Giải chạy giao hữu 5km", offset: 6, time: "06:00 - 08:00", place: "Công viên Thống Nhất" },
+                    { id: 4, title: "Buổi chạy dài cuối tháng", offset: 12, time: "05:45 - 08:00", place: "Công viên Thống Nhất" }
                 ]
             }
         ];
@@ -723,6 +792,9 @@
                                 </div>
                             </div>
                             <div class="managed-item-actions">
+                                <button type="button" class="btn-success-outline" onclick="openJoinedGroup(${grp.id})">
+                                    <i class="fa-solid fa-eye"></i> Xem nhóm
+                                </button>
                                 <button type="button" class="btn-danger-outline" onclick="leaveJoinedGroup(${grp.id})">
                                     <i class="fa-solid fa-right-from-bracket"></i> Rời nhóm
                                 </button>
@@ -761,6 +833,7 @@
                 g.requests = g.requests || [];
                 g.announcements = g.announcements || [];
                 g.log = g.log || [];
+                g.activities = g.activities || [];
                 g.maxMembers = g.maxMembers || 50;
                 if (typeof g.recruiting !== "boolean") { g.recruiting = true; }
             }
@@ -776,6 +849,12 @@
             managingGroupId = groupId;
             const g = getManagingGroup();
             if (!g) { return; }
+            const dateInput = document.getElementById("gmActDate");
+            dateInput.min = gmISO(new Date());
+            dateInput.value = "";
+            document.getElementById("gmActTitle").value = "";
+            document.getElementById("gmActTime").value = "";
+            document.getElementById("gmActPlace").value = "";
             fillGroupEditForm(g);
             setGroupEditMode(false);
             document.getElementById("gmMemberSearch").value = "";
@@ -799,7 +878,7 @@
             if (tab !== "settings" && !document.getElementById("gmEditFields").disabled) {
                 cancelGroupEdit();
             }
-            ["overview", "requests", "members", "announce", "settings"].forEach(function (key) {
+            ["overview", "requests", "members", "activities", "announce", "settings"].forEach(function (key) {
                 const name = key.charAt(0).toUpperCase() + key.slice(1);
                 document.getElementById("gmPanel" + name).classList.toggle("hidden", key !== tab);
                 document.getElementById("gmTab" + name).classList.toggle("active", key === tab);
@@ -831,11 +910,13 @@
 
             document.getElementById("gmReqCount").innerText = g.requests.length;
             document.getElementById("gmMemCount").innerText = count;
+            document.getElementById("gmActCount").innerText = getUpcomingWeek(g.activities).total;
 
             renderGroupOverview(g);
             renderGroupRequests(g);
             renderGroupMemberList();
             renderGroupAnnouncements(g);
+            renderGroupActivities(g);
 
             renderManagedGroups();
             filterAndRenderGroups();
@@ -1127,6 +1208,281 @@
             const id = g.id;
             closeGroupManage();
             deleteCreatedGroup(id);
+        }
+
+        // ==================================================================
+        // HOẠT ĐỘNG CỦA NHÓM: danh sách 7 ngày sắp tới (dùng cho cả nhóm trưởng & thành viên)
+        // ==================================================================
+        const GM_WEEKDAY = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+
+        function gmISO(d) {
+            const m = String(d.getMonth() + 1).padStart(2, "0");
+            const day = String(d.getDate()).padStart(2, "0");
+            return d.getFullYear() + "-" + m + "-" + day;
+        }
+
+        function gmStartOfToday() {
+            const d = new Date();
+            d.setHours(0, 0, 0, 0);
+            return d;
+        }
+
+        // Hoạt động có thể lưu theo "offset" (số ngày từ hôm nay, dữ liệu mẫu) hoặc "date" (yyyy-mm-dd, do người dùng thêm)
+        function gmActivityDate(a) {
+            if (typeof a.offset === "number") {
+                const d = gmStartOfToday();
+                d.setDate(d.getDate() + a.offset);
+                return gmISO(d);
+            }
+            return a.date;
+        }
+
+        // Gom hoạt động theo từng ngày trong 7 ngày tới (hôm nay + 6 ngày tiếp theo)
+        function getUpcomingWeek(activities) {
+            const days = [];
+            let total = 0;
+            for (let i = 0; i < 7; i++) {
+                const d = gmStartOfToday();
+                d.setDate(d.getDate() + i);
+                const iso = gmISO(d);
+                const items = (activities || []).filter(function (a) { return gmActivityDate(a) === iso; })
+                    .sort(function (a, b) { return String(a.time).localeCompare(String(b.time)); });
+                total += items.length;
+                days.push({ date: d, iso: iso, label: i === 0 ? "Hôm nay" : (i === 1 ? "Ngày mai" : GM_WEEKDAY[d.getDay()]), items: items });
+            }
+            return { days: days, total: total };
+        }
+
+        function renderWeekHtml(g, canEdit) {
+            const week = getUpcomingWeek(g.activities);
+            const later = (g.activities || []).filter(function (a) { return gmActivityDate(a) > week.days[6].iso; }).length;
+            let html = `<div class="gm-week">` + week.days.map(function (day) {
+                const dd = String(day.date.getDate()).padStart(2, "0") + "/" + String(day.date.getMonth() + 1).padStart(2, "0");
+                const body = day.items.length === 0
+                    ? `<div class="gm-day-empty">Không có hoạt động</div>`
+                    : day.items.map(function (a) {
+                        return `
+                            <div class="gm-act">
+                                <div class="gm-act-main">
+                                    <div class="gm-act-title">${gmEscape(a.title)}</div>
+                                    <div class="gm-act-meta">
+                                        <span><i class="fa-regular fa-clock"></i> ${gmEscape(a.time || "Cả ngày")}</span>
+                                        <span><i class="fa-solid fa-location-dot" style="color: var(--accent-orange);"></i> ${gmEscape(a.place || g.park)}</span>
+                                    </div>
+                                </div>
+                                ${canEdit ? `<button type="button" class="btn-danger-outline" title="Xóa hoạt động" onclick="deleteGroupActivity(${a.id})"><i class="fa-solid fa-trash"></i></button>` : ""}
+                            </div>`;
+                    }).join("");
+                return `
+                    <div class="gm-day ${day.items.length ? "has-items" : ""}">
+                        <div class="gm-day-head"><strong>${day.label}</strong><span>${dd}</span></div>
+                        <div class="gm-day-body">${body}</div>
+                    </div>`;
+            }).join("") + `</div>`;
+            if (later > 0) {
+                html += `<div class="mg-note" style="margin-top: 12px;"><i class="fa-solid fa-circle-info"></i> Còn ${later} hoạt động khác diễn ra sau 7 ngày tới.</div>`;
+            }
+            return html;
+        }
+
+        function renderGroupActivities(g) {
+            document.getElementById("gmActWeek").innerHTML = renderWeekHtml(g, true);
+        }
+
+        function addGroupActivity() {
+            const g = getManagingGroup();
+            const title = document.getElementById("gmActTitle").value.trim();
+            const date = document.getElementById("gmActDate").value;
+            const time = document.getElementById("gmActTime").value.trim();
+            const place = document.getElementById("gmActPlace").value.trim();
+            if (!title || !date) {
+                showToast("Vui lòng nhập tên hoạt động và chọn ngày diễn ra.");
+                return;
+            }
+            if (date < gmISO(new Date())) {
+                showToast("Ngày diễn ra không được nằm trong quá khứ.");
+                return;
+            }
+            g.activities.push({ id: Date.now(), title: title, date: date, time: time || "Cả ngày", place: place || g.park });
+            gmLog(g, "Thêm hoạt động \"" + title + "\"");
+            document.getElementById("gmActTitle").value = "";
+            document.getElementById("gmActDate").value = "";
+            document.getElementById("gmActTime").value = "";
+            document.getElementById("gmActPlace").value = "";
+            renderGroupManage();
+            showToast("Đã thêm hoạt động cho nhóm!");
+        }
+
+        function deleteGroupActivity(id) {
+            const g = getManagingGroup();
+            const a = g.activities.find(function (x) { return x.id === id; });
+            if (!a) { return; }
+            g.activities = g.activities.filter(function (x) { return x.id !== id; });
+            gmLog(g, "Xóa hoạt động \"" + a.title + "\"");
+            renderGroupManage();
+            showToast("Đã xóa hoạt động.");
+        }
+
+        // ==================================================================
+        // GIAO DIỆN THÀNH VIÊN NHÓM (nhóm bạn đã tham gia): chỉ xem
+        // gồm Tổng quan, Thành viên, Hoạt động, Thông báo
+        // ==================================================================
+        let viewingJoinedGroupId = null;
+        const SAMPLE_MEMBER_NAMES = ["Nguyễn Minh Anh", "Trần Quốc Bảo", "Lê Thu Hà", "Phạm Gia Huy", "Đỗ Khánh Linh", "Đinh Tuấn Kiệt", "Lý Bảo Châu", "Trịnh Văn Long", "Phan Thảo Nhi", "Mai Anh Tuấn", "Cao Thị Hồng"];
+        const SAMPLE_LEVELS = ["Người mới", "Trung bình", "Nâng cao"];
+
+        // Nhóm hệ thống chưa có dữ liệu chi tiết thì tạo dữ liệu mẫu (sau này lấy từ API)
+        function ensureGroupData(g) {
+            if (!g.memberList) {
+                const list = [{ id: 1, name: g.leader || "Nhóm trưởng", level: "Mọi trình độ", role: "leader", joinedAt: "Người sáng lập" }];
+                const total = Math.min(g.members || 1, 12);
+                for (let i = 0; i < SAMPLE_MEMBER_NAMES.length && list.length < total - 1; i++) {
+                    list.push({ id: 10 + i, name: SAMPLE_MEMBER_NAMES[i], level: SAMPLE_LEVELS[i % 3], role: i === 0 ? "deputy" : "member", joinedAt: (i + 1) + " tuần trước" });
+                }
+                if (list.length < total || total > 1) {
+                    list.push({ id: 99, name: "Hào Chu Văn (Bạn)", level: "Trung bình", role: "member", joinedAt: "Gần đây" });
+                }
+                g.memberList = list;
+            }
+            if (!g.announcements) {
+                g.announcements = [
+                    { id: 1, title: "Chào mừng thành viên mới", body: "Hãy đọc kỹ nội quy nhóm và báo trước trong nhóm nếu vắng mặt ở buổi sinh hoạt nhé.", time: "1 tuần trước", pinned: true },
+                    { id: 2, title: "Nhắc lịch sinh hoạt tuần này", body: "Lịch sinh hoạt: " + g.schedule + ". Mọi người có mặt đúng giờ tại " + g.park + ".", time: "2 ngày trước", pinned: false }
+                ];
+            }
+            if (!g.activities) {
+                const base = (g.id % 3) + 1;
+                g.activities = [
+                    { id: 1, title: "Buổi sinh hoạt định kỳ - " + g.sport, offset: base, time: "17:30 - 19:30", place: g.park },
+                    { id: 2, title: "Giao lưu & tập luyện cùng thành viên mới", offset: base + 3, time: "06:00 - 07:30", place: g.park }
+                ];
+            }
+            return g;
+        }
+
+        function getViewingJoinedGroup() {
+            const g = getCombinedGroups().find(function (x) { return x.id === viewingJoinedGroupId; });
+            return g ? ensureGroupData(g) : null;
+        }
+
+        function openJoinedGroup(groupId) {
+            viewingJoinedGroupId = groupId;
+            const g = getViewingJoinedGroup();
+            if (!g) { return; }
+            document.getElementById("jmMemberSearch").value = "";
+            document.getElementById("jmMemberRole").value = "all";
+            renderJoinedGroup();
+            switchJoinedTab("overview");
+            document.getElementById("joinedGroupModal").classList.remove("hidden");
+        }
+
+        function closeJoinedGroup() {
+            document.getElementById("joinedGroupModal").classList.add("hidden");
+            viewingJoinedGroupId = null;
+        }
+
+        function closeJoinedGroupOnBackdrop(event) {
+            if (event.target.id === "joinedGroupModal") { closeJoinedGroup(); }
+        }
+
+        function leaveGroupFromMemberView() {
+            const g = getViewingJoinedGroup();
+            if (!g || !confirm('Rời nhóm "' + g.name + '"?')) { return; }
+            const id = g.id;
+            closeJoinedGroup();
+            leaveJoinedGroup(id);
+        }
+
+        function switchJoinedTab(tab) {
+            ["overview", "members", "activities", "announce"].forEach(function (key) {
+                const name = key.charAt(0).toUpperCase() + key.slice(1);
+                document.getElementById("jmPanel" + name).classList.toggle("hidden", key !== tab);
+                document.getElementById("jmTab" + name).classList.toggle("active", key === tab);
+            });
+        }
+
+        function renderJoinedGroup() {
+            const g = getViewingJoinedGroup();
+            if (!g) { return; }
+            const week = getUpcomingWeek(g.activities);
+            document.getElementById("jmTitle").innerText = g.name;
+            document.getElementById("jmCountText").innerText = g.members;
+            document.getElementById("jmMemCount").innerText = g.memberList.length;
+            document.getElementById("jmActCount").innerText = week.total;
+
+            const pinned = g.announcements.filter(function (a) { return a.pinned; })[0];
+            const deputies = g.memberList.filter(function (m) { return m.role === "deputy"; }).length;
+            document.getElementById("jmPanelOverview").innerHTML = `
+                <div class="mg-stats">
+                    <div class="mg-stat"><span class="mg-stat-value">${g.members}</span><span class="mg-stat-label">Thành viên</span></div>
+                    <div class="mg-stat"><span class="mg-stat-value">${deputies}</span><span class="mg-stat-label">Nhóm phó</span></div>
+                    <div class="mg-stat"><span class="mg-stat-value">${week.total}</span><span class="mg-stat-label">Hoạt động 7 ngày tới</span></div>
+                    <div class="mg-stat"><span class="mg-stat-value">${g.announcements.length}</span><span class="mg-stat-label">Thông báo</span></div>
+                </div>
+                <div class="mg-section-title" style="margin-top: 16px;"><i class="fa-solid fa-circle-info" style="color: var(--accent-teal);"></i> Thông tin nhóm</div>
+                <div class="mg-info-grid">
+                    <span>Môn thể thao: <strong>${gmEscape(g.sport)}</strong></span>
+                    <span>Công viên: <strong>${gmEscape(g.park)}</strong></span>
+                    <span>Lịch sinh hoạt: <strong>${gmEscape(g.schedule)}</strong></span>
+                    <span>Chế độ tham gia: <strong>${gmEscape(g.statusLabel)}</strong></span>
+                    ${g.leader ? `<span>Nhóm trưởng: <strong>${gmEscape(g.leader)}</strong></span>` : ""}
+                    ${g.founded ? `<span>Thành lập: <strong>${gmEscape(g.founded)}</strong></span>` : ""}
+                </div>
+                <div class="mg-section-title" style="margin-top: 16px;"><i class="fa-solid fa-align-left" style="color: var(--accent-orange);"></i> Giới thiệu</div>
+                <p class="gm-desc">${gmEscape(g.description)}</p>
+                ${pinned ? `
+                    <div class="mg-section-title" style="margin-top: 16px;"><i class="fa-solid fa-thumbtack" style="color: var(--accent-orange);"></i> Thông báo được ghim</div>
+                    <div class="mg-announce pinned">
+                        <div class="mg-announce-title">${gmEscape(pinned.title)}</div>
+                        <div class="mg-announce-body">${gmEscape(pinned.body)}</div>
+                    </div>` : ""}`;
+
+            renderJoinedMembers();
+            document.getElementById("jmPanelActivities").innerHTML =
+                `<div class="mg-section-title" style="margin-bottom: 10px;"><i class="fa-solid fa-calendar-week" style="color: var(--accent-teal);"></i> 7 ngày sắp tới</div>` + renderWeekHtml(g, false);
+
+            const sorted = g.announcements.slice().sort(function (a, b) { return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0); });
+            document.getElementById("jmPanelAnnounce").innerHTML = sorted.length === 0
+                ? `<div class="mg-empty">Nhóm chưa có thông báo nào.</div>`
+                : `<div class="mg-list">` + sorted.map(function (a) {
+                    return `
+                        <div class="mg-announce ${a.pinned ? "pinned" : ""}">
+                            <div class="mg-announce-head">
+                                <div class="mg-announce-title">${a.pinned ? '<i class="fa-solid fa-thumbtack" style="color: var(--accent-orange);"></i> ' : ""}${gmEscape(a.title)}</div>
+                            </div>
+                            <div class="mg-announce-body">${gmEscape(a.body)}</div>
+                            <div class="mg-item-time"><i class="fa-regular fa-clock"></i> ${gmEscape(a.time)}</div>
+                        </div>`;
+                }).join("") + `</div>`;
+        }
+
+        function renderJoinedMembers() {
+            const g = getViewingJoinedGroup();
+            const box = document.getElementById("jmMemberList");
+            if (!g || !box) { return; }
+            const kw = document.getElementById("jmMemberSearch").value.trim().toLowerCase();
+            const roleFilter = document.getElementById("jmMemberRole").value;
+            const list = g.memberList.filter(function (m) {
+                return (roleFilter === "all" || m.role === roleFilter) && (kw === "" || m.name.toLowerCase().includes(kw));
+            }).sort(function (a, b) { return GM_ROLE_ORDER[a.role] - GM_ROLE_ORDER[b.role]; });
+
+            let html = list.length === 0
+                ? `<div class="mg-empty">Không có thành viên nào khớp.</div>`
+                : list.map(function (m, i) {
+                    const roleClass = m.role === "leader" ? "role-leader" : (m.role === "deputy" ? "role-deputy" : "level");
+                    return `
+                        <div class="mg-item">
+                            ${gmAvatar(m.name, i)}
+                            <div class="mg-item-info">
+                                <div class="mg-item-name">${gmEscape(m.name)} <span class="mg-pill ${roleClass}">${GM_ROLE_LABEL[m.role]}</span></div>
+                                <div class="mg-item-time">${gmEscape(m.level)} • Tham gia: ${gmEscape(m.joinedAt)}</div>
+                            </div>
+                        </div>`;
+                }).join("");
+            if (g.members > g.memberList.length && kw === "" && roleFilter === "all") {
+                html += `<div class="mg-note"><i class="fa-solid fa-circle-info"></i> Đang hiển thị ${g.memberList.length}/${g.members} thành viên.</div>`;
+            }
+            box.innerHTML = html;
         }
 
         // Đặt lại toàn bộ bộ lọc nhóm về mặc định
