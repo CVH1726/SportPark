@@ -3107,3 +3107,232 @@ body.map-page {
     align-items: center;
     gap: 4px;
 }
+
+/* === MODAL QUẢN LÝ HOẠT ĐỘNG (Yêu cầu tham gia / Thành viên tham gia / Chỉnh sửa thông tin) === */
+.manage-modal-box {
+    max-width: 640px;
+    padding: 22px;
+    gap: 14px;
+}
+
+.mg-status-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mg-status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.mg-status-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.mg-status-left strong {
+    color: white;
+}
+
+.mg-pill {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--accent-teal);
+    color: var(--accent-teal);
+    background: rgba(45, 212, 191, 0.12);
+    white-space: nowrap;
+}
+
+.mg-pill.closed {
+    border-color: #f87171;
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.12);
+}
+
+.mg-pill.level {
+    font-size: 11px;
+    padding: 1px 8px;
+    background: transparent;
+}
+
+.mg-btn-toggle {
+    background: var(--bg-main);
+    color: white;
+    border: 1px solid var(--border-color);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mg-btn-toggle:hover {
+    border-color: var(--accent-teal);
+}
+
+.mg-progress {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--bg-main);
+    overflow: hidden;
+}
+
+.mg-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #059669, var(--accent-teal));
+    border-radius: 999px;
+    transition: width 0.3s;
+}
+
+.mg-tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--border-color);
+    overflow-x: auto;
+}
+
+.mg-tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mg-tab-btn:hover {
+    color: white;
+}
+
+.mg-tab-btn.active {
+    color: var(--accent-orange);
+    border-bottom-color: var(--accent-orange);
+}
+
+.mg-tab-count {
+    font-size: 11px;
+    background: var(--bg-main);
+    border-radius: 999px;
+    padding: 1px 7px;
+    color: var(--text-main);
+}
+
+.mg-tab-btn.active .mg-tab-count {
+    background: var(--accent-orange);
+    color: white;
+}
+
+.mg-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mg-item {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.mg-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: white;
+}
+
+.mg-item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.mg-item-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+}
+
+.mg-item-time {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 3px;
+}
+
+.mg-item-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.btn-success-outline {
+    background-color: transparent;
+    color: var(--accent-teal);
+    border: 1px solid rgba(45, 212, 191, 0.5);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-success-outline:hover {
+    background-color: rgba(45, 212, 191, 0.15);
+}
+
+.mg-empty {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    padding: 28px 12px;
+    border: 1px dashed var(--border-color);
+    border-radius: 12px;
+}
+
+@media (max-width: 520px) {
+    .mg-item {
+        flex-wrap: wrap;
+    }
+    .mg-item-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
+/* Các khối trong modal quản lý không bị co lại khi nội dung dài (modal tự cuộn) */
+.manage-modal-box > * {
+    flex-shrink: 0;
+}

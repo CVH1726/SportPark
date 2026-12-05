@@ -301,6 +301,86 @@
         </div>
     </div>
 
+    <!-- Modal Quản lý hoạt động do bạn tạo: Yêu cầu tham gia / Thành viên tham gia / Chỉnh sửa thông tin -->
+    <div class="modal-overlay hidden" id="manageActivityModal" onclick="closeManageModalOnBackdrop(event)">
+        <div class="modal-box manage-modal-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-sliders" style="color: var(--accent-orange);"></i> <span id="mgTitle"></span></h3>
+                <button type="button" onclick="closeManageModal()" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Trạng thái đăng ký + thanh tiến độ số người -->
+            <div class="mg-status-card">
+                <div class="mg-status-row">
+                    <div class="mg-status-left">
+                        <span class="mg-pill" id="mgStatusPill"></span>
+                        <span><i class="fa-solid fa-user-group"></i> <strong id="mgCountText"></strong> người tham gia • <span id="mgSlotText"></span></span>
+                    </div>
+                    <button type="button" class="mg-btn-toggle" id="mgToggleBtn" onclick="toggleRegistration()"></button>
+                </div>
+                <div class="mg-progress"><div class="mg-progress-bar" id="mgProgressBar"></div></div>
+            </div>
+
+            <!-- 3 tab -->
+            <div class="mg-tabs">
+                <button type="button" class="mg-tab-btn active" id="mgTabRequests" onclick="switchManageTab('requests')">
+                    <i class="fa-solid fa-user-check"></i> Yêu cầu tham gia <span class="mg-tab-count" id="mgReqCount">0</span>
+                </button>
+                <button type="button" class="mg-tab-btn" id="mgTabMembers" onclick="switchManageTab('members')">
+                    <i class="fa-solid fa-user-group"></i> Thành viên tham gia <span class="mg-tab-count" id="mgMemCount">0</span>
+                </button>
+                <button type="button" class="mg-tab-btn" id="mgTabEdit" onclick="switchManageTab('edit')">
+                    <i class="fa-solid fa-pen"></i> Chỉnh sửa thông tin
+                </button>
+            </div>
+
+            <!-- Tab 1: Yêu cầu tham gia (một danh sách duy nhất: tên, thời gian gửi, trình độ) -->
+            <div id="mgPanelRequests" class="mg-list"></div>
+
+            <!-- Tab 2: Thành viên tham gia -->
+            <div id="mgPanelMembers" class="mg-list hidden"></div>
+
+            <!-- Tab 3: Chỉnh sửa thông tin -->
+            <form id="mgPanelEdit" class="hidden" onsubmit="saveManagedActivityInfo(event)">
+                <div class="form-group">
+                    <label for="mgEditTitle">Tên hoạt động *</label>
+                    <input type="text" id="mgEditTitle" class="form-control" required>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="mgEditCost">Chi phí</label>
+                        <select id="mgEditCost" class="form-control">
+                            <option value="Miễn phí">Miễn phí</option>
+                            <option value="Có phí (30k)">Có phí (30k)</option>
+                            <option value="Có phí (50k)">Có phí (50k)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="mgEditLevel">Trình độ</label>
+                        <select id="mgEditLevel" class="form-control">
+                            <option value="Mọi trình độ">Mọi trình độ</option>
+                            <option value="Người mới">Người mới</option>
+                            <option value="Trung bình">Trung bình</option>
+                            <option value="Nâng cao">Nâng cao</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="mgEditMax">Số người tối đa *</label>
+                    <input type="number" id="mgEditMax" class="form-control" min="2" max="100" required>
+                </div>
+                <div class="form-group">
+                    <label for="mgEditDesc">Mô tả chi tiết &amp; Điểm tập trung</label>
+                    <textarea id="mgEditDesc" class="form-control" rows="3" style="resize: none;"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeManageModal()">Hủy</button>
+                    <button type="submit" class="btn-save"><i class="fa-solid fa-check"></i> Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Khung chứa Footer, Modal và Toast dùng chung -->
     <div id="shared-footer"></div>
     <div id="shared-modals"></div>
@@ -322,9 +402,26 @@
                 schedule: "Thứ 3, 17:30 - 19:30",
                 costLabel: "Miễn phí",
                 level: "Người mới",
-                currentParticipants: 4,
+                currentParticipants: 8, // 1 người tổ chức + 7 thành viên đã được duyệt
                 maxParticipants: 10,
                 organizer: "Hào Chu Văn",
+                registrationOpen: true,
+                // Thành viên đã được duyệt tham gia
+                members: [
+                    { id: 1, name: "Nguyễn Minh Anh", level: "Người mới",  joinedAt: "Hôm nay, 08:45" },
+                    { id: 2, name: "Trần Quốc Bảo",   level: "Trung bình", joinedAt: "Hôm qua, 21:10" },
+                    { id: 3, name: "Lê Thu Hà",       level: "Người mới",  joinedAt: "Hôm qua, 18:02" },
+                    { id: 4, name: "Phạm Gia Huy",    level: "Trung bình", joinedAt: "3 ngày trước" },
+                    { id: 5, name: "Đỗ Khánh Linh",   level: "Người mới",  joinedAt: "3 ngày trước" },
+                    { id: 6, name: "Vũ Hoàng Nam",    level: "Nâng cao",   joinedAt: "4 ngày trước" },
+                    { id: 7, name: "Bùi Ngọc Mai",    level: "Trung bình", joinedAt: "5 ngày trước" }
+                ],
+                // Yêu cầu tham gia đang chờ chủ hoạt động xử lý
+                requests: [
+                    { id: 11, name: "Hoàng Đức Thịnh", level: "Người mới",  sentAt: "10 phút trước" },
+                    { id: 12, name: "Ngô Thanh Tâm",   level: "Nâng cao",   sentAt: "2 giờ trước" },
+                    { id: 13, name: "Đặng Hải Yến",    level: "Trung bình", sentAt: "Hôm qua, 20:30" }
+                ],
                 description: "Buổi đánh cầu lông giao lưu sau giờ học, chào đón tất cả các bạn mới tập.",
                 image: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&q=80&w=600",
                 badgeColor: "#10b981",
@@ -527,7 +624,8 @@
                     description: item.description || "Hoạt động cộng đồng do thành viên SportPark tổ chức.",
                     image: item.image || "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&q=80&w=600",
                     badgeColor: item.badgeColor || "#10b981",
-                    icon: item.icon || "fa-calendar-check"
+                    icon: item.icon || "fa-calendar-check",
+                    registrationOpen: item.registrationOpen !== false
                 };
             });
             return activitiesList.concat(formattedCreated);
@@ -818,6 +916,10 @@
         function joinActivityById(activityId, activityTitle) {
             if (!myJoinedActivityIds.includes(activityId)) {
                 const target = getCombinedActivities().find(function (item) { return item.id === activityId; });
+                if (target && target.registrationOpen === false) {
+                    showToast('Hoạt động "' + activityTitle + '" đã đóng đăng ký.');
+                    return;
+                }
                 if (target && target.maxParticipants && getActivityParticipantCount(target) >= target.maxParticipants) {
                     showToast('Hoạt động "' + activityTitle + '" đã đủ người tham gia.');
                     return;
@@ -878,6 +980,9 @@
                                 </div>
                             </div>
                             <div class="managed-item-actions">
+                                <button type="button" class="btn-success-outline" onclick="openManageModal(${item.id})">
+                                    <i class="fa-solid fa-users-gear"></i> Quản lý
+                                </button>
                                 <button type="button" class="btn-danger-outline" onclick="deleteCreatedActivity(${item.id})">
                                     <i class="fa-solid fa-trash"></i> Xóa hoạt động
                                 </button>
@@ -924,6 +1029,206 @@
             if (manageBadge) {
                 manageBadge.innerText = myCreatedActivities.length + joinedItems.length;
             }
+        }
+
+        // ==================================================================
+        // QUẢN LÝ HOẠT ĐỘNG: yêu cầu tham gia / thành viên / chỉnh sửa thông tin
+        // ==================================================================
+        let managingActivityId = null;
+        const AVATAR_COLORS = ["#a78bfa", "#3b82f6", "#f43f5e", "#10b981", "#f59e0b", "#06b6d4"];
+
+        function escapeHtml(text) {
+            return String(text).replace(/[&<>"']/g, function (c) {
+                return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+            });
+        }
+
+        function getManagingActivity() {
+            const act = myCreatedActivities.find(function (item) { return item.id === managingActivityId; });
+            if (act) {
+                // Hoạt động mới tạo chưa có dữ liệu quản lý thì khởi tạo rỗng
+                act.members = act.members || [];
+                act.requests = act.requests || [];
+                if (typeof act.registrationOpen !== "boolean") { act.registrationOpen = true; }
+            }
+            return act;
+        }
+
+        // Số người = 1 người tổ chức + các thành viên đã được duyệt
+        function syncParticipantCount(act) {
+            act.currentParticipants = 1 + act.members.length;
+        }
+
+        function openManageModal(activityId) {
+            managingActivityId = activityId;
+            const act = getManagingActivity();
+            if (!act) { return; }
+            fillManageEditForm(act);
+            renderManageModal();
+            switchManageTab("requests");
+            document.getElementById("manageActivityModal").classList.remove("hidden");
+        }
+
+        function closeManageModal() {
+            document.getElementById("manageActivityModal").classList.add("hidden");
+            managingActivityId = null;
+        }
+
+        function closeManageModalOnBackdrop(event) {
+            if (event.target.id === "manageActivityModal") { closeManageModal(); }
+        }
+
+        function switchManageTab(tab) {
+            const panels = { requests: "mgPanelRequests", members: "mgPanelMembers", edit: "mgPanelEdit" };
+            const tabs = { requests: "mgTabRequests", members: "mgTabMembers", edit: "mgTabEdit" };
+            Object.keys(panels).forEach(function (key) {
+                document.getElementById(panels[key]).classList.toggle("hidden", key !== tab);
+                document.getElementById(tabs[key]).classList.toggle("active", key === tab);
+            });
+        }
+
+        function avatarHtml(name, index) {
+            const letter = escapeHtml(name.trim().charAt(0).toUpperCase());
+            return `<div class="mg-avatar" style="background:${AVATAR_COLORS[index % AVATAR_COLORS.length]};">${letter}</div>`;
+        }
+
+        function renderManageModal() {
+            const act = getManagingActivity();
+            if (!act) { return; }
+            syncParticipantCount(act);
+
+            const count = act.currentParticipants;
+            const max = act.maxParticipants;
+            const left = Math.max(max - count, 0);
+
+            document.getElementById("mgTitle").innerText = act.title;
+            document.getElementById("mgCountText").innerText = count + "/" + max;
+            document.getElementById("mgSlotText").innerText = left > 0 ? "còn " + left + " chỗ" : "đã đủ người";
+            document.getElementById("mgProgressBar").style.width = Math.min(count / max * 100, 100) + "%";
+
+            const pill = document.getElementById("mgStatusPill");
+            pill.innerText = act.registrationOpen ? "Đang mở đăng ký" : "Đã đóng đăng ký";
+            pill.classList.toggle("closed", !act.registrationOpen);
+
+            document.getElementById("mgToggleBtn").innerHTML = act.registrationOpen
+                ? '<i class="fa-solid fa-lock"></i> Đóng đăng ký'
+                : '<i class="fa-solid fa-lock-open"></i> Mở đăng ký';
+
+            document.getElementById("mgReqCount").innerText = act.requests.length;
+            document.getElementById("mgMemCount").innerText = act.members.length;
+
+            // Danh sách yêu cầu: chỉ gồm tên, thời gian gửi, trình độ + nút Chấp nhận / Từ chối
+            const reqBox = document.getElementById("mgPanelRequests");
+            if (act.requests.length === 0) {
+                reqBox.innerHTML = `<div class="mg-empty">Chưa có yêu cầu tham gia nào.</div>`;
+            } else {
+                reqBox.innerHTML = act.requests.map(function (r, i) {
+                    return `
+                        <div class="mg-item">
+                            ${avatarHtml(r.name, i)}
+                            <div class="mg-item-info">
+                                <div class="mg-item-name">${escapeHtml(r.name)} <span class="mg-pill level">${escapeHtml(r.level)}</span></div>
+                                <div class="mg-item-time"><i class="fa-regular fa-clock"></i> ${escapeHtml(r.sentAt)}</div>
+                            </div>
+                            <div class="mg-item-actions">
+                                <button type="button" class="btn-success-outline" onclick="approveJoinRequest(${r.id})"><i class="fa-solid fa-check"></i> Chấp nhận</button>
+                                <button type="button" class="btn-danger-outline" onclick="rejectJoinRequest(${r.id})"><i class="fa-solid fa-xmark"></i> Từ chối</button>
+                            </div>
+                        </div>`;
+                }).join("");
+            }
+
+            // Danh sách thành viên đã tham gia
+            const memBox = document.getElementById("mgPanelMembers");
+            if (act.members.length === 0) {
+                memBox.innerHTML = `<div class="mg-empty">Chưa có thành viên nào tham gia.</div>`;
+            } else {
+                memBox.innerHTML = act.members.map(function (m, i) {
+                    return `
+                        <div class="mg-item">
+                            ${avatarHtml(m.name, i)}
+                            <div class="mg-item-info">
+                                <div class="mg-item-name">${escapeHtml(m.name)} <span class="mg-pill level">${escapeHtml(m.level)}</span></div>
+                                <div class="mg-item-time"><i class="fa-regular fa-clock"></i> Tham gia: ${escapeHtml(m.joinedAt)}</div>
+                            </div>
+                            <div class="mg-item-actions">
+                                <button type="button" class="btn-danger-outline" onclick="removeMember(${m.id})"><i class="fa-solid fa-user-minus"></i> Xóa khỏi hoạt động</button>
+                            </div>
+                        </div>`;
+                }).join("");
+            }
+
+            refreshAfterManageChange();
+        }
+
+        // Cập nhật lại danh sách bên ngoài (số người, tên...) sau mỗi thay đổi
+        function refreshAfterManageChange() {
+            renderManagedActivities();
+            filterAndRenderActivities();
+        }
+
+        function approveJoinRequest(requestId) {
+            const act = getManagingActivity();
+            const req = act.requests.find(function (r) { return r.id === requestId; });
+            if (!req) { return; }
+            if (act.currentParticipants >= act.maxParticipants) {
+                showToast("Hoạt động đã đủ người, không thể chấp nhận thêm.");
+                return;
+            }
+            act.requests = act.requests.filter(function (r) { return r.id !== requestId; });
+            act.members.push({ id: requestId, name: req.name, level: req.level, joinedAt: "Vừa xong" });
+            renderManageModal();
+            showToast("Đã chấp nhận " + req.name + " tham gia!");
+        }
+
+        function rejectJoinRequest(requestId) {
+            const act = getManagingActivity();
+            const req = act.requests.find(function (r) { return r.id === requestId; });
+            if (!req) { return; }
+            act.requests = act.requests.filter(function (r) { return r.id !== requestId; });
+            renderManageModal();
+            showToast("Đã từ chối yêu cầu của " + req.name + ".");
+        }
+
+        function removeMember(memberId) {
+            const act = getManagingActivity();
+            const member = act.members.find(function (m) { return m.id === memberId; });
+            if (!member) { return; }
+            act.members = act.members.filter(function (m) { return m.id !== memberId; });
+            renderManageModal();
+            showToast("Đã xóa " + member.name + " khỏi hoạt động.");
+        }
+
+        function toggleRegistration() {
+            const act = getManagingActivity();
+            act.registrationOpen = !act.registrationOpen;
+            renderManageModal();
+            showToast(act.registrationOpen ? "Đã mở đăng ký." : "Đã đóng đăng ký.");
+        }
+
+        function fillManageEditForm(act) {
+            document.getElementById("mgEditTitle").value = act.title;
+            document.getElementById("mgEditCost").value = act.costLabel;
+            document.getElementById("mgEditLevel").value = act.level;
+            document.getElementById("mgEditMax").value = act.maxParticipants;
+            document.getElementById("mgEditDesc").value = act.description || "";
+        }
+
+        function saveManagedActivityInfo(event) {
+            event.preventDefault();
+            const act = getManagingActivity();
+            const newMax = parseInt(document.getElementById("mgEditMax").value, 10);
+            if (!newMax || newMax < act.currentParticipants) {
+                showToast("Số người tối đa không được nhỏ hơn số người đang tham gia (" + act.currentParticipants + ").");
+                return;
+            }
+            act.title = document.getElementById("mgEditTitle").value.trim() || act.title;
+            act.costLabel = document.getElementById("mgEditCost").value;
+            act.level = document.getElementById("mgEditLevel").value;
+            act.maxParticipants = newMax;
+            act.description = document.getElementById("mgEditDesc").value.trim();
+            renderManageModal();
+            showToast("Đã lưu thông tin hoạt động!");
         }
 
         // Đặt lại toàn bộ bộ lọc chi tiết về mặc định
