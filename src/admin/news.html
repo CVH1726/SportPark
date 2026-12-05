@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportPark Admin - Quản lý tin tức</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <script src="../js/auth.js"></script>
+    <script>Auth.requireAdmin();</script>
+</head>
+<body class="admin-body">
+    <div class="admin-shell">
+        <aside class="admin-sidebar" id="adminSidebar"></aside>
+        <div class="admin-main">
+            <div class="admin-topbar" id="adminTopbar"></div>
+            <main class="admin-content" id="adminContent"></main>
+        </div>
+    </div>
+
+    <div id="toast">
+        <i class="fa-solid fa-circle-check" style="font-size: 16px;"></i>
+        <span id="toastMsg">Thao tác thành công!</span>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/admin.js"></script>
+    <script>
+        AdminUI.renderShell("Quản lý tin tức", "fa-newspaper");
+
+        const esc = AdminUI.esc;
+        function today() {
+            const d = new Date();
+            const p = function (n) { return String(n).padStart(2, "0"); };
+            return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear();
+        }
+        AdminUI.crudPage({
+            entity: "news", singular: "tin tức", searchHint: "tiêu đề, chuyên mục",
+            searchText: function (n) { return [n.title, n.category, n.summary].join(" "); },
+            filters: [
+                { id: "cat", type: "select", icon: "fa-tag", label: "Chuyên mục", allLabel: "Mọi chuyên mục",
+                  options: ["Công viên", "Sự kiện", "Sức khỏe", "Hướng dẫn", "Thông báo"],
+                  test: function (n, v) { return n.category === v; } },
+                { id: "date", type: "date", icon: "fa-calendar-days", label: "Ngày đăng", get: function (n) { return n.date; } }
+            ],
+            sorts: [
+                { label: "Mới nhất", cmp: function (x, y) { return y.id - x.id; } },
+                { label: "Tiêu đề A → Z", cmp: function (x, y) { return x.title.localeCompare(y.title, "vi"); } }
+            ],
+            columns: [
+                { label: "Tin", render: function (n) {
+                    return `<div class="cell-thumb"><img src="${esc(n.image)}" alt=""><div><strong>${esc(n.title)}</strong>
+                        <div class="cell-sub">${esc(n.summary)}</div></div></div>`; } },
+                { label: "Chuyên mục", render: function (n) { return esc(n.category); } },
+                { label: "Ngày đăng", render: function (n) { return esc(n.date); } }
+            ],
+            fields: [
+                { name: "title", label: "Tiêu đề", required: true, full: true },
+                { name: "category", label: "Chuyên mục", type: "select", options: ["Công viên", "Sự kiện", "Sức khỏe", "Hướng dẫn", "Thông báo"] },
+                { name: "date", label: "Ngày đăng", required: true, hint: "Định dạng dd/mm/yyyy" },
+                { name: "summary", label: "Tóm tắt", type: "textarea", full: true, required: true },
+                { name: "content", label: "Nội dung", type: "lines", full: true, hint: "Mỗi dòng là một đoạn văn" },
+                { name: "image", label: "Link ảnh", full: true }
+            ],
+            defaults: function () {
+                return { title: "", category: "Thông báo", date: today(), summary: "", content: [], image: "", status: "visible" };
+            }
+        });
+
+    </script>
+</body>
+</html>

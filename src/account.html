@@ -48,7 +48,7 @@
                     <a href="#profile-info" class="account-menu-item">
                         <i class="fa-solid fa-gear"></i> Cài đặt tài khoản
                     </a>
-                    <a href="login.html" class="account-menu-item account-menu-logout">
+                    <a href="login.html" class="account-menu-item account-menu-logout" onclick="if(typeof Auth!=='undefined'){Auth.logout();}">
                         <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
                     </a>
                 </div>
@@ -172,6 +172,7 @@
     <div id="shared-footer"></div>
     <div id="shared-modals"></div>
 
+    <script src="js/auth.js"></script>
     <script src="js/data.js"></script>
     <script src="js/common.js"></script>
     <script>

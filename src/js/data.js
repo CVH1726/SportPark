@@ -870,3 +870,40 @@ const activityLog = [
     { daysAgo: 150, joined: 1, created: 1 },
     { daysAgo: 201, joined: 1, created: 0 }
 ];
+
+// ============================================================
+// Đồng bộ dữ liệu do Admin chỉnh sửa (lưu trong localStorage)
+// - SPORTPARK_RAW: toàn bộ dữ liệu (kể cả mục đã ẩn) cho trang admin
+// - Các mảng const phía trên chỉ giữ mục đang hiển thị cho trang user
+// ============================================================
+const SPORTPARK_RAW = (function () {
+    const STORE_PREFIX = "sportpark_admin_";
+    const sources = {
+        activities: activitiesList,
+        parks: parksList,
+        groups: groupsList,
+        news: newsList
+    };
+    const raw = {};
+
+    Object.keys(sources).forEach(function (key) {
+        const target = sources[key];
+        let full = null;
+        try {
+            full = JSON.parse(localStorage.getItem(STORE_PREFIX + key));
+        } catch (e) {
+            full = null;
+        }
+        if (!Array.isArray(full)) {
+            full = JSON.parse(JSON.stringify(target));
+        }
+        raw[key] = full;
+
+        // Chỉ đưa các mục chưa bị ẩn vào mảng mà trang user đang dùng
+        const visible = full.filter(function (item) { return item.status !== "hidden"; });
+        target.splice(0, target.length);
+        visible.forEach(function (item) { target.push(item); });
+    });
+
+    return raw;
+})();

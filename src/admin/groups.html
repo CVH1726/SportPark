@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportPark Admin - Quản lý nhóm / CLB</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <script src="../js/auth.js"></script>
+    <script>Auth.requireAdmin();</script>
+</head>
+<body class="admin-body">
+    <div class="admin-shell">
+        <aside class="admin-sidebar" id="adminSidebar"></aside>
+        <div class="admin-main">
+            <div class="admin-topbar" id="adminTopbar"></div>
+            <main class="admin-content" id="adminContent"></main>
+        </div>
+    </div>
+
+    <div id="toast">
+        <i class="fa-solid fa-circle-check" style="font-size: 16px;"></i>
+        <span id="toastMsg">Thao tác thành công!</span>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/admin.js"></script>
+    <script>
+        AdminUI.renderShell("Quản lý nhóm / CLB", "fa-users");
+
+        const esc = AdminUI.esc;
+        const sportOptions = Object.keys(sportCatalog).map(function (k) { return { value: k, label: sportCatalog[k].name }; });
+        AdminUI.crudPage({
+            entity: "groups", singular: "nhóm", searchHint: "tên nhóm, trưởng nhóm, công viên",
+            searchText: function (g) { return [g.name, g.leader, g.park].join(" "); },
+            filters: [
+                { id: "sport", type: "select", icon: "fa-dumbbell", label: "Môn thể thao", allLabel: "Tất cả môn", options: sportOptions,
+                  test: function (g, v) { return g.sport === v; } },
+                { id: "park", type: "select", icon: "fa-tree", label: "Công viên", allLabel: "Tất cả công viên",
+                  options: function () { return AdminStore.get("parks").map(function (p) { return p.name; }); },
+                  test: function (g, v) { return g.park === v; } },
+                { id: "mode", type: "select", icon: "fa-shield-halved", label: "Hình thức", allLabel: "Tất cả hình thức",
+                  options: [{ value: "công khai", label: "Hoạt động công khai" }, { value: "phê duyệt", label: "Cần phê duyệt" }],
+                  test: function (g, v) { return (g.statusLabel || "").toLowerCase().includes(v); } },
+                { id: "size", type: "select", icon: "fa-user-group", label: "Quy mô thành viên", allLabel: "Mọi quy mô",
+                  options: [{ value: "small", label: "Dưới 40 thành viên" }, { value: "medium", label: "40 - 100 thành viên" }, { value: "large", label: "Trên 100 thành viên" }],
+                  test: function (g, v) { return v === "small" ? g.members < 40 : v === "medium" ? (g.members >= 40 && g.members <= 100) : g.members > 100; } },
+                { id: "members", type: "range", icon: "fa-users", label: "Số thành viên", minPlaceholder: "Tối thiểu", maxPlaceholder: "Tối đa",
+                  get: function (g) { return g.members || 0; } }
+            ],
+            sorts: [
+                { label: "Mới thêm nhất", cmp: function (x, y) { return y.id - x.id; } },
+                { label: "Tên A → Z", cmp: function (x, y) { return x.name.localeCompare(y.name, "vi"); } },
+                { label: "Nhiều thành viên nhất", cmp: function (x, y) { return y.members - x.members; } }
+            ],
+            columns: [
+                { label: "Nhóm", render: function (g) {
+                    return `<div class="cell-thumb"><img src="${esc(g.image)}" alt=""><div><strong>${esc(g.name)}</strong>
+                        <div class="cell-sub">Trưởng nhóm: ${esc(g.leader)}</div></div></div>`; } },
+                { label: "Môn", render: function (g) { return esc((sportCatalog[g.sport] || { name: g.sport }).name); } },
+                { label: "Công viên", render: function (g) { return esc(g.park); } },
+                { label: "Thành viên", render: function (g) { return g.members; } },
+                { label: "Chế độ", render: function (g) { return esc(g.statusLabel); } }
+            ],
+            fields: [
+                { name: "name", label: "Tên nhóm", required: true, full: true },
+                { name: "sport", label: "Môn thể thao", type: "select", options: sportOptions },
+                { name: "park", label: "Công viên", type: "select", options: function () { return AdminStore.get("parks").map(function (p) { return p.name; }); } },
+                { name: "leader", label: "Trưởng nhóm", required: true },
+                { name: "founded", label: "Thành lập", hint: "VD: 03/2024" },
+                { name: "members", label: "Số thành viên", type: "number" },
+                { name: "statusLabel", label: "Chế độ tham gia", type: "select", options: ["Hoạt động công khai", "Cần phê duyệt"] },
+                { name: "schedule", label: "Lịch sinh hoạt", full: true },
+                { name: "level", label: "Trình độ" },
+                { name: "fee", label: "Phí tham gia" },
+                { name: "meetingPoint", label: "Điểm tập trung", full: true },
+                { name: "description", label: "Mô tả", type: "textarea", full: true },
+                { name: "highlights", label: "Điểm nổi bật", type: "lines", full: true, hint: "Mỗi dòng một ý" },
+                { name: "rules", label: "Nội quy", type: "lines", full: true, hint: "Mỗi dòng một ý" },
+                { name: "image", label: "Link ảnh", full: true }
+            ],
+            defaults: function () {
+                return { name: "", sport: "cầu lông", park: "", leader: "", founded: "", members: 1, statusLabel: "Hoạt động công khai",
+                         schedule: "", level: "Mọi trình độ", fee: "Miễn phí", meetingPoint: "", description: "",
+                         highlights: [], rules: [], memberPreview: [], image: "", status: "visible" };
+            },
+            beforeSave: function (g, isNew) {
+                const info = sportCatalog[g.sport];
+                if (info) { g.icon = info.icon; g.badgeColor = info.color; }
+                g.badgeStyle = g.statusLabel === "Cần phê duyệt" ? "badge-paid" : "";
+                if (isNew && g.leader) { g.memberPreview = [g.leader]; }
+            }
+        });
+
+    </script>
+</body>
+</html>

@@ -35,14 +35,184 @@ function fitMapToViewport() {
     document.documentElement.style.setProperty("--header-h", headerHeight + "px");
 }
 
+
+// ===== Chỉ hiện tên địa danh trong lãnh thổ Việt Nam =====
+// Nền bản đồ KHÔNG có nhãn chữ; lớp nhãn chữ được cắt theo đường bao gần đúng của Việt Nam
+// (đất liền + vùng biển ven bờ + quần đảo Hoàng Sa, Trường Sa) nên các nước khác không hiện tên.
+// Mỗi điểm là [kinh độ, vĩ độ]. Có thể chỉnh các điểm này để cắt chính xác hơn.
+const VN_LABEL_AREAS = [
+    // Đất liền + vùng biển ven bờ và các đảo gần bờ (Cát Bà, Bạch Long Vĩ, Lý Sơn, Côn Đảo, Phú Quốc...)
+    [
+        [102.00, 22.50],
+        [102.50, 22.90],
+        [103.10, 22.75],
+        [103.60, 22.85],
+        [104.10, 22.95],
+        [104.50, 22.95],
+        [104.90, 23.18],
+        [105.35, 23.55],
+        [105.85, 23.45],
+        [106.20, 23.15],
+        [106.55, 23.05],
+        [106.90, 22.95],
+        [106.98, 22.55],
+        [106.80, 22.15],
+        [106.72, 22.03],
+        [107.05, 21.93],
+        [107.40, 21.68],
+        [108.05, 21.65],
+        [108.60, 21.60],
+        [108.40, 20.90],
+        [108.10, 20.20],
+        [107.80, 19.60],
+        [107.40, 18.80],
+        [107.30, 18.00],
+        [108.00, 17.30],
+        [108.70, 16.70],
+        [109.40, 16.20],
+        [109.90, 15.40],
+        [109.70, 14.20],
+        [109.80, 13.20],
+        [110.00, 12.50],
+        [109.70, 11.40],
+        [109.40, 10.30],
+        [108.30, 9.80],
+        [107.50, 8.30],
+        [106.00, 8.00],
+        [104.90, 8.15],
+        [104.20, 8.35],
+        [103.50, 8.90],
+        [103.20, 9.40],
+        [103.30, 10.30],
+        [103.70, 10.65],
+        [104.30, 10.55],
+        [104.60, 10.55],
+        [105.10, 10.90],
+        [105.60, 11.00],
+        [106.00, 11.20],
+        [106.15, 11.55],
+        [106.00, 11.95],
+        [106.50, 12.00],
+        [106.75, 12.25],
+        [107.25, 12.45],
+        [107.55, 12.30],
+        [107.65, 12.95],
+        [107.50, 13.55],
+        [107.45, 14.30],
+        [107.55, 14.80],
+        [107.30, 15.30],
+        [107.30, 15.90],
+        [107.00, 16.35],
+        [106.55, 16.65],
+        [106.40, 17.10],
+        [106.10, 17.55],
+        [105.80, 17.90],
+        [105.40, 18.30],
+        [104.80, 18.65],
+        [104.20, 19.10],
+        [103.90, 19.55],
+        [104.00, 20.10],
+        [104.35, 20.40],
+        [103.85, 20.65],
+        [103.45, 20.95],
+        [102.70, 21.12],
+        [102.55, 21.55],
+        [102.20, 21.90],
+        [101.95, 22.30]
+    ],
+    // Quần đảo Hoàng Sa
+    [
+        [111.00, 15.50],
+        [113.20, 15.50],
+        [113.20, 17.50],
+        [111.00, 17.50]
+    ],
+    // Quần đảo Trường Sa
+    [
+        [111.00, 12.00],
+        [115.50, 12.00],
+        [116.30, 10.00],
+        [116.00, 8.00],
+        [114.50, 6.40],
+        [111.00, 7.00]
+    ]
+];
+
+const VN_LABEL_BBOX = (function () {
+    let minLng = 999, maxLng = -999, minLat = 999, maxLat = -999;
+    VN_LABEL_AREAS.forEach(function (poly) {
+        poly.forEach(function (pt) {
+            minLng = Math.min(minLng, pt[0]); maxLng = Math.max(maxLng, pt[0]);
+            minLat = Math.min(minLat, pt[1]); maxLat = Math.max(maxLat, pt[1]);
+        });
+    });
+    return { minLng: minLng, maxLng: maxLng, minLat: minLat, maxLat: maxLat };
+})();
+
+// Lớp ô bản đồ tự vẽ: tải ô nhãn chữ rồi chỉ giữ phần nằm trong ranh giới Việt Nam
+const VietnamLabelLayer = L.GridLayer.extend({
+    createTile: function (coords, done) {
+        const size = this.getTileSize();
+        const ratio = window.devicePixelRatio > 1 ? 2 : 1;
+        const tile = document.createElement("canvas");
+        tile.width = size.x * ratio;
+        tile.height = size.y * ratio;
+
+        // Ô nằm hoàn toàn ngoài khung bao của Việt Nam thì bỏ qua, không cần tải
+        const nw = this._map.unproject(coords.scaleBy(size), coords.z);
+        const se = this._map.unproject(coords.add([1, 1]).scaleBy(size), coords.z);
+        if (se.lng < VN_LABEL_BBOX.minLng || nw.lng > VN_LABEL_BBOX.maxLng ||
+            nw.lat < VN_LABEL_BBOX.minLat || se.lat > VN_LABEL_BBOX.maxLat) {
+            setTimeout(function () { done(null, tile); }, 0);
+            return tile;
+        }
+
+        const ctx = tile.getContext("2d");
+        ctx.scale(ratio, ratio);
+        const origin = coords.scaleBy(size);
+        const map = this._map;
+        ctx.beginPath();
+        VN_LABEL_AREAS.forEach(function (poly) {
+            poly.forEach(function (pt, i) {
+                const p = map.project(L.latLng(pt[1], pt[0]), coords.z).subtract(origin);
+                if (i === 0) { ctx.moveTo(p.x, p.y); } else { ctx.lineTo(p.x, p.y); }
+            });
+            ctx.closePath();
+        });
+        ctx.clip();
+
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = function () { ctx.drawImage(img, 0, 0, size.x, size.y); done(null, tile); };
+        img.onerror = function () { done(null, tile); };
+        img.src = L.Util.template(this.options.urlTemplate, {
+            s: "abcd"[(coords.x + coords.y) % 4],
+            z: coords.z, x: coords.x, y: coords.y,
+            r: ratio === 2 ? "@2x" : ""
+        });
+        return tile;
+    }
+});
+
 // Khởi tạo bản đồ lớn trên trang map.html (nút zoom đặt bên phải để không bị thanh bên che)
 function initFullMap() {
     fullMap = L.map("map", { zoomControl: false }).setView([21.0285, 105.8542], 12);
     L.control.zoom({ position: "topright" }).addTo(fullMap);
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    // Nền bản đồ không chữ (chỉ đường, sông, ranh giới)
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png", {
+        subdomains: "abcd",
         maxZoom: 19,
-        attribution: "&copy; OpenStreetMap"
+        noWrap: true,
+        attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
+    }).addTo(fullMap);
+
+    // Lớp nhãn chữ: chỉ giữ phần thuộc Việt Nam
+    new VietnamLabelLayer({
+        urlTemplate: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png",
+        maxZoom: 19,
+        noWrap: true,
+        tileSize: 256
     }).addTo(fullMap);
 
     fullMarkersLayer = L.layerGroup().addTo(fullMap);

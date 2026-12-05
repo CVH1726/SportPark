@@ -14,6 +14,12 @@ function renderSharedHeader() {
         return;
     }
 
+    const session = (typeof Auth !== "undefined") ? Auth.getSession() : null;
+    const displayName = session ? session.name : "Hào Chu Văn";
+    const adminLinkHtml = (session && session.role === "admin")
+        ? '<a href="admin/dashboard.html" data-page="admin"><i class="fa-solid fa-user-shield"></i> Quản Trị</a>'
+        : "";
+
     const unreadCount = (typeof notificationsList !== "undefined")
         ? notificationsList.filter(function (item) { return item.unread; }).length
         : 0;
@@ -55,7 +61,7 @@ function renderSharedHeader() {
 
                         <a href="account.html" class="profile-link">
                             <img src="https://marketplace.canva.com/tXH-Q/MAG7IGtXH-Q/1/tl/canva-MAG7IGtXH-Q.jpg" alt="Avatar" class="avatar">
-                            <span class="profile-name">Hào Chu Văn</span>
+                            <span class="profile-name">${displayName}</span>
                         </a>
                     </div>
                 </div>
@@ -71,6 +77,7 @@ function renderSharedHeader() {
                         <a href="group.html" data-page="group.html"><i class="fa-solid fa-users"></i> Nhóm</a>
                         <a href="news.html" data-page="news.html"><i class="fa-regular fa-newspaper"></i> Tin Tức</a>
                         <a href="account.html" data-page="account.html"><i class="fa-solid fa-user"></i> Tài Khoản</a>
+                        ${adminLinkHtml}
                     </nav>
                 </div>
             </div>
@@ -342,7 +349,7 @@ function openParkDetailModal(parkSlug) {
     modalBody.innerHTML = `
         <div class="detail-hero-img">
             <img src="${park.image}" alt="${park.name}">
-            <span class="detail-hero-badge">${park.district} • ${park.ward || ''}</span>
+            <span class="detail-hero-badge">${park.ward || park.district || ''}</span>
         </div>
         <h2 class="detail-title">${park.name}</h2>
         <p class="detail-desc">${park.description}</p>

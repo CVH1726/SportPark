@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportPark Admin - Quản lý người dùng</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <script src="../js/auth.js"></script>
+    <script>Auth.requireAdmin();</script>
+</head>
+<body class="admin-body">
+    <div class="admin-shell">
+        <aside class="admin-sidebar" id="adminSidebar"></aside>
+        <div class="admin-main">
+            <div class="admin-topbar" id="adminTopbar"></div>
+            <main class="admin-content" id="adminContent"></main>
+        </div>
+    </div>
+
+    <div id="toast">
+        <i class="fa-solid fa-circle-check" style="font-size: 16px;"></i>
+        <span id="toastMsg">Thao tác thành công!</span>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/admin.js"></script>
+    <script>
+        AdminUI.renderShell("Quản lý người dùng", "fa-user-gear");
+
+        const esc = AdminUI.esc;
+        const me = Auth.getSession();
+        AdminUI.crudPage({
+            entity: "users", singular: "người dùng", searchHint: "tên, email",
+            searchText: function (u) { return [u.name, u.email].join(" "); },
+            toggle: { off: "locked", on: "active", offLabel: "Đã khóa", onLabel: "Hoạt động", offIcon: "fa-lock-open", onIcon: "fa-lock", offTip: "Mở khóa", onTip: "Khóa tài khoản" },
+            filters: [
+                { id: "role", type: "select", icon: "fa-user-shield", label: "Vai trò", allLabel: "Mọi vai trò",
+                  options: [{ value: "admin", label: "Quản trị" }, { value: "user", label: "Thành viên" }],
+                  test: function (u, v) { return u.role === v; } }
+            ],
+            sorts: [
+                { label: "Mới tham gia", cmp: function (x, y) { return y.id - x.id; } },
+                { label: "Tên A → Z", cmp: function (x, y) { return x.name.localeCompare(y.name, "vi"); } }
+            ],
+            columns: [
+                { label: "Người dùng", render: function (u) {
+                    return `<strong>${esc(u.name)}</strong><div class="cell-sub">${esc(u.email)}</div>`; } },
+                { label: "Vai trò", render: function (u) {
+                    return `<span class="tag ${u.role === "admin" ? "admin" : ""}">${u.role === "admin" ? "Quản trị" : "Thành viên"}</span>`; } },
+                { label: "Ngày tham gia", render: function (u) { return esc(u.joined); } }
+            ],
+            fields: [
+                { name: "name", label: "Họ tên", required: true },
+                { name: "email", label: "Email", required: true },
+                { name: "role", label: "Vai trò", type: "select", options: [{ value: "user", label: "Thành viên" }, { value: "admin", label: "Quản trị" }] }
+            ],
+            defaults: function () {
+                const d = new Date();
+                const p = function (n) { return String(n).padStart(2, "0"); };
+                return { name: "", email: "", role: "user", status: "active", joined: p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() };
+            },
+            beforeSave: function (u, isNew, all) {
+                // Không cho tự hạ quyền / khóa chính mình để tránh mất quyền admin
+                if (me && u.email === me.email) { u.role = "admin"; u.status = "active"; }
+            }
+        });
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportPark Admin - Tổng quan</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <script src="../js/auth.js"></script>
+    <script>Auth.requireAdmin();</script>
+</head>
+<body class="admin-body">
+    <div class="admin-shell">
+        <aside class="admin-sidebar" id="adminSidebar"></aside>
+        <div class="admin-main">
+            <div class="admin-topbar" id="adminTopbar"></div>
+            <main class="admin-content" id="adminContent"></main>
+        </div>
+    </div>
+
+    <div id="toast">
+        <i class="fa-solid fa-circle-check" style="font-size: 16px;"></i>
+        <span id="toastMsg">Thao tác thành công!</span>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/admin.js"></script>
+    <script>
+        AdminUI.renderShell("Tổng quan", "fa-gauge-high");
+
+        const esc = AdminUI.esc;
+        const acts = AdminStore.get("activities");
+        const parks = AdminStore.get("parks");
+        const groups = AdminStore.get("groups");
+        const news = AdminStore.get("news");
+        const users = AdminStore.get("users");
+
+        const hidden = function (list) { return list.filter(function (x) { return x.status === "hidden"; }).length; };
+        const totalJoined = acts.reduce(function (s, a) { return s + (Number(a.currentParticipants) || 0); }, 0);
+        const totalCap = acts.reduce(function (s, a) { return s + (Number(a.maxParticipants) || 0); }, 0);
+
+        const cards = [
+            { icon: "fa-person-running", color: "#10b981", num: acts.length,   lbl: "Hoạt động (" + hidden(acts) + " đang ẩn)" },
+            { icon: "fa-tree",           color: "#2563eb", num: parks.length,  lbl: "Công viên (" + hidden(parks) + " đang ẩn)" },
+            { icon: "fa-users",          color: "#8b5cf6", num: groups.length, lbl: "Nhóm / CLB (" + hidden(groups) + " đang ẩn)" },
+            { icon: "fa-newspaper",      color: "#f97316", num: news.length,   lbl: "Tin tức (" + hidden(news) + " đang ẩn)" },
+            { icon: "fa-user-gear",      color: "#ec4899", num: users.length,  lbl: "Người dùng (" + users.filter(function (u) { return u.status === "locked"; }).length + " bị khóa)" },
+            { icon: "fa-ticket",         color: "#0d9488", num: totalJoined + "/" + totalCap, lbl: "Chỗ đã đăng ký / tổng chỗ" }
+        ];
+
+        // Thống kê số hoạt động theo môn
+        const bySport = {};
+        acts.forEach(function (a) { bySport[a.sport] = (bySport[a.sport] || 0) + 1; });
+        const sportRows = Object.keys(bySport).sort(function (a, b) { return bySport[b] - bySport[a]; });
+        const maxCount = Math.max.apply(null, sportRows.map(function (k) { return bySport[k]; }).concat([1]));
+
+        // Hoạt động gần đầy chỗ
+        const almostFull = acts
+            .filter(function (a) { return a.maxParticipants > 0; })
+            .map(function (a) { return { a: a, ratio: a.currentParticipants / a.maxParticipants }; })
+            .sort(function (x, y) { return y.ratio - x.ratio; })
+            .slice(0, 5);
+
+        document.getElementById("adminContent").innerHTML = `
+            <div class="stat-grid">${cards.map(function (c) {
+                return `<div class="stat-card">
+                    <div class="stat-icon" style="background:${c.color}22;color:${c.color};"><i class="fa-solid ${c.icon}"></i></div>
+                    <div><div class="num">${c.num}</div><div class="lbl">${c.lbl}</div></div></div>`;
+            }).join("")}</div>
+
+            <div class="two-col">
+                <section class="panel">
+                    <h2><i class="fa-solid fa-chart-simple" style="color:var(--accent-orange);"></i> Hoạt động theo môn thể thao</h2>
+                    ${sportRows.map(function (k) {
+                        const info = sportCatalog[k] || { name: k, color: "#64748b" };
+                        return `<div class="bar-row"><span>${esc(info.name)}</span>
+                            <div class="bar-track"><div class="bar-fill" style="width:${bySport[k] / maxCount * 100}%;background:${info.color};"></div></div>
+                            <strong>${bySport[k]}</strong></div>`;
+                    }).join("") || "<p style='color:var(--text-muted)'>Chưa có dữ liệu.</p>"}
+                </section>
+
+                <section class="panel">
+                    <h2><i class="fa-solid fa-fire" style="color:var(--accent-orange);"></i> Hoạt động sắp đầy chỗ</h2>
+                    <ul class="mini-list">${almostFull.map(function (x) {
+                        return `<li><span>${esc(x.a.title)}<br><span class="muted">${esc(x.a.park)}</span></span>
+                            <span class="muted">${x.a.currentParticipants}/${x.a.maxParticipants} (${Math.round(x.ratio * 100)}%)</span></li>`;
+                    }).join("")}</ul>
+                </section>
+            </div>
+
+            <div class="two-col">
+                <section class="panel">
+                    <h2><i class="fa-regular fa-newspaper" style="color:var(--accent-orange);"></i> Tin tức mới nhất</h2>
+                    <ul class="mini-list">${news.slice().sort(function (a, b) { return b.id - a.id; }).slice(0, 5).map(function (n) {
+                        return `<li><span>${esc(n.title)}</span><span class="muted">${esc(n.date)}</span></li>`;
+                    }).join("")}</ul>
+                </section>
+                <section class="panel">
+                    <h2><i class="fa-solid fa-bolt" style="color:var(--accent-orange);"></i> Lối tắt</h2>
+                    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                        <a class="ad-btn" href="activities.html"><i class="fa-solid fa-plus"></i> Thêm hoạt động</a>
+                        <a class="ad-btn" href="parks.html"><i class="fa-solid fa-plus"></i> Thêm công viên</a>
+                        <a class="ad-btn" href="news.html"><i class="fa-solid fa-plus"></i> Đăng tin tức</a>
+                        <a class="ad-btn" href="users.html"><i class="fa-solid fa-user-lock"></i> Quản lý tài khoản</a>
+                    </div>
+                    <p style="margin-top:16px;color:var(--text-muted);font-size:13px;line-height:1.6;">
+                        Mọi thay đổi được lưu trong trình duyệt (localStorage) và hiển thị ngay ở trang người dùng.
+                        Khi có backend, thay các lời gọi <code>AdminStore</code> bằng API Spring Boot.
+                    </p>
+                </section>
+            </div>`;
+
+    </script>
+</body>
+</html>

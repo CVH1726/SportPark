@@ -73,9 +73,13 @@
             <div class="login-divider">HOẶC</div>
 
             <!-- Nút điền nhanh tài khoản mẫu -->
-            <button type="button" class="btn-demo-login" onclick="fillDemoAccount()">
+            <button type="button" class="btn-demo-login" onclick="fillDemoAccount('user')">
                 <i class="fa-solid fa-user-check" style="color: var(--accent-teal);"></i>
                 Dùng nhanh tài khoản thành viên mẫu
+            </button>
+            <button type="button" class="btn-demo-login" style="margin-top:10px;" onclick="fillDemoAccount('admin')">
+                <i class="fa-solid fa-user-shield" style="color: var(--accent-orange);"></i>
+                Dùng nhanh tài khoản quản trị mẫu
             </button>
 
             <div class="login-footer-note">
@@ -96,6 +100,7 @@
         <span id="toastMsg">Thao tác thành công!</span>
     </div>
 
+    <script src="js/auth.js"></script>
     <script>
         // Khi trang tải xong, tự điền lại email nếu trước đó đã chọn "Ghi nhớ đăng nhập"
         document.addEventListener("DOMContentLoaded", function () {
@@ -142,6 +147,7 @@
             const emailValue = emailInput.value.trim();
             const passwordValue = passwordInput.value.trim();
 
+            passwordError.innerText = "Vui lòng nhập mật khẩu (tối thiểu 6 ký tự).";
             let isFormValid = true;
 
             if (emailValue === "") {
@@ -168,20 +174,31 @@
                 localStorage.removeItem("sportpark_saved_email");
             }
 
-            showLoginToast("Đăng nhập thành công! Đang chuyển về Trang Chủ...");
+            const session = Auth.login(emailValue, passwordValue);
+            if (!session) {
+                passwordError.innerText = "Email hoặc mật khẩu không đúng.";
+                passwordError.classList.add("visible");
+                return;
+            }
+
+            const goAdmin = session.role === "admin";
+            showLoginToast(goAdmin
+                ? "Đăng nhập quản trị thành công! Đang chuyển tới trang Admin..."
+                : "Đăng nhập thành công! Đang chuyển về Trang Chủ...");
 
             setTimeout(function () {
-                window.location.href = "index.html";
+                window.location.href = goAdmin ? "admin/dashboard.html" : "index.html";
             }, 1000);
         }
 
         // Điền sẵn thông tin mẫu để kiểm tra nhanh
-        function fillDemoAccount() {
-            document.getElementById("loginEmail").value = "haochuvan@example.com";
-            document.getElementById("loginPassword").value = "123456";
+        function fillDemoAccount(role) {
+            const isAdminDemo = role === "admin";
+            document.getElementById("loginEmail").value = isAdminDemo ? "admin@sportpark.vn" : "haochuvan@example.com";
+            document.getElementById("loginPassword").value = isAdminDemo ? "admin123" : "123456";
             document.getElementById("emailError").classList.remove("visible");
             document.getElementById("passwordError").classList.remove("visible");
-            showLoginToast("Đã điền tài khoản mẫu!");
+            showLoginToast(isAdminDemo ? "Đã điền tài khoản quản trị mẫu!" : "Đã điền tài khoản mẫu!");
         }
 
         function handleForgotPassword(event) {

@@ -40,26 +40,11 @@
                 >
             </div>
 
-            <!-- 2. Địa điểm theo các quận / xã trong Hà Nội -->
+            <!-- 2. Địa điểm theo xã / phường (danh sách tự lấy từ các công viên hiện có) -->
             <div class="form-group">
-                <label for="parkDistrictSelect"><i class="fa-solid fa-location-dot"></i> Địa điểm (Quận / Huyện / Xã)</label>
-                <select id="parkDistrictSelect" class="form-control">
-                    <option value="all">Tất cả quận / huyện Hà Nội</option>
-                    <option value="Quận Ba Đình">Quận Ba Đình</option>
-                    <option value="Quận Hoàn Kiếm">Quận Hoàn Kiếm</option>
-                    <option value="Quận Hai Bà Trưng">Quận Hai Bà Trưng</option>
-                    <option value="Quận Đống Đa">Quận Đống Đa</option>
-                    <option value="Quận Cầu Giấy">Quận Cầu Giấy</option>
-                    <option value="Quận Thanh Xuân">Quận Thanh Xuân</option>
-                    <option value="Quận Hoàng Mai">Quận Hoàng Mai</option>
-                    <option value="Quận Tây Hồ">Quận Tây Hồ</option>
-                    <option value="Quận Long Biên">Quận Long Biên</option>
-                    <option value="Quận Nam Từ Liêm">Quận Nam Từ Liêm</option>
-                    <option value="Quận Bắc Từ Liêm">Quận Bắc Từ Liêm</option>
-                    <option value="Quận Hà Đông">Quận Hà Đông</option>
-                    <option value="Huyện Gia Lâm">Huyện Gia Lâm</option>
-                    <option value="Huyện Đông Anh">Huyện Đông Anh</option>
-                    <option value="Huyện Thanh Trì">Huyện Thanh Trì</option>
+                <label for="parkWardSelect"><i class="fa-solid fa-location-dot"></i> Địa điểm (Xã / Phường)</label>
+                <select id="parkWardSelect" class="form-control">
+                    <option value="all">Tất cả xã / phường</option>
                 </select>
             </div>
 
@@ -125,6 +110,7 @@
     <div id="shared-modals"></div>
 
     <!-- Các file JavaScript -->
+    <script src="js/auth.js"></script>
     <script src="js/data.js"></script>
     <script src="js/common.js"></script>
     <script>
@@ -137,7 +123,8 @@
         // Gắn sự kiện cho các ô lọc và ô tìm kiếm chung trên header
         function setupParkFilterEvents() {
             const keywordInput = document.getElementById("parkKeywordInput");
-            const districtSelect = document.getElementById("parkDistrictSelect");
+            const districtSelect = document.getElementById("parkWardSelect");
+            populateWardOptions(districtSelect);
             const sportSelect = document.getElementById("parkSportSelect");
             const crowdSelect = document.getElementById("parkCrowdSelect");
             const distanceSelect = document.getElementById("parkDistanceSelect");
@@ -168,10 +155,26 @@
             }
         }
 
+        // Đổ danh sách xã / phường (không trùng, sắp xếp A-Z) từ dữ liệu công viên
+        function populateWardOptions(selectEl) {
+            if (!selectEl) { return; }
+            const wards = [];
+            parksList.forEach(function (park) {
+                if (park.ward && wards.indexOf(park.ward) === -1) { wards.push(park.ward); }
+            });
+            wards.sort(function (a, b) { return a.localeCompare(b, "vi"); });
+            wards.forEach(function (w) {
+                const opt = document.createElement("option");
+                opt.value = w;
+                opt.textContent = w;
+                selectEl.appendChild(opt);
+            });
+        }
+
         // Lọc danh sách công viên theo từ khóa, quận/xã, môn thể thao, mức độ đông đúc và khoảng cách
         function filterAndRenderParks() {
             const keyword = document.getElementById("parkKeywordInput").value.trim().toLowerCase();
-            const selectedDistrict = document.getElementById("parkDistrictSelect").value;
+            const selectedWard = document.getElementById("parkWardSelect").value;
             const selectedSport = document.getElementById("parkSportSelect").value.toLowerCase();
             const selectedCrowd = document.getElementById("parkCrowdSelect").value.toLowerCase();
             const selectedDistance = document.getElementById("parkDistanceSelect").value;
@@ -182,13 +185,13 @@
                 const matchKeyword =
                     keyword === "" ||
                     park.name.toLowerCase().includes(keyword) ||
-                    park.district.toLowerCase().includes(keyword) ||
                     (park.ward && park.ward.toLowerCase().includes(keyword)) ||
+                    (park.address && park.address.toLowerCase().includes(keyword)) ||
                     park.description.toLowerCase().includes(keyword);
 
                 const matchDistrict =
-                    selectedDistrict === "all" ||
-                    park.district === selectedDistrict;
+                    selectedWard === "all" ||
+                    park.ward === selectedWard;
 
                 const matchSport =
                     selectedSport === "all" ||
@@ -257,7 +260,7 @@
                             </div>
                             <div class="card-body">
                                 <div class="card-top-meta">
-                                    <span class="card-district">${park.district}</span>
+                                    <span class="card-district">${park.ward || park.district || ""}</span>
                                     <span class="member-count"><i class="fa-solid fa-route" style="color: var(--accent-orange);"></i> ${park.distanceKm} km • ${park.crowdLabel}</span>
                                 </div>
                                 <h3 class="card-title-white">${park.name}</h3>
@@ -280,7 +283,7 @@
         // Đặt lại toàn bộ bộ lọc về trạng thái mặc định
         function resetParkFilters() {
             document.getElementById("parkKeywordInput").value = "";
-            document.getElementById("parkDistrictSelect").value = "all";
+            document.getElementById("parkWardSelect").value = "all";
             document.getElementById("parkSportSelect").value = "all";
             document.getElementById("parkCrowdSelect").value = "all";
             document.getElementById("parkDistanceSelect").value = "all";

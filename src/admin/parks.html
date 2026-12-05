@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportPark Admin - Quản lý công viên</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <script src="../js/auth.js"></script>
+    <script>Auth.requireAdmin();</script>
+</head>
+<body class="admin-body">
+    <div class="admin-shell">
+        <aside class="admin-sidebar" id="adminSidebar"></aside>
+        <div class="admin-main">
+            <div class="admin-topbar" id="adminTopbar"></div>
+            <main class="admin-content" id="adminContent"></main>
+        </div>
+    </div>
+
+    <div id="toast">
+        <i class="fa-solid fa-circle-check" style="font-size: 16px;"></i>
+        <span id="toastMsg">Thao tác thành công!</span>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/admin.js"></script>
+    <script>
+        AdminUI.renderShell("Quản lý công viên", "fa-tree");
+
+        const esc = AdminUI.esc;
+        AdminUI.crudPage({
+            entity: "parks", idKey: "slug", singular: "công viên", searchHint: "tên, xã/phường, địa chỉ",
+            searchText: function (p) { return [p.name, p.ward, p.address].join(" "); },
+            filters: [
+                { id: "ward", type: "select", icon: "fa-location-dot", label: "Địa điểm (Xã / Phường)", allLabel: "Tất cả xã / phường",
+                  options: function () {
+                      const w = [];
+                      AdminStore.get("parks").forEach(function (p) { if (p.ward && w.indexOf(p.ward) === -1) { w.push(p.ward); } });
+                      return w.sort(function (a, b) { return a.localeCompare(b, "vi"); });
+                  },
+                  test: function (p, v) { return p.ward === v; } },
+                { id: "sport", type: "select", icon: "fa-dumbbell", label: "Môn thể thao", allLabel: "Tất cả môn",
+                  options: Object.keys(sportCatalog).map(function (k) { return { value: k, label: sportCatalog[k].name }; }),
+                  test: function (p, v) { return (p.sports || []).some(function (sp) { return sp.key === v; }); } },
+                { id: "crowd", type: "select", icon: "fa-users", label: "Mức độ đông đúc", allLabel: "Tất cả mức độ",
+                  options: [{ value: "thoáng đãng", label: "Thoáng đãng (Ít người)" }, { value: "trung bình", label: "Trung bình (Vừa phải)" }, { value: "đông đúc", label: "Đông đúc (Sôi động)" }],
+                  test: function (p, v) { return (p.crowdLevel || "").toLowerCase() === v; } },
+                { id: "distance", type: "select", icon: "fa-route", label: "Khoảng cách tối đa", allLabel: "Mọi khoảng cách",
+                  options: [{ value: "3", label: "Dưới 3 km" }, { value: "5", label: "Dưới 5 km" }, { value: "8", label: "Dưới 8 km" }, { value: "12", label: "Dưới 12 km" }],
+                  test: function (p, v) { return Number(p.distanceKm) <= Number(v); } },
+                { id: "rating", type: "select", icon: "fa-star", label: "Đánh giá tối thiểu", allLabel: "Mọi đánh giá",
+                  options: [{ value: "4", label: "Từ 4.0 sao" }, { value: "4.5", label: "Từ 4.5 sao" }, { value: "4.8", label: "Từ 4.8 sao" }],
+                  test: function (p, v) { return Number(p.rating) >= Number(v); } },
+                { id: "sportCount", type: "range", icon: "fa-list-ol", label: "Số môn thể thao", minPlaceholder: "Tối thiểu", maxPlaceholder: "Tối đa",
+                  get: function (p) { return (p.sports || []).length; } }
+            ],
+            sorts: [
+                { label: "Tên A → Z", cmp: function (x, y) { return x.name.localeCompare(y.name, "vi"); } },
+                { label: "Gần nhất", cmp: function (x, y) { return (x.distanceKm || 0) - (y.distanceKm || 0); } },
+                { label: "Đánh giá cao nhất", cmp: function (x, y) { return (y.rating || 0) - (x.rating || 0); } },
+                { label: "Nhiều môn nhất", cmp: function (x, y) { return (y.sports || []).length - (x.sports || []).length; } }
+            ],
+            columns: [
+                { label: "Công viên", render: function (p) {
+                    return `<div class="cell-thumb"><img src="${esc(p.image)}" alt=""><div><strong>${esc(p.name)}</strong>
+                        <div class="cell-sub">${esc(p.ward || p.district || "")}</div></div></div>`; } },
+                { label: "Giờ mở cửa", render: function (p) { return esc(p.openHours); } },
+                { label: "Diện tích", render: function (p) { return esc(p.areaSize); } },
+                { label: "Mật độ", render: function (p) { return esc(p.crowdLabel); } },
+                { label: "Môn", render: function (p) { return (p.sports || []).length; } },
+                { label: "Đánh giá", render: function (p) { return '<i class="fa-solid fa-star" style="color:#eab308"></i> ' + p.rating; } }
+            ],
+            fields: [
+                { name: "name", label: "Tên công viên", required: true, full: true },
+                { name: "ward", label: "Xã / Phường", required: true, full: true, hint: "VD: Phường Dịch Vọng" },
+                { name: "address", label: "Địa chỉ", full: true },
+                { name: "openHours", label: "Giờ mở cửa", hint: "VD: 05:00 - 22:00 hàng ngày" },
+                { name: "areaSize", label: "Diện tích" },
+                { name: "crowdLabel", label: "Mức đông đúc", type: "select", options: ["Thoáng đãng", "Trung bình", "Đông đúc"] },
+                { name: "distanceKm", label: "Khoảng cách (km)", type: "number", step: "0.1" },
+                { name: "rating", label: "Đánh giá (0-5)", type: "number", step: "0.1" },
+                { name: "description", label: "Mô tả", type: "textarea", full: true },
+                { name: "facilities", label: "Cơ sở vật chất", type: "lines", full: true, hint: "Mỗi dòng một mục" },
+                { name: "sports", label: "Môn thể thao có tại công viên", type: "sports", full: true },
+                { name: "image", label: "Link ảnh", full: true }
+            ],
+            defaults: function () {
+                return { slug: "", name: "", ward: "", address: "", openHours: "05:00 - 22:00 hàng ngày", areaSize: "",
+                         crowdLabel: "Trung bình", distanceKm: 0, rating: 4, description: "", facilities: [], sports: [], image: "", status: "visible" };
+            },
+            beforeSave: function (p, isNew, all) {
+                p.crowdLevel = p.crowdLabel.toLowerCase();
+                if (isNew) {
+                    let base = AdminUI.slugify(p.name.replace(/^công viên\s+/i, "")) || "cong-vien";
+                    let slug = base, n = 2;
+                    while (all.some(function (x) { return x.slug === slug; })) { slug = base + "-" + n++; }
+                    p.slug = slug;
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
