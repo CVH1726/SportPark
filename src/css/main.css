@@ -3652,3 +3652,17 @@ body.map-page {
     .gm-day-head { flex-direction: row; gap: 8px; align-items: baseline; }
     .gm-act-form-foot { flex-direction: column; align-items: stretch; }
 }
+
+/* ===== Bộ lọc ngày & thẻ hoạt động của nhóm ===== */
+.gm-daybar { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 12px; margin-bottom: 4px; }
+.gm-chip { position: relative; flex: 0 0 auto; min-width: 84px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 14px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; color: var(--text-main); cursor: pointer; font-family: inherit; transition: border-color .15s, transform .15s; }
+.gm-chip:hover { border-color: var(--accent-teal); transform: translateY(-1px); }
+.gm-chip .gm-chip-top { font-size: 13px; color: var(--text-muted); }
+.gm-chip strong { font-size: 15px; }
+.gm-chip.active { background: linear-gradient(135deg, #16a34a, #15803d); border-color: transparent; color: #fff; }
+.gm-chip.active .gm-chip-top { color: #fff; }
+.gm-chip-count { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--accent-orange); color: #fff; font-size: 11px; font-style: normal; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.gm-cards { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); margin-top: 8px; }
+.gm-cards .card-time { font-size: 13px; color: var(--text-muted); margin: 4px 0 6px; }
+.gm-cards .btn-card-action:disabled { opacity: .55; cursor: not-allowed; }
+.gm-card-del { color: #f87171; }

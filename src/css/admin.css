@@ -150,3 +150,43 @@ table.ad-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .ad-page.active { background: var(--accent-orange); border-color: var(--accent-orange); color: #fff; }
 .ad-page:disabled { opacity: .4; cursor: not-allowed; }
 @media (max-width: 700px) { .ad-filter-panel .ad-field-wide { grid-column: auto; } }
+
+/* ----- Tổng quan admin: xếp hạng, biểu đồ nhỏ ----- */
+.panel { margin-bottom: 0; }
+.two-col { margin-bottom: 20px; }
+.muted-text { color: var(--text-muted); font-size: 13px; }
+.hint-text { margin-top: 12px; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+.rank-row { display: flex; align-items: center; gap: 12px; }
+.rank-no { flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--bg-panel); color: var(--text-muted); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.rank-no.rank-1 { background: #eab308; color: #1b2d3d; }
+.rank-no.rank-2 { background: #cbd5e1; color: #1b2d3d; }
+.rank-no.rank-3 { background: #d97706; color: #fff; }
+.rank-avatar { flex: 0 0 34px; height: 34px; border-radius: 50%; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.mini-list .score { color: var(--accent-orange); white-space: nowrap; align-self: center; }
+.mini-meter { display: inline-block; vertical-align: middle; width: 70px; height: 8px; background: var(--bg-panel); border-radius: 6px; overflow: hidden; margin-right: 6px; }
+.mini-meter div { height: 100%; border-radius: 6px; }
+.split-bar { display: flex; height: 26px; margin-top: 16px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 600; color: #fff; }
+.split-bar div { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
+.col-chart { display: flex; align-items: flex-end; gap: 18px; min-height: 160px; padding-top: 8px; }
+.col-item { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; font-size: 12px; color: var(--text-muted); }
+.col-item strong { color: var(--text-main); }
+.col-bar { width: 34px; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, #f43f5e, #f97316); }
+
+/* ----- Bảng xếp hạng đầy đủ + top đầu ----- */
+.podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+.podium-card { position: relative; background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 14px; padding: 18px 14px 14px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.podium-card .rank-no { position: absolute; top: 10px; left: 10px; }
+.podium-card.pod-1 { border-color: #eab308; background: linear-gradient(180deg, rgba(234,179,8,.12), var(--bg-panel)); }
+.podium-card.pod-2 { border-color: #cbd5e1; }
+.podium-card.pod-3 { border-color: #d97706; }
+.podium-icon, .podium-avatar { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; }
+.podium-name { font-weight: 700; font-size: 15px; }
+.podium-meta { font-size: 12px; color: var(--text-muted); }
+.podium-card .score { font-size: 18px; color: var(--accent-orange); margin-top: 4px; }
+.podium-card .muted { color: var(--text-muted); font-size: 12px; }
+.rank-sub { font-size: 14px; margin: 4px 0 10px; color: var(--text-muted); font-weight: 600; }
+.rank-scroll { max-height: 380px; overflow: auto; }
+.rank-scroll .ad-table thead th { position: sticky; top: 0; z-index: 1; }
+.rank-avatar.sm { flex: 0 0 30px; height: 30px; width: 30px; font-size: 13px; }
+.ad-table .score { color: var(--accent-orange); }
+@media (max-width: 900px) { .podium { grid-template-columns: 1fr; } }

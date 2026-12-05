@@ -261,12 +261,16 @@
                         <input type="date" id="gmActDate" class="form-control">
                         <input type="text" id="gmActTime" class="form-control" placeholder="Giờ (VD: 06:00 - 07:30)">
                     </div>
+                    <div class="form-grid-2" style="margin-top: 10px;">
+                        <input type="text" id="gmActDesc" class="form-control" placeholder="Mô tả ngắn (không bắt buộc)" maxlength="140">
+                        <input type="number" id="gmActMax" class="form-control" min="2" max="500" placeholder="Số người tối đa (mặc định 20)">
+                    </div>
                     <div class="gm-act-form-foot">
                         <input type="text" id="gmActPlace" class="form-control" placeholder="Địa điểm (mặc định: công viên của nhóm)">
                         <button type="button" class="btn-save" onclick="addGroupActivity()"><i class="fa-solid fa-plus"></i> Thêm</button>
                     </div>
                 </div>
-                <div class="mg-section-title" style="margin: 16px 0 10px;"><i class="fa-solid fa-calendar-week" style="color: var(--accent-teal);"></i> 7 ngày sắp tới</div>
+                <div class="mg-section-title" style="margin: 16px 0 10px;"><i class="fa-solid fa-calendar-week" style="color: var(--accent-teal);"></i> Chọn ngày để xem hoạt động (7 ngày sắp tới)</div>
                 <div id="gmActWeek"></div>
             </div>
 
@@ -459,10 +463,10 @@
                 ],
                 // Hoạt động của nhóm: offset = số ngày kể từ hôm nay (mẫu, sau này lấy từ API Spring Boot)
                 activities: [
-                    { id: 1, title: "Chạy bộ sáng quanh hồ Bảy Mẫu", offset: 1, time: "06:00 - 07:30", place: "Công viên Thống Nhất" },
-                    { id: 2, title: "Chạy tempo & giãn cơ tập thể", offset: 3, time: "17:30 - 19:00", place: "Công viên Thống Nhất" },
-                    { id: 3, title: "Giải chạy giao hữu 5km", offset: 6, time: "06:00 - 08:00", place: "Công viên Thống Nhất" },
-                    { id: 4, title: "Buổi chạy dài cuối tháng", offset: 12, time: "05:45 - 08:00", place: "Công viên Thống Nhất" }
+                    { id: 1, title: "Chạy bộ sáng quanh hồ Bảy Mẫu", offset: 1, time: "06:00 - 07:30", place: "Công viên Thống Nhất", current: 9, max: 20, description: "Chạy nhẹ 5-6km quanh hồ, tốc độ thoải mái, phù hợp mọi trình độ." },
+                    { id: 2, title: "Chạy tempo & giãn cơ tập thể", offset: 3, time: "17:30 - 19:00", place: "Công viên Thống Nhất", current: 6, max: 15, description: "Bài tempo 30 phút xen kẽ giãn cơ tập thể sau buổi chạy." },
+                    { id: 3, title: "Giải chạy giao hữu 5km", offset: 6, time: "06:00 - 08:00", place: "Công viên Thống Nhất", current: 12, max: 30, description: "Giải chạy giao hữu 5km nội bộ, có tính giờ và quà lưu niệm." },
+                    { id: 4, title: "Buổi chạy dài cuối tháng", offset: 12, time: "05:45 - 08:00", place: "Công viên Thống Nhất", current: 3, max: 20, description: "Chạy dài 12-15km, có điểm tiếp nước dọc đường." }
                 ]
             }
         ];
@@ -855,6 +859,9 @@
             document.getElementById("gmActTitle").value = "";
             document.getElementById("gmActTime").value = "";
             document.getElementById("gmActPlace").value = "";
+            document.getElementById("gmActDesc").value = "";
+            document.getElementById("gmActMax").value = "";
+            actDay.gm = null;
             fillGroupEditForm(g);
             setGroupEditMode(false);
             document.getElementById("gmMemberSearch").value = "";
@@ -1253,40 +1260,203 @@
             return { days: days, total: total };
         }
 
-        function renderWeekHtml(g, canEdit) {
-            const week = getUpcomingWeek(g.activities);
-            const later = (g.activities || []).filter(function (a) { return gmActivityDate(a) > week.days[6].iso; }).length;
-            let html = `<div class="gm-week">` + week.days.map(function (day) {
-                const dd = String(day.date.getDate()).padStart(2, "0") + "/" + String(day.date.getMonth() + 1).padStart(2, "0");
-                const body = day.items.length === 0
-                    ? `<div class="gm-day-empty">Không có hoạt động</div>`
-                    : day.items.map(function (a) {
-                        return `
-                            <div class="gm-act">
-                                <div class="gm-act-main">
-                                    <div class="gm-act-title">${gmEscape(a.title)}</div>
-                                    <div class="gm-act-meta">
-                                        <span><i class="fa-regular fa-clock"></i> ${gmEscape(a.time || "Cả ngày")}</span>
-                                        <span><i class="fa-solid fa-location-dot" style="color: var(--accent-orange);"></i> ${gmEscape(a.place || g.park)}</span>
-                                    </div>
-                                </div>
-                                ${canEdit ? `<button type="button" class="btn-danger-outline" title="Xóa hoạt động" onclick="deleteGroupActivity(${a.id})"><i class="fa-solid fa-trash"></i></button>` : ""}
-                            </div>`;
-                    }).join("");
-                return `
-                    <div class="gm-day ${day.items.length ? "has-items" : ""}">
-                        <div class="gm-day-head"><strong>${day.label}</strong><span>${dd}</span></div>
-                        <div class="gm-day-body">${body}</div>
-                    </div>`;
-            }).join("") + `</div>`;
-            if (later > 0) {
-                html += `<div class="mg-note" style="margin-top: 12px;"><i class="fa-solid fa-circle-info"></i> Còn ${later} hoạt động khác diễn ra sau 7 ngày tới.</div>`;
+        // Trạng thái ngày đang chọn ở bộ lọc (gm: nhóm trưởng, jm: thành viên)
+        const actDay = { gm: null, jm: null };
+
+        function gmDayChipLabel(d, i) {
+            if (i === 0) { return "Hôm nay"; }
+            return d.getDay() === 0 ? "CN" : "T" + (d.getDay() + 1);
+        }
+
+        // Chuẩn hóa dữ liệu 1 hoạt động để vẽ thẻ (thiếu trường nào lấy theo nhóm)
+        function gmActivityView(g, a) {
+            return {
+                id: a.id,
+                title: a.title,
+                time: a.time || "Cả ngày",
+                place: a.place || g.park,
+                image: a.image || g.image,
+                icon: a.icon || g.icon || "fa-users",
+                badgeColor: a.badgeColor || g.badgeColor || "#10b981",
+                cost: a.cost || "Miễn phí",
+                current: a.current || 0,
+                max: a.max || 20,
+                description: a.description || "Hoạt động sinh hoạt của nhóm " + g.name + ".",
+                joined: !!a.joined
+            };
+        }
+
+        function gmActivityCard(g, a, canEdit, prefix) {
+            const v = gmActivityView(g, a);
+            const full = v.current >= v.max;
+            let btn;
+            if (canEdit) {
+                btn = `<button type="button" class="btn-card-action gm-card-del" onclick="event.stopPropagation(); deleteGroupActivity(${v.id})"><i class="fa-solid fa-trash"></i> Xóa hoạt động</button>`;
+            } else if (v.joined) {
+                btn = `<button type="button" class="btn-card-action" onclick="event.stopPropagation(); toggleMemberActivity(${v.id})"><i class="fa-solid fa-check"></i> Đã Đăng Ký (Bấm để hủy)</button>`;
+            } else {
+                btn = `<button type="button" class="btn-card-action" ${full ? "disabled" : ""} onclick="event.stopPropagation(); toggleMemberActivity(${v.id})">${full ? "Đã Đủ Người" : '<i class="fa-solid fa-user-plus"></i> Đăng Ký Tham Gia'}</button>`;
             }
-            return html;
+            return `
+                <div class="grid-card" style="cursor: pointer;" title="Bấm để xem chi tiết" onclick="openGroupActivityDetail('${prefix}', ${v.id})">
+                    <div>
+                        <div class="carousel-img-box">
+                            <img src="${gmEscape(v.image)}" alt="${gmEscape(v.title)}">
+                            <span class="carousel-badge" style="background:${v.badgeColor};"><i class="fa-solid ${gmEscape(v.icon)}"></i></span>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-top-meta">
+                                <span class="badge-free">${gmEscape(v.cost)}</span>
+                                <span class="member-count"><i class="fa-solid fa-user-group"></i> ${v.current}/${v.max} người</span>
+                            </div>
+                            <h3 class="card-title-white">${gmEscape(v.title)}</h3>
+                            <p class="card-location"><i class="fa-solid fa-location-dot"></i> ${gmEscape(v.place)}</p>
+                            <div class="card-time"><i class="fa-regular fa-clock"></i> ${gmEscape(v.time)}</div>
+                            <p class="card-desc">${gmEscape(v.description)}</p>
+                        </div>
+                    </div>
+                    <div class="card-footer-action">${btn}</div>
+                </div>`;
+        }
+
+        // Thanh chọn ngày (7 ngày) + các thẻ hoạt động của ngày đang chọn
+        function renderActivityBoard(g, prefix, canEdit) {
+            const week = getUpcomingWeek(g.activities);
+            if (!actDay[prefix] || !week.days.some(function (d) { return d.iso === actDay[prefix]; })) {
+                actDay[prefix] = week.days[0].iso;
+            }
+            const sel = week.days.filter(function (d) { return d.iso === actDay[prefix]; })[0];
+
+            const bar = `<div class="gm-daybar">` + week.days.map(function (day, i) {
+                const dd = String(day.date.getDate()).padStart(2, "0") + "/" + String(day.date.getMonth() + 1).padStart(2, "0");
+                return `
+                    <button type="button" class="gm-chip ${day.iso === actDay[prefix] ? "active" : ""}" onclick="selectActDay('${prefix}', '${day.iso}')">
+                        <span class="gm-chip-top">${gmDayChipLabel(day.date, i)}</span>
+                        <strong>${dd}</strong>
+                        ${day.items.length ? `<em class="gm-chip-count">${day.items.length}</em>` : ""}
+                    </button>`;
+            }).join("") + `</div>`;
+
+            const body = sel.items.length === 0
+                ? `<div class="mg-empty">Nhóm không có hoạt động nào vào ngày này.</div>`
+                : `<div class="cards-grid gm-cards">` + sel.items.map(function (a) { return gmActivityCard(g, a, canEdit, prefix); }).join("") + `</div>`;
+
+            const later = (g.activities || []).filter(function (a) { return gmActivityDate(a) > week.days[6].iso; }).length;
+            const note = later > 0
+                ? `<div class="mg-note" style="margin-top: 12px;"><i class="fa-solid fa-circle-info"></i> Còn ${later} hoạt động khác diễn ra sau 7 ngày tới.</div>` : "";
+            return bar + body + note;
+        }
+
+        function refreshActBoard(prefix) {
+            if (prefix === "gm") {
+                const g = getManagingGroup();
+                if (g) { renderGroupActivities(g); }
+            } else {
+                renderJoinedActivities();
+            }
+        }
+
+        function selectActDay(prefix, iso) {
+            actDay[prefix] = iso;
+            refreshActBoard(prefix);
         }
 
         function renderGroupActivities(g) {
-            document.getElementById("gmActWeek").innerHTML = renderWeekHtml(g, true);
+            document.getElementById("gmActWeek").innerHTML = renderActivityBoard(g, "gm", true);
+        }
+
+        function renderJoinedActivities() {
+            const g = getViewingJoinedGroup();
+            if (!g) { return; }
+            document.getElementById("jmPanelActivities").innerHTML =
+                `<div class="mg-section-title" style="margin-bottom: 10px;"><i class="fa-solid fa-calendar-week" style="color: var(--accent-teal);"></i> Chọn ngày để xem hoạt động (7 ngày sắp tới)</div>` + renderActivityBoard(g, "jm", false);
+        }
+
+        // Mở chi tiết một hoạt động của nhóm (dùng chung modal chi tiết của hệ thống)
+        function openGroupActivityDetail(prefix, id) {
+            const g = prefix === "gm" ? getManagingGroup() : getViewingJoinedGroup();
+            const a = g && g.activities.find(function (x) { return x.id === id; });
+            if (!a) { return; }
+            const v = gmActivityView(g, a);
+            const canEdit = prefix === "gm";
+            const iso = gmActivityDate(a);
+            const d = new Date(iso + "T00:00:00");
+            const dateText = GM_WEEKDAY[d.getDay()] + ", " + String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
+            const left = Math.max(v.max - v.current, 0);
+            const organizer = g.leader || (g.memberList && g.memberList.filter(function (m) { return m.role === "leader"; }).map(function (m) { return m.name; })[0]) || "Nhóm trưởng";
+
+            document.getElementById("detailModalHeaderTitle").innerHTML = `<i class="fa-regular fa-calendar-check" style="color: var(--accent-orange);"></i> Chi Tiết Hoạt Động Nhóm`;
+
+            let actionBtn;
+            if (canEdit) {
+                actionBtn = `<button type="button" class="btn-danger-outline" onclick="deleteGroupActivity(${v.id}); closeDetailModal();"><i class="fa-solid fa-trash"></i> Xóa hoạt động</button>`;
+            } else if (v.joined) {
+                actionBtn = `<button type="button" class="btn-save" onclick="toggleMemberActivity(${v.id}); openGroupActivityDetail('jm', ${v.id});"><i class="fa-solid fa-circle-xmark"></i> Hủy đăng ký</button>`;
+            } else {
+                actionBtn = `<button type="button" class="btn-save" ${left === 0 ? "disabled" : ""} onclick="toggleMemberActivity(${v.id}); openGroupActivityDetail('jm', ${v.id});"><i class="fa-solid fa-check"></i> ${left === 0 ? "Đã đủ người" : "Đăng ký tham gia"}</button>`;
+            }
+
+            document.getElementById("detailModalBody").innerHTML = `
+                <div class="detail-hero-img">
+                    <img src="${gmEscape(v.image)}" alt="${gmEscape(v.title)}">
+                    <span class="detail-hero-badge">${gmEscape(v.cost)} • ${gmEscape(g.name)}</span>
+                </div>
+                <h2 class="detail-title">${gmEscape(v.title)}</h2>
+                <p class="detail-desc">${gmEscape(v.description)}</p>
+
+                <div class="detail-info-grid">
+                    <div class="detail-info-item">
+                        <span class="detail-info-label"><i class="fa-regular fa-calendar-days" style="color: #60a5fa;"></i> Ngày diễn ra</span>
+                        <span class="detail-info-val">${dateText}</span>
+                    </div>
+                    <div class="detail-info-item">
+                        <span class="detail-info-label"><i class="fa-regular fa-clock" style="color: var(--accent-teal);"></i> Thời gian</span>
+                        <span class="detail-info-val">${gmEscape(v.time)}</span>
+                    </div>
+                    <div class="detail-info-item">
+                        <span class="detail-info-label"><i class="fa-solid fa-location-dot" style="color: var(--accent-orange);"></i> Địa điểm</span>
+                        <span class="detail-info-val">${gmEscape(v.place)}</span>
+                    </div>
+                    <div class="detail-info-item">
+                        <span class="detail-info-label"><i class="fa-solid fa-user-group" style="color: #a78bfa;"></i> Số lượng tham gia</span>
+                        <span class="detail-info-val">${v.current}/${v.max} người (${left > 0 ? "còn " + left + " chỗ" : "đã đủ người"})</span>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h4>Thông tin thêm</h4>
+                    <ul class="detail-facility-list">
+                        <li><i class="fa-solid fa-users" style="color: var(--accent-teal);"></i> Nhóm tổ chức: <strong>${gmEscape(g.name)}</strong></li>
+                        <li><i class="fa-solid fa-user-tie" style="color: var(--accent-teal);"></i> Phụ trách: <strong>${gmEscape(organizer)}</strong></li>
+                        <li><i class="fa-solid fa-circle-exclamation" style="color: var(--accent-orange);"></i> Mang theo trang phục thể thao thoải mái và nước uống cá nhân.</li>
+                    </ul>
+                </div>
+
+                <div class="detail-modal-footer">
+                    <button type="button" class="btn-cancel" onclick="closeDetailModal()">Đóng</button>
+                    ${actionBtn}
+                </div>`;
+            document.getElementById("detailInfoModal").classList.remove("hidden");
+        }
+
+        // Thành viên đăng ký / hủy đăng ký một hoạt động của nhóm
+        function toggleMemberActivity(id) {
+            const g = getViewingJoinedGroup();
+            const a = g && g.activities.find(function (x) { return x.id === id; });
+            if (!a) { return; }
+            a.current = a.current || 0;
+            a.max = a.max || 20;
+            if (a.joined) {
+                a.joined = false;
+                a.current = Math.max(a.current - 1, 0);
+                showToast("Đã hủy đăng ký hoạt động \"" + a.title + "\".");
+            } else {
+                if (a.current >= a.max) { showToast("Hoạt động đã đủ người."); return; }
+                a.joined = true;
+                a.current += 1;
+                showToast("Đã đăng ký tham gia \"" + a.title + "\"!");
+            }
+            renderJoinedActivities();
         }
 
         function addGroupActivity() {
@@ -1295,6 +1465,8 @@
             const date = document.getElementById("gmActDate").value;
             const time = document.getElementById("gmActTime").value.trim();
             const place = document.getElementById("gmActPlace").value.trim();
+            const desc = document.getElementById("gmActDesc").value.trim();
+            const max = parseInt(document.getElementById("gmActMax").value, 10) || 20;
             if (!title || !date) {
                 showToast("Vui lòng nhập tên hoạt động và chọn ngày diễn ra.");
                 return;
@@ -1303,12 +1475,15 @@
                 showToast("Ngày diễn ra không được nằm trong quá khứ.");
                 return;
             }
-            g.activities.push({ id: Date.now(), title: title, date: date, time: time || "Cả ngày", place: place || g.park });
+            g.activities.push({ id: Date.now(), title: title, date: date, time: time || "Cả ngày", place: place || g.park, description: desc, current: 0, max: max });
+            actDay.gm = date;
             gmLog(g, "Thêm hoạt động \"" + title + "\"");
             document.getElementById("gmActTitle").value = "";
             document.getElementById("gmActDate").value = "";
             document.getElementById("gmActTime").value = "";
             document.getElementById("gmActPlace").value = "";
+            document.getElementById("gmActDesc").value = "";
+            document.getElementById("gmActMax").value = "";
             renderGroupManage();
             showToast("Đã thêm hoạt động cho nhóm!");
         }
@@ -1353,8 +1528,8 @@
             if (!g.activities) {
                 const base = (g.id % 3) + 1;
                 g.activities = [
-                    { id: 1, title: "Buổi sinh hoạt định kỳ - " + g.sport, offset: base, time: "17:30 - 19:30", place: g.park },
-                    { id: 2, title: "Giao lưu & tập luyện cùng thành viên mới", offset: base + 3, time: "06:00 - 07:30", place: g.park }
+                    { id: 1, title: "Buổi sinh hoạt định kỳ - " + g.sport, offset: base, time: "17:30 - 19:30", place: g.park, current: 8, max: 20, description: "Buổi sinh hoạt định kỳ của nhóm, chia cặp và tập luyện theo trình độ." },
+                    { id: 2, title: "Giao lưu & tập luyện cùng thành viên mới", offset: base + 3, time: "06:00 - 07:30", place: g.park, current: 5, max: 15, description: "Làm quen và tập luyện cùng các thành viên mới tham gia nhóm." }
                 ];
             }
             return g;
@@ -1371,6 +1546,7 @@
             if (!g) { return; }
             document.getElementById("jmMemberSearch").value = "";
             document.getElementById("jmMemberRole").value = "all";
+            actDay.jm = null;
             renderJoinedGroup();
             switchJoinedTab("overview");
             document.getElementById("joinedGroupModal").classList.remove("hidden");
@@ -1438,8 +1614,7 @@
                     </div>` : ""}`;
 
             renderJoinedMembers();
-            document.getElementById("jmPanelActivities").innerHTML =
-                `<div class="mg-section-title" style="margin-bottom: 10px;"><i class="fa-solid fa-calendar-week" style="color: var(--accent-teal);"></i> 7 ngày sắp tới</div>` + renderWeekHtml(g, false);
+            renderJoinedActivities();
 
             const sorted = g.announcements.slice().sort(function (a, b) { return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0); });
             document.getElementById("jmPanelAnnounce").innerHTML = sorted.length === 0

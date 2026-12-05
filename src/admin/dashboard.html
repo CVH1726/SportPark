@@ -37,31 +37,127 @@
         const news = AdminStore.get("news");
         const users = AdminStore.get("users");
 
+        const isShown = function (x) { return x.status !== "hidden"; };
         const hidden = function (list) { return list.filter(function (x) { return x.status === "hidden"; }).length; };
-        const totalJoined = acts.reduce(function (s, a) { return s + (Number(a.currentParticipants) || 0); }, 0);
-        const totalCap = acts.reduce(function (s, a) { return s + (Number(a.maxParticipants) || 0); }, 0);
+        const hiddenNote = function (n, word) { return n > 0 ? " (" + n + " " + word + ")" : ""; };
+        const pct = function (n, d) { return d > 0 ? Math.round(n / d * 100) : 0; };
+        const sportInfo = function (k) { return sportCatalog[k] || { name: k, color: "#64748b", icon: "fa-medal" }; };
+        const num = function (v) { return Number(v) || 0; };
+
+        const shownActs = acts.filter(isShown);
+        const shownGroups = groups.filter(isShown);
+        const totalJoined = shownActs.reduce(function (s, a) { return s + num(a.currentParticipants); }, 0);
+        const totalCap = shownActs.reduce(function (s, a) { return s + num(a.maxParticipants); }, 0);
+        const totalMembers = shownGroups.reduce(function (s, g) { return s + num(g.members); }, 0);
+        const freeCount = shownActs.filter(function (a) { return num(a.costAmount) === 0; }).length;
+
+        // Người dùng mới trong 30 ngày gần nhất (ngày tham gia dạng dd/mm/yyyy)
+        const parseVi = function (str) {
+            const p = String(str || "").split("/");
+            return p.length === 3 ? new Date(+p[2], +p[1] - 1, +p[0]) : null;
+        };
+        const now = new Date();
+        const newUsers30 = users.filter(function (u) {
+            const d = parseVi(u.joined);
+            return d && (now - d) / 86400000 <= 30 && (now - d) >= 0;
+        }).length;
+        const lockedUsers = users.filter(function (u) { return u.status === "locked"; }).length;
 
         const cards = [
-            { icon: "fa-person-running", color: "#10b981", num: acts.length,   lbl: "Hoạt động (" + hidden(acts) + " đang ẩn)" },
-            { icon: "fa-tree",           color: "#2563eb", num: parks.length,  lbl: "Công viên (" + hidden(parks) + " đang ẩn)" },
-            { icon: "fa-users",          color: "#8b5cf6", num: groups.length, lbl: "Nhóm / CLB (" + hidden(groups) + " đang ẩn)" },
-            { icon: "fa-newspaper",      color: "#f97316", num: news.length,   lbl: "Tin tức (" + hidden(news) + " đang ẩn)" },
-            { icon: "fa-user-gear",      color: "#ec4899", num: users.length,  lbl: "Người dùng (" + users.filter(function (u) { return u.status === "locked"; }).length + " bị khóa)" },
-            { icon: "fa-ticket",         color: "#0d9488", num: totalJoined + "/" + totalCap, lbl: "Chỗ đã đăng ký / tổng chỗ" }
+            { icon: "fa-person-running", color: "#10b981", num: acts.length,   lbl: "Hoạt động" + hiddenNote(hidden(acts), "đang ẩn") },
+            { icon: "fa-tree",           color: "#2563eb", num: parks.length,  lbl: "Công viên" + hiddenNote(hidden(parks), "đang ẩn") },
+            { icon: "fa-users",          color: "#8b5cf6", num: groups.length, lbl: "Nhóm / CLB" + hiddenNote(hidden(groups), "đang ẩn") },
+            { icon: "fa-newspaper",      color: "#f97316", num: news.length,   lbl: "Tin tức" + hiddenNote(hidden(news), "đang ẩn") },
+            { icon: "fa-user-gear",      color: "#ec4899", num: users.length,  lbl: "Người dùng" + hiddenNote(lockedUsers, "bị khóa") },
+            { icon: "fa-ticket",         color: "#0d9488", num: totalJoined + "/" + totalCap, lbl: "Chỗ đã đăng ký / tổng chỗ" },
+            { icon: "fa-gauge-high",     color: "#eab308", num: pct(totalJoined, totalCap) + "%", lbl: "Tỷ lệ lấp đầy hoạt động" },
+            { icon: "fa-user-group",     color: "#06b6d4", num: totalMembers,  lbl: "Tổng thành viên trong các nhóm" },
+            { icon: "fa-gift",           color: "#16a34a", num: pct(freeCount, shownActs.length) + "%", lbl: "Hoạt động miễn phí (" + freeCount + "/" + shownActs.length + ")" },
+            { icon: "fa-user-plus",      color: "#f43f5e", num: newUsers30,    lbl: "Người dùng mới trong 30 ngày" }
         ];
 
-        // Thống kê số hoạt động theo môn
-        const bySport = {};
-        acts.forEach(function (a) { bySport[a.sport] = (bySport[a.sport] || 0) + 1; });
-        const sportRows = Object.keys(bySport).sort(function (a, b) { return bySport[b] - bySport[a]; });
-        const maxCount = Math.max.apply(null, sportRows.map(function (k) { return bySport[k]; }).concat([1]));
+        // ----- Thống kê theo môn thể thao: hoạt động, nhóm, thành viên, chỗ đăng ký -----
+        const sportStats = {};
+        const stat = function (k) {
+            return sportStats[k] = sportStats[k] || { acts: 0, groups: 0, members: 0, joined: 0, cap: 0 };
+        };
+        shownActs.forEach(function (a) { const t = stat(a.sport); t.acts++; t.joined += num(a.currentParticipants); t.cap += num(a.maxParticipants); });
+        shownGroups.forEach(function (g) { const t = stat(g.sport); t.groups++; t.members += num(g.members); });
+        const sportKeys = Object.keys(sportStats);
+        const byActs = sportKeys.filter(function (k) { return sportStats[k].acts > 0; }).sort(function (a, b) { return sportStats[b].acts - sportStats[a].acts || sportInfo(a).name.localeCompare(sportInfo(b).name, "vi"); });
+        const maxActs = Math.max.apply(null, sportKeys.map(function (k) { return sportStats[k].acts; }).concat([1]));
+        const bars = function (keys, field, max, unit) {
+            return keys.filter(function (k) { return sportStats[k][field] > 0; }).map(function (k) {
+                const info = sportInfo(k);
+                return `<div class="bar-row"><span><i class="fa-solid ${info.icon}" style="color:${info.color};width:18px;"></i> ${esc(info.name)}</span>
+                    <div class="bar-track"><div class="bar-fill" style="width:${sportStats[k][field] / max * 100}%;background:${info.color};"></div></div>
+                    <strong>${sportStats[k][field]}</strong></div>`;
+            }).join("") || "<p class='muted-text'>Chưa có dữ liệu.</p>";
+        };
 
-        // Hoạt động gần đầy chỗ
-        const almostFull = acts
+        // ----- Nhóm hoạt động tích cực -----
+        // Điểm = thành viên + 5 x số hoạt động cùng môn & cùng công viên + (tỷ lệ lấp đầy các hoạt động đó / 10)
+        const groupRank = shownGroups.map(function (g) {
+            const related = shownActs.filter(function (a) { return a.sport === g.sport && a.park === g.park; });
+            const rj = related.reduce(function (s, a) { return s + num(a.currentParticipants); }, 0);
+            const rc = related.reduce(function (s, a) { return s + num(a.maxParticipants); }, 0);
+            const fill = pct(rj, rc);
+            return { g: g, related: related.length, fill: fill, score: num(g.members) + related.length * 5 + Math.round(fill / 10) };
+        }).sort(function (x, y) { return y.score - x.score; });
+        const topGroups = groupRank.slice(0, 3);
+        const idleGroups = groupRank.filter(function (x) { return x.related === 0; });
+
+        // ----- Người dùng hoạt động tích cực -----
+        // Điểm = 3 x hoạt động đã tạo + 2 x hoạt động đã tham gia + 2 x số nhóm tham gia
+        const userRank = users.filter(function (u) { return u.role !== "admin" && u.status !== "locked"; }).map(function (u) {
+            const st = userActivityStats[u.id] || { joined: 0, created: 0, groups: 0, lastActiveDays: 999 };
+            return { u: u, st: st, score: st.created * 3 + st.joined * 2 + st.groups * 2 };
+        }).sort(function (x, y) { return y.score - x.score; });
+        const topUsers = userRank.slice(0, 3);
+        const inactiveUsers = userRank.filter(function (x) { return x.st.lastActiveDays > 30; }).length;
+        const AV = ["#a78bfa", "#3b82f6", "#f43f5e", "#10b981", "#f59e0b"];
+
+        // ----- Công viên sôi động -----
+        const parkStats = {};
+        shownActs.forEach(function (a) { const t = parkStats[a.park] = parkStats[a.park] || { acts: 0, joined: 0, groups: 0 }; t.acts++; t.joined += num(a.currentParticipants); });
+        shownGroups.forEach(function (g) { const t = parkStats[g.park] = parkStats[g.park] || { acts: 0, joined: 0, groups: 0 }; t.groups++; });
+        const topParks = Object.keys(parkStats).sort(function (a, b) { return parkStats[b].joined - parkStats[a].joined; }).slice(0, 5);
+
+        // ----- Trình độ & chi phí -----
+        const byLevel = {};
+        shownActs.forEach(function (a) { byLevel[a.level || "Khác"] = (byLevel[a.level || "Khác"] || 0) + 1; });
+        const levelKeys = Object.keys(byLevel).sort(function (a, b) { return byLevel[b] - byLevel[a]; });
+        const maxLevel = Math.max.apply(null, levelKeys.map(function (k) { return byLevel[k]; }).concat([1]));
+        const freePct = pct(freeCount, shownActs.length);
+
+        // ----- Người dùng mới theo tháng -----
+        const byMonth = {};
+        users.forEach(function (u) {
+            const d = parseVi(u.joined);
+            if (d) { const k = String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear(); byMonth[k] = (byMonth[k] || 0) + 1; }
+        });
+        const monthKeys = Object.keys(byMonth).sort(function (a, b) { return a.split("/").reverse().join("").localeCompare(b.split("/").reverse().join("")); });
+        const maxMonth = Math.max.apply(null, monthKeys.map(function (k) { return byMonth[k]; }).concat([1]));
+
+        // ----- Cần chú ý -----
+        const fullActs = shownActs.filter(function (a) { return num(a.maxParticipants) > 0 && num(a.currentParticipants) >= num(a.maxParticipants); }).length;
+        const lowActs = shownActs.filter(function (a) { return num(a.maxParticipants) > 0 && pct(num(a.currentParticipants), num(a.maxParticipants)) < 30; }).length;
+        const alerts = [
+            { icon: "fa-fire",         color: "#f97316", text: "<strong>" + fullActs + "</strong> hoạt động đã đủ người, nên cân nhắc mở thêm buổi" },
+            { icon: "fa-battery-quarter", color: "#eab308", text: "<strong>" + lowActs + "</strong> hoạt động có tỷ lệ lấp đầy dưới 30%, cần quảng bá thêm" },
+            { icon: "fa-people-group", color: "#8b5cf6", text: "<strong>" + idleGroups.length + "</strong> nhóm chưa có hoạt động nào cùng môn và công viên" },
+            { icon: "fa-user-lock",    color: "#f43f5e", text: "<strong>" + lockedUsers + "</strong> tài khoản đang bị khóa, <strong>" + inactiveUsers + "</strong> người dùng không hoạt động quá 30 ngày" },
+            { icon: "fa-eye-slash",    color: "#64748b", text: "<strong>" + (hidden(acts) + hidden(groups) + hidden(parks) + hidden(news)) + "</strong> mục đang bị ẩn khỏi trang người dùng" }
+        ];
+
+        // ----- Hoạt động gần đầy chỗ -----
+        const almostFull = shownActs
             .filter(function (a) { return a.maxParticipants > 0; })
             .map(function (a) { return { a: a, ratio: a.currentParticipants / a.maxParticipants }; })
             .sort(function (x, y) { return y.ratio - x.ratio; })
             .slice(0, 5);
+
+        const rankNo = function (i) { return `<span class="rank-no rank-${i + 1}">${i + 1}</span>`; };
 
         document.getElementById("adminContent").innerHTML = `
             <div class="stat-grid">${cards.map(function (c) {
@@ -70,17 +166,119 @@
                     <div><div class="num">${c.num}</div><div class="lbl">${c.lbl}</div></div></div>`;
             }).join("")}</div>
 
+            <section class="panel" style="margin-bottom:20px;">
+                <h2><i class="fa-solid fa-chart-simple" style="color:var(--accent-orange);"></i> Số hoạt động theo môn thể thao <span class="muted-text" style="font-weight:400;">(nhiều đến ít)</span></h2>
+                ${bars(byActs, "acts", maxActs)}
+            </section>
+
+            <section class="panel" style="margin-bottom:20px;">
+                <h2><i class="fa-solid fa-table-list" style="color:var(--accent-teal);"></i> Tổng hợp theo môn thể thao</h2>
+                <div class="table-wrap" style="border:none;">
+                    <table class="ad-table">
+                        <thead><tr><th>Môn</th><th>Hoạt động</th><th>Nhóm</th><th>Thành viên tham gia</th></tr></thead>
+                        <tbody>${byActs.concat(sportKeys.filter(function (k) { return byActs.indexOf(k) < 0; })).map(function (k) {
+                            const t = sportStats[k], info = sportInfo(k);
+                            return `<tr><td><i class="fa-solid ${info.icon}" style="color:${info.color};width:20px;"></i> ${esc(info.name)}</td>
+                                <td>${t.acts}</td><td>${t.groups}</td><td>${t.joined}</td></tr>`;
+                        }).join("")}</tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel" style="margin-bottom:20px;">
+                <h2><i class="fa-solid fa-trophy" style="color:#eab308;"></i> Nhóm hoạt động tích cực</h2>
+                <div class="podium">${topGroups.map(function (x, i) {
+                    const info = sportInfo(x.g.sport);
+                    return `<div class="podium-card pod-${i + 1}">
+                        ${rankNo(i)}
+                        <div class="podium-icon" style="background:${info.color}22;color:${info.color};"><i class="fa-solid ${info.icon}"></i></div>
+                        <div class="podium-name">${esc(x.g.name)}</div>
+                        <div class="muted">${esc(info.name)} • ${esc(x.g.park)}</div>
+                        <div class="podium-meta">${num(x.g.members)} thành viên • ${x.related} hoạt động</div>
+                        <strong class="score">${x.score} đ</strong>
+                    </div>`;
+                }).join("")}</div>
+                <h3 class="rank-sub">Bảng xếp hạng đầy đủ (${groupRank.length} nhóm)</h3>
+                <div class="table-wrap rank-scroll">
+                    <table class="ad-table">
+                        <thead><tr><th>Hạng</th><th>Nhóm / CLB</th><th>Thành viên</th><th>Hoạt động liên quan</th><th>Lấp đầy</th><th>Điểm</th></tr></thead>
+                        <tbody>${groupRank.map(function (x, i) {
+                            const info = sportInfo(x.g.sport);
+                            return `<tr><td>${rankNo(i)}</td>
+                                <td>${esc(x.g.name)}<div class="cell-sub"><i class="fa-solid ${info.icon}" style="color:${info.color};"></i> ${esc(info.name)} • ${esc(x.g.park)}</div></td>
+                                <td>${num(x.g.members)}</td><td>${x.related}</td>
+                                <td><div class="mini-meter"><div style="width:${x.fill}%;background:${info.color};"></div></div> ${x.fill}%</td>
+                                <td><strong class="score">${x.score} đ</strong></td></tr>`;
+                        }).join("") || "<tr><td colspan='6' class='empty-row'>Chưa có dữ liệu.</td></tr>"}</tbody>
+                    </table>
+                </div>
+                <p class="hint-text">Điểm = số thành viên + 5 × số hoạt động cùng môn &amp; công viên + tỷ lệ lấp đầy ÷ 10.</p>
+            </section>
+
+            <section class="panel" style="margin-bottom:20px;">
+                <h2><i class="fa-solid fa-ranking-star" style="color:#eab308;"></i> Người dùng hoạt động tích cực</h2>
+                <div class="podium">${topUsers.map(function (x, i) {
+                    return `<div class="podium-card pod-${i + 1}">
+                        ${rankNo(i)}
+                        <div class="rank-avatar podium-avatar" style="background:${AV[i % AV.length]};">${esc(x.u.name.trim().charAt(0).toUpperCase())}</div>
+                        <div class="podium-name">${esc(x.u.name)}</div>
+                        <div class="podium-meta">Tham gia ${x.st.joined} • Tạo ${x.st.created} • ${x.st.groups} nhóm</div>
+                        <strong class="score">${x.score} đ</strong>
+                    </div>`;
+                }).join("")}</div>
+                <h3 class="rank-sub">Bảng xếp hạng đầy đủ (${userRank.length} người dùng)</h3>
+                <div class="table-wrap rank-scroll">
+                    <table class="ad-table">
+                        <thead><tr><th>Hạng</th><th>Người dùng</th><th>Đã tham gia</th><th>Đã tạo</th><th>Số nhóm</th><th>Hoạt động gần nhất</th><th>Điểm</th></tr></thead>
+                        <tbody>${userRank.map(function (x, i) {
+                            const last = x.st.lastActiveDays === 0 ? "Hôm nay" : (x.st.lastActiveDays > 365 ? "Chưa có" : x.st.lastActiveDays + " ngày trước");
+                            return `<tr><td>${rankNo(i)}</td>
+                                <td><span class="rank-row"><span class="rank-avatar sm" style="background:${AV[i % AV.length]};">${esc(x.u.name.trim().charAt(0).toUpperCase())}</span><span>${esc(x.u.name)}<div class="cell-sub">${esc(x.u.email || "")}</div></span></span></td>
+                                <td>${x.st.joined}</td><td>${x.st.created}</td><td>${x.st.groups}</td><td>${last}</td>
+                                <td><strong class="score">${x.score} đ</strong></td></tr>`;
+                        }).join("") || "<tr><td colspan='7' class='empty-row'>Chưa có dữ liệu.</td></tr>"}</tbody>
+                    </table>
+                </div>
+                <p class="hint-text">Điểm = 3 × hoạt động đã tạo + 2 × hoạt động đã tham gia + 2 × số nhóm. Không tính tài khoản quản trị và tài khoản bị khóa. Dữ liệu mẫu trong <code>userActivityStats</code>.</p>
+            </section>
+
             <div class="two-col">
                 <section class="panel">
-                    <h2><i class="fa-solid fa-chart-simple" style="color:var(--accent-orange);"></i> Hoạt động theo môn thể thao</h2>
-                    ${sportRows.map(function (k) {
-                        const info = sportCatalog[k] || { name: k, color: "#64748b" };
-                        return `<div class="bar-row"><span>${esc(info.name)}</span>
-                            <div class="bar-track"><div class="bar-fill" style="width:${bySport[k] / maxCount * 100}%;background:${info.color};"></div></div>
-                            <strong>${bySport[k]}</strong></div>`;
-                    }).join("") || "<p style='color:var(--text-muted)'>Chưa có dữ liệu.</p>"}
+                    <h2><i class="fa-solid fa-tree" style="color:#2563eb;"></i> Công viên sôi động nhất</h2>
+                    <ul class="mini-list">${topParks.map(function (k, i) {
+                        const t = parkStats[k];
+                        return `<li><span class="rank-row">${rankNo(i)}<span>${esc(k)}<br><span class="muted">${t.acts} hoạt động • ${t.groups} nhóm</span></span></span>
+                            <span class="muted">${t.joined} lượt đăng ký</span></li>`;
+                    }).join("")}</ul>
                 </section>
+                <section class="panel">
+                    <h2><i class="fa-solid fa-triangle-exclamation" style="color:#f97316;"></i> Cần chú ý</h2>
+                    <ul class="mini-list">${alerts.map(function (a) {
+                        return `<li><span class="rank-row"><i class="fa-solid ${a.icon}" style="color:${a.color};width:20px;text-align:center;"></i><span>${a.text}</span></span></li>`;
+                    }).join("")}</ul>
+                </section>
+            </div>
 
+            <div class="two-col">
+                <section class="panel">
+                    <h2><i class="fa-solid fa-layer-group" style="color:var(--accent-teal);"></i> Trình độ &amp; chi phí hoạt động</h2>
+                    ${levelKeys.map(function (k) {
+                        return `<div class="bar-row"><span>${esc(k)}</span><div class="bar-track"><div class="bar-fill" style="width:${byLevel[k] / maxLevel * 100}%;background:var(--accent-teal);"></div></div><strong>${byLevel[k]}</strong></div>`;
+                    }).join("")}
+                    <div class="split-bar" title="Miễn phí ${freePct}% / Có phí ${100 - freePct}%">
+                        <div style="width:${freePct}%;background:#16a34a;">Miễn phí ${freePct}%</div>
+                        <div style="width:${100 - freePct}%;background:#f97316;">${100 - freePct > 0 ? "Có phí " + (100 - freePct) + "%" : ""}</div>
+                    </div>
+                </section>
+                <section class="panel">
+                    <h2><i class="fa-solid fa-user-plus" style="color:#f43f5e;"></i> Người dùng mới theo tháng</h2>
+                    <div class="col-chart">${monthKeys.map(function (k) {
+                        return `<div class="col-item"><strong>${byMonth[k]}</strong><div class="col-bar" style="height:${byMonth[k] / maxMonth * 110 + 8}px;"></div><span>${k}</span></div>`;
+                    }).join("") || "<p class='muted-text'>Chưa có dữ liệu.</p>"}</div>
+                </section>
+            </div>
+
+            <div class="two-col">
                 <section class="panel">
                     <h2><i class="fa-solid fa-fire" style="color:var(--accent-orange);"></i> Hoạt động sắp đầy chỗ</h2>
                     <ul class="mini-list">${almostFull.map(function (x) {
@@ -88,29 +286,28 @@
                             <span class="muted">${x.a.currentParticipants}/${x.a.maxParticipants} (${Math.round(x.ratio * 100)}%)</span></li>`;
                     }).join("")}</ul>
                 </section>
-            </div>
-
-            <div class="two-col">
                 <section class="panel">
                     <h2><i class="fa-regular fa-newspaper" style="color:var(--accent-orange);"></i> Tin tức mới nhất</h2>
                     <ul class="mini-list">${news.slice().sort(function (a, b) { return b.id - a.id; }).slice(0, 5).map(function (n) {
                         return `<li><span>${esc(n.title)}</span><span class="muted">${esc(n.date)}</span></li>`;
                     }).join("")}</ul>
                 </section>
-                <section class="panel">
-                    <h2><i class="fa-solid fa-bolt" style="color:var(--accent-orange);"></i> Lối tắt</h2>
-                    <div style="display:flex;flex-wrap:wrap;gap:10px;">
-                        <a class="ad-btn" href="activities.html"><i class="fa-solid fa-plus"></i> Thêm hoạt động</a>
-                        <a class="ad-btn" href="parks.html"><i class="fa-solid fa-plus"></i> Thêm công viên</a>
-                        <a class="ad-btn" href="news.html"><i class="fa-solid fa-plus"></i> Đăng tin tức</a>
-                        <a class="ad-btn" href="users.html"><i class="fa-solid fa-user-lock"></i> Quản lý tài khoản</a>
-                    </div>
-                    <p style="margin-top:16px;color:var(--text-muted);font-size:13px;line-height:1.6;">
-                        Mọi thay đổi được lưu trong trình duyệt (localStorage) và hiển thị ngay ở trang người dùng.
-                        Khi có backend, thay các lời gọi <code>AdminStore</code> bằng API Spring Boot.
-                    </p>
-                </section>
-            </div>`;
+            </div>
+
+            <section class="panel">
+                <h2><i class="fa-solid fa-bolt" style="color:var(--accent-orange);"></i> Lối tắt</h2>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                    <a class="ad-btn" href="activities.html"><i class="fa-solid fa-plus"></i> Thêm hoạt động</a>
+                    <a class="ad-btn" href="groups.html"><i class="fa-solid fa-plus"></i> Thêm nhóm</a>
+                    <a class="ad-btn" href="parks.html"><i class="fa-solid fa-plus"></i> Thêm công viên</a>
+                    <a class="ad-btn" href="news.html"><i class="fa-solid fa-plus"></i> Đăng tin tức</a>
+                    <a class="ad-btn" href="users.html"><i class="fa-solid fa-user-lock"></i> Quản lý tài khoản</a>
+                </div>
+                <p style="margin-top:16px;color:var(--text-muted);font-size:13px;line-height:1.6;">
+                    Mọi thay đổi được lưu trong trình duyệt (localStorage) và hiển thị ngay ở trang người dùng.
+                    Khi có backend, thay các lời gọi <code>AdminStore</code> bằng API Spring Boot.
+                </p>
+            </section>`;
 
     </script>
 </body>
