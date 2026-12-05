@@ -203,6 +203,142 @@
         </div>
     </div>
 
+    <!-- Modal Quản lý nhóm (dành cho nhóm trưởng) -->
+    <div class="modal-overlay hidden" id="manageGroupModal" onclick="closeGroupManageOnBackdrop(event)">
+        <div class="modal-box manage-modal-box group-manage-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-user-shield" style="color: var(--accent-orange);"></i> <span id="gmTitle"></span></h3>
+                <button type="button" onclick="closeGroupManage()" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Trạng thái tuyển thành viên + thanh dung lượng -->
+            <div class="mg-status-card">
+                <div class="mg-status-row">
+                    <div class="mg-status-left">
+                        <span class="mg-pill" id="gmStatusPill"></span>
+                        <span><i class="fa-solid fa-user-group"></i> <strong id="gmCountText"></strong> thành viên • <span id="gmSlotText"></span></span>
+                    </div>
+                    <button type="button" class="mg-btn-toggle" id="gmToggleBtn" onclick="toggleGroupRecruiting()"></button>
+                </div>
+                <div class="mg-progress"><div class="mg-progress-bar" id="gmProgressBar"></div></div>
+            </div>
+
+            <div class="mg-tabs">
+                <button type="button" class="mg-tab-btn active" id="gmTabOverview" onclick="switchGroupManageTab('overview')"><i class="fa-solid fa-chart-pie"></i> Tổng quan</button>
+                <button type="button" class="mg-tab-btn" id="gmTabRequests" onclick="switchGroupManageTab('requests')"><i class="fa-solid fa-user-check"></i> Yêu cầu tham gia <span class="mg-tab-count" id="gmReqCount">0</span></button>
+                <button type="button" class="mg-tab-btn" id="gmTabMembers" onclick="switchGroupManageTab('members')"><i class="fa-solid fa-user-group"></i> Thành viên <span class="mg-tab-count" id="gmMemCount">0</span></button>
+                <button type="button" class="mg-tab-btn" id="gmTabAnnounce" onclick="switchGroupManageTab('announce')"><i class="fa-solid fa-bullhorn"></i> Thông báo</button>
+                <button type="button" class="mg-tab-btn" id="gmTabSettings" onclick="switchGroupManageTab('settings')"><i class="fa-solid fa-gear"></i> Cài đặt nhóm</button>
+            </div>
+
+            <!-- Tab: Tổng quan -->
+            <div id="gmPanelOverview"></div>
+
+            <!-- Tab: Yêu cầu tham gia -->
+            <div id="gmPanelRequests" class="hidden"></div>
+
+            <!-- Tab: Thành viên -->
+            <div id="gmPanelMembers" class="hidden">
+                <div class="mg-toolbar" style="margin-bottom: 12px;">
+                    <input type="text" id="gmMemberSearch" class="form-control" placeholder="Tìm thành viên theo tên..." oninput="renderGroupMemberList()">
+                    <select id="gmMemberRole" class="form-control mg-select" onchange="renderGroupMemberList()">
+                        <option value="all">Tất cả vai trò</option>
+                        <option value="leader">Nhóm trưởng</option>
+                        <option value="deputy">Nhóm phó</option>
+                        <option value="member">Thành viên</option>
+                    </select>
+                </div>
+                <div class="mg-list" id="gmMemberList"></div>
+            </div>
+
+            <!-- Tab: Thông báo -->
+            <div id="gmPanelAnnounce" class="hidden">
+                <div class="mg-announce-form">
+                    <input type="text" id="gmAnnTitle" class="form-control" placeholder="Tiêu đề thông báo" maxlength="80">
+                    <textarea id="gmAnnBody" class="form-control" rows="3" style="resize: none;" placeholder="Nội dung gửi tới toàn bộ thành viên (đổi lịch tập, nhắc nội quy, kêu gọi tham gia...)"></textarea>
+                    <div class="mg-announce-foot">
+                        <label><input type="checkbox" id="gmAnnPin"> Ghim lên đầu nhóm</label>
+                        <button type="button" class="btn-save" onclick="postGroupAnnouncement()"><i class="fa-solid fa-paper-plane"></i> Đăng thông báo</button>
+                    </div>
+                </div>
+                <div class="mg-section-title" style="margin-top: 16px;"><i class="fa-solid fa-clock-rotate-left" style="color: var(--accent-teal);"></i> Thông báo đã đăng</div>
+                <div class="mg-list" id="gmAnnounceList"></div>
+            </div>
+
+            <!-- Tab: Cài đặt nhóm (mặc định khóa, bấm Chỉnh sửa mới sửa được) -->
+            <div id="gmPanelSettings" class="hidden">
+                <form id="gmSettingsForm" onsubmit="saveGroupSettings(event)">
+                    <div class="edit-lock-bar" id="gmEditBar">
+                        <span class="edit-lock-hint" id="gmEditHint"></span>
+                        <button type="button" class="btn-edit-info" id="gmEditBtn" onclick="enableGroupEdit()"><i class="fa-solid fa-pen"></i> Chỉnh sửa</button>
+                    </div>
+                    <fieldset class="edit-fieldset" id="gmEditFields" disabled>
+                        <div class="form-group">
+                            <label for="gmEditName">Tên nhóm / Câu lạc bộ *</label>
+                            <input type="text" id="gmEditName" class="form-control" required>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="gmEditSport">Môn thể thao chính</label>
+                                <select id="gmEditSport" class="form-control">
+                                    <option value="cầu lông">Cầu lông</option>
+                                    <option value="chạy bộ">Chạy bộ</option>
+                                    <option value="bóng rổ">Bóng rổ</option>
+                                    <option value="gym">Gym / Calisthenics</option>
+                                    <option value="đạp xe">Đạp xe</option>
+                                    <option value="yoga">Yoga ngoài trời</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="gmEditPark">Công viên sinh hoạt</label>
+                                <select id="gmEditPark" class="form-control">
+                                    <option value="Công viên Thống Nhất">Công viên Thống Nhất</option>
+                                    <option value="Công viên Cầu Giấy">Công viên Cầu Giấy</option>
+                                    <option value="Công viên Nghĩa Đô">Công viên Nghĩa Đô</option>
+                                    <option value="Công viên Hòa Bình">Công viên Hòa Bình</option>
+                                    <option value="Công viên Yên Sở">Công viên Yên Sở</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="gmEditPrivacy">Chế độ tham gia</label>
+                                <select id="gmEditPrivacy" class="form-control">
+                                    <option value="Hoạt động công khai">Hoạt động công khai</option>
+                                    <option value="Cần phê duyệt">Cần phê duyệt</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="gmEditMax">Số thành viên tối đa *</label>
+                                <input type="number" id="gmEditMax" class="form-control" min="2" max="500" required>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label for="gmEditSchedule">Lịch sinh hoạt định kỳ</label>
+                            <input type="text" id="gmEditSchedule" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="gmEditDesc">Giới thiệu nhóm &amp; Nội quy *</label>
+                            <textarea id="gmEditDesc" class="form-control" rows="3" style="resize: none;" required></textarea>
+                        </div>
+                    </fieldset>
+                    <div class="form-actions hidden" id="gmEditActions">
+                        <button type="button" class="btn-cancel" onclick="cancelGroupEdit()">Hủy</button>
+                        <button type="submit" class="btn-save"><i class="fa-solid fa-check"></i> Lưu thay đổi</button>
+                    </div>
+                </form>
+
+                <div class="mg-danger-zone">
+                    <div>
+                        <h4><i class="fa-solid fa-triangle-exclamation"></i> Vùng nguy hiểm</h4>
+                        <p>Giải tán nhóm sẽ xóa toàn bộ thành viên và thông báo. Không thể hoàn tác.</p>
+                    </div>
+                    <button type="button" class="btn-danger-outline" onclick="disbandManagedGroup()"><i class="fa-solid fa-trash"></i> Giải tán nhóm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Khung chứa Footer, Modal và Toast dùng chung -->
     <div id="shared-footer"></div>
     <div id="shared-modals"></div>
@@ -218,15 +354,47 @@
                 id: 201,
                 name: "Nhóm Chạy Bộ Sáng Cuối Tuần",
                 sport: "chạy bộ",
-                statusLabel: "Hoạt động công khai",
-                badgeStyle: "badge-blue",
+                statusLabel: "Cần phê duyệt",
+                badgeStyle: "badge-paid",
                 members: 14,
                 park: "Công viên Thống Nhất",
                 schedule: "Thứ 7 & CN (06:00 - 07:30)",
                 description: "Nhóm chạy bộ nhẹ nhàng quanh hồ Bảy Mẫu vào sáng cuối tuần, phù hợp cho sinh viên và người đi làm.",
                 image: "https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&q=80&w=400",
                 badgeColor: "#2563eb",
-                icon: "fa-person-running"
+                icon: "fa-person-running",
+                // Dữ liệu quản lý nhóm (mẫu, sau này lấy từ API Spring Boot)
+                maxMembers: 30,
+                recruiting: true,
+                memberList: [
+                    { id: 1,  name: "Hào Chu Văn",      level: "Mọi trình độ", role: "leader", joinedAt: "Người sáng lập" },
+                    { id: 2,  name: "Vũ Hoàng Nam",     level: "Nâng cao",     role: "deputy", joinedAt: "2 tháng trước" },
+                    { id: 3,  name: "Bùi Ngọc Mai",     level: "Trung bình",   role: "deputy", joinedAt: "2 tháng trước" },
+                    { id: 4,  name: "Nguyễn Minh Anh",  level: "Người mới",    role: "member", joinedAt: "Hôm nay" },
+                    { id: 5,  name: "Trần Quốc Bảo",    level: "Trung bình",   role: "member", joinedAt: "Hôm qua" },
+                    { id: 6,  name: "Lê Thu Hà",        level: "Người mới",    role: "member", joinedAt: "Hôm qua" },
+                    { id: 7,  name: "Phạm Gia Huy",     level: "Trung bình",   role: "member", joinedAt: "3 ngày trước" },
+                    { id: 8,  name: "Đỗ Khánh Linh",    level: "Người mới",    role: "member", joinedAt: "1 tuần trước" },
+                    { id: 9,  name: "Đinh Tuấn Kiệt",   level: "Nâng cao",     role: "member", joinedAt: "1 tuần trước" },
+                    { id: 10, name: "Lý Bảo Châu",      level: "Trung bình",   role: "member", joinedAt: "2 tuần trước" },
+                    { id: 11, name: "Trịnh Văn Long",   level: "Trung bình",   role: "member", joinedAt: "3 tuần trước" },
+                    { id: 12, name: "Phan Thảo Nhi",    level: "Người mới",    role: "member", joinedAt: "1 tháng trước" },
+                    { id: 13, name: "Mai Anh Tuấn",     level: "Nâng cao",     role: "member", joinedAt: "1 tháng trước" },
+                    { id: 14, name: "Cao Thị Hồng",     level: "Trung bình",   role: "member", joinedAt: "2 tháng trước" }
+                ],
+                requests: [
+                    { id: 101, name: "Hoàng Đức Thịnh", level: "Người mới",  sentAt: "10 phút trước" },
+                    { id: 102, name: "Ngô Thanh Tâm",   level: "Nâng cao",   sentAt: "2 giờ trước" },
+                    { id: 103, name: "Đặng Hải Yến",    level: "Trung bình", sentAt: "Hôm qua, 20:30" },
+                    { id: 104, name: "Kiều Minh Quân",  level: "Người mới",  sentAt: "2 ngày trước" }
+                ],
+                announcements: [
+                    { id: 1, title: "Nội quy buổi chạy", body: "Có mặt trước giờ chạy 10 phút, khởi động chung, mang theo nước và không bỏ rác tại công viên.", time: "3 ngày trước", pinned: true },
+                    { id: 2, title: "Đổi điểm tập trung Chủ nhật này", body: "Điểm tập trung chuyển sang cổng phía hồ Bảy Mẫu do sân chính đang sửa.", time: "Hôm qua", pinned: false }
+                ],
+                log: [
+                    { text: "Chấp nhận Cao Thị Hồng vào nhóm", time: "2 tháng trước" }
+                ]
             }
         ];
 
@@ -464,6 +632,11 @@
 
         function requestJoinGroupById(groupId, groupName) {
             if (!myJoinedGroupIds.includes(groupId)) {
+                const target = getCombinedGroups().find(function (g) { return g.id === groupId; });
+                if (target && target.recruiting === false) {
+                    showToast('Nhóm "' + groupName + '" đang tạm dừng nhận thành viên.');
+                    return;
+                }
                 myJoinedGroupIds.push(groupId);
                 renderManagedGroups();
                 filterAndRenderGroups();
@@ -516,6 +689,9 @@
                                 </div>
                             </div>
                             <div class="managed-item-actions">
+                                <button type="button" class="btn-success-outline" onclick="openGroupManage(${item.id})">
+                                    <i class="fa-solid fa-user-shield"></i> Quản lý nhóm
+                                </button>
                                 <button type="button" class="btn-danger-outline" onclick="deleteCreatedGroup(${item.id})">
                                     <i class="fa-solid fa-trash"></i> Xóa nhóm
                                 </button>
@@ -560,6 +736,397 @@
             if (manageBadge) {
                 manageBadge.innerText = myCreatedGroups.length + joinedItems.length;
             }
+        }
+
+        // ==================================================================
+        // QUẢN LÝ NHÓM DÀNH CHO NHÓM TRƯỞNG
+        // (tổng quan, duyệt yêu cầu, quản lý thành viên & vai trò, thông báo, cài đặt)
+        // ==================================================================
+        let managingGroupId = null;
+        const GM_COLORS = ["#a78bfa", "#3b82f6", "#f43f5e", "#10b981", "#f59e0b", "#06b6d4"];
+        const GM_ROLE_LABEL = { leader: "Nhóm trưởng", deputy: "Nhóm phó", member: "Thành viên" };
+        const GM_ROLE_ORDER = { leader: 0, deputy: 1, member: 2 };
+
+        function gmEscape(text) {
+            return String(text).replace(/[&<>"']/g, function (c) {
+                return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+            });
+        }
+
+        function getManagingGroup() {
+            const g = myCreatedGroups.find(function (item) { return item.id === managingGroupId; });
+            if (g) {
+                // Nhóm mới tạo chưa có dữ liệu quản lý thì khởi tạo mặc định
+                g.memberList = g.memberList || [{ id: 1, name: "Hào Chu Văn", level: "Mọi trình độ", role: "leader", joinedAt: "Người sáng lập" }];
+                g.requests = g.requests || [];
+                g.announcements = g.announcements || [];
+                g.log = g.log || [];
+                g.maxMembers = g.maxMembers || 50;
+                if (typeof g.recruiting !== "boolean") { g.recruiting = true; }
+            }
+            return g;
+        }
+
+        function gmLog(g, text) {
+            g.log.unshift({ text: text, time: "Vừa xong" });
+            g.log = g.log.slice(0, 8);
+        }
+
+        function openGroupManage(groupId) {
+            managingGroupId = groupId;
+            const g = getManagingGroup();
+            if (!g) { return; }
+            fillGroupEditForm(g);
+            setGroupEditMode(false);
+            document.getElementById("gmMemberSearch").value = "";
+            document.getElementById("gmMemberRole").value = "all";
+            renderGroupManage();
+            switchGroupManageTab("overview");
+            document.getElementById("manageGroupModal").classList.remove("hidden");
+        }
+
+        function closeGroupManage() {
+            setGroupEditMode(false);
+            document.getElementById("manageGroupModal").classList.add("hidden");
+            managingGroupId = null;
+        }
+
+        function closeGroupManageOnBackdrop(event) {
+            if (event.target.id === "manageGroupModal") { closeGroupManage(); }
+        }
+
+        function switchGroupManageTab(tab) {
+            if (tab !== "settings" && !document.getElementById("gmEditFields").disabled) {
+                cancelGroupEdit();
+            }
+            ["overview", "requests", "members", "announce", "settings"].forEach(function (key) {
+                const name = key.charAt(0).toUpperCase() + key.slice(1);
+                document.getElementById("gmPanel" + name).classList.toggle("hidden", key !== tab);
+                document.getElementById("gmTab" + name).classList.toggle("active", key === tab);
+            });
+        }
+
+        function gmAvatar(name, i) {
+            return `<div class="mg-avatar" style="background:${GM_COLORS[i % GM_COLORS.length]};">${gmEscape(name.trim().charAt(0).toUpperCase())}</div>`;
+        }
+
+        function renderGroupManage() {
+            const g = getManagingGroup();
+            if (!g) { return; }
+            g.members = g.memberList.length; // số hiển thị ở thẻ nhóm luôn khớp danh sách thành viên
+
+            const count = g.members;
+            const left = Math.max(g.maxMembers - count, 0);
+            document.getElementById("gmTitle").innerText = g.name;
+            document.getElementById("gmCountText").innerText = count + "/" + g.maxMembers;
+            document.getElementById("gmSlotText").innerText = left > 0 ? "còn " + left + " chỗ" : "đã đủ thành viên";
+            document.getElementById("gmProgressBar").style.width = Math.min(count / g.maxMembers * 100, 100) + "%";
+
+            const pill = document.getElementById("gmStatusPill");
+            pill.innerText = g.recruiting ? "Đang nhận thành viên" : "Tạm dừng nhận thành viên";
+            pill.classList.toggle("closed", !g.recruiting);
+            document.getElementById("gmToggleBtn").innerHTML = g.recruiting
+                ? '<i class="fa-solid fa-lock"></i> Tạm dừng nhận'
+                : '<i class="fa-solid fa-lock-open"></i> Mở nhận thành viên';
+
+            document.getElementById("gmReqCount").innerText = g.requests.length;
+            document.getElementById("gmMemCount").innerText = count;
+
+            renderGroupOverview(g);
+            renderGroupRequests(g);
+            renderGroupMemberList();
+            renderGroupAnnouncements(g);
+
+            renderManagedGroups();
+            filterAndRenderGroups();
+        }
+
+        function renderGroupOverview(g) {
+            const deputies = g.memberList.filter(function (m) { return m.role === "deputy"; }).length;
+            const logHtml = g.log.length === 0
+                ? `<div class="mg-empty">Chưa có hoạt động quản lý nào.</div>`
+                : g.log.map(function (l) {
+                    return `<div class="mg-log-item"><span>${gmEscape(l.text)}</span><span>${gmEscape(l.time)}</span></div>`;
+                }).join("");
+
+            document.getElementById("gmPanelOverview").innerHTML = `
+                <div class="mg-stats">
+                    <div class="mg-stat"><span class="mg-stat-value">${g.memberList.length}</span><span class="mg-stat-label">Thành viên</span></div>
+                    <div class="mg-stat"><span class="mg-stat-value">${g.requests.length}</span><span class="mg-stat-label">Yêu cầu chờ duyệt</span></div>
+                    <div class="mg-stat"><span class="mg-stat-value">${deputies}</span><span class="mg-stat-label">Nhóm phó</span></div>
+                    <div class="mg-stat"><span class="mg-stat-value">${g.announcements.length}</span><span class="mg-stat-label">Thông báo đã đăng</span></div>
+                </div>
+                <div class="mg-section-title" style="margin-top: 16px;"><i class="fa-solid fa-circle-info" style="color: var(--accent-teal);"></i> Thông tin nhóm</div>
+                <div class="mg-info-grid">
+                    <span>Môn thể thao: <strong>${gmEscape(g.sport)}</strong></span>
+                    <span>Công viên: <strong>${gmEscape(g.park)}</strong></span>
+                    <span>Lịch sinh hoạt: <strong>${gmEscape(g.schedule)}</strong></span>
+                    <span>Chế độ tham gia: <strong>${gmEscape(g.statusLabel)}</strong></span>
+                </div>
+                <div class="mg-section-title" style="margin-top: 16px;"><i class="fa-solid fa-clock-rotate-left" style="color: var(--accent-orange);"></i> Nhật ký quản lý gần đây</div>
+                <div class="mg-log">${logHtml}</div>`;
+        }
+
+        // ----- Yêu cầu tham gia -----
+        function renderGroupRequests(g) {
+            const box = document.getElementById("gmPanelRequests");
+            let html = "";
+            if (g.statusLabel !== "Cần phê duyệt") {
+                html += `<div class="mg-note" style="margin-bottom: 12px;"><i class="fa-solid fa-circle-info"></i> Nhóm đang ở chế độ công khai. Bạn có thể chuyển sang "Cần phê duyệt" trong Cài đặt nhóm để kiểm soát người vào nhóm.</div>`;
+            }
+            if (g.requests.length === 0) {
+                html += `<div class="mg-empty">Chưa có yêu cầu tham gia nào.</div>`;
+            } else {
+                if (g.requests.length > 1) {
+                    html += `<div style="display:flex; justify-content:flex-end; margin-bottom: 10px;"><button type="button" class="btn-success-outline" onclick="approveAllGroupRequests()"><i class="fa-solid fa-check-double"></i> Chấp nhận tất cả (${g.requests.length})</button></div>`;
+                }
+                html += `<div class="mg-list">` + g.requests.map(function (r, i) {
+                    return `
+                        <div class="mg-item">
+                            ${gmAvatar(r.name, i)}
+                            <div class="mg-item-info">
+                                <div class="mg-item-name">${gmEscape(r.name)} <span class="mg-pill level">${gmEscape(r.level)}</span></div>
+                                <div class="mg-item-time"><i class="fa-regular fa-clock"></i> ${gmEscape(r.sentAt)}</div>
+                            </div>
+                            <div class="mg-item-actions">
+                                <button type="button" class="btn-success-outline" onclick="approveGroupRequest(${r.id})"><i class="fa-solid fa-check"></i> Chấp nhận</button>
+                                <button type="button" class="btn-danger-outline" onclick="rejectGroupRequest(${r.id})"><i class="fa-solid fa-xmark"></i> Từ chối</button>
+                            </div>
+                        </div>`;
+                }).join("") + `</div>`;
+            }
+            box.innerHTML = html;
+        }
+
+        function addGroupMemberFromRequest(g, r) {
+            g.memberList.push({ id: r.id, name: r.name, level: r.level, role: "member", joinedAt: "Vừa xong" });
+        }
+
+        function approveGroupRequest(requestId) {
+            const g = getManagingGroup();
+            const r = g.requests.find(function (x) { return x.id === requestId; });
+            if (!r) { return; }
+            if (g.memberList.length >= g.maxMembers) {
+                showToast("Nhóm đã đủ thành viên, hãy tăng số thành viên tối đa trong Cài đặt nhóm.");
+                return;
+            }
+            g.requests = g.requests.filter(function (x) { return x.id !== requestId; });
+            addGroupMemberFromRequest(g, r);
+            gmLog(g, "Chấp nhận " + r.name + " vào nhóm");
+            renderGroupManage();
+            showToast("Đã chấp nhận " + r.name + " vào nhóm!");
+        }
+
+        function rejectGroupRequest(requestId) {
+            const g = getManagingGroup();
+            const r = g.requests.find(function (x) { return x.id === requestId; });
+            if (!r) { return; }
+            g.requests = g.requests.filter(function (x) { return x.id !== requestId; });
+            gmLog(g, "Từ chối yêu cầu của " + r.name);
+            renderGroupManage();
+            showToast("Đã từ chối yêu cầu của " + r.name + ".");
+        }
+
+        function approveAllGroupRequests() {
+            const g = getManagingGroup();
+            let added = 0;
+            while (g.requests.length > 0 && g.memberList.length < g.maxMembers) {
+                addGroupMemberFromRequest(g, g.requests.shift());
+                added++;
+            }
+            if (added > 0) { gmLog(g, "Chấp nhận " + added + " yêu cầu cùng lúc"); }
+            renderGroupManage();
+            showToast(g.requests.length > 0
+                ? "Đã chấp nhận " + added + " yêu cầu. Còn lại chưa nhận do nhóm đã đủ chỗ."
+                : "Đã chấp nhận " + added + " yêu cầu!");
+        }
+
+        // ----- Thành viên & vai trò -----
+        function renderGroupMemberList() {
+            const g = getManagingGroup();
+            const box = document.getElementById("gmMemberList");
+            if (!g || !box) { return; }
+            const kw = document.getElementById("gmMemberSearch").value.trim().toLowerCase();
+            const roleFilter = document.getElementById("gmMemberRole").value;
+
+            const list = g.memberList.filter(function (m) {
+                return (roleFilter === "all" || m.role === roleFilter) && (kw === "" || m.name.toLowerCase().includes(kw));
+            }).sort(function (a, b) { return GM_ROLE_ORDER[a.role] - GM_ROLE_ORDER[b.role]; });
+
+            if (list.length === 0) {
+                box.innerHTML = `<div class="mg-empty">Không có thành viên nào khớp.</div>`;
+                return;
+            }
+            box.innerHTML = list.map(function (m, i) {
+                const roleClass = m.role === "leader" ? "role-leader" : (m.role === "deputy" ? "role-deputy" : "level");
+                let actions = "";
+                if (m.role === "deputy") {
+                    actions += `<button type="button" class="btn-neutral-outline" onclick="setGroupMemberRole(${m.id}, 'member')"><i class="fa-solid fa-arrow-down"></i> Bãi nhiệm phó</button>`;
+                } else if (m.role === "member") {
+                    actions += `<button type="button" class="btn-neutral-outline" onclick="setGroupMemberRole(${m.id}, 'deputy')"><i class="fa-solid fa-arrow-up"></i> Bổ nhiệm phó</button>`;
+                }
+                if (m.role !== "leader") {
+                    actions += `<button type="button" class="btn-danger-outline" onclick="removeGroupMember(${m.id})"><i class="fa-solid fa-user-minus"></i> Xóa</button>`;
+                }
+                return `
+                    <div class="mg-item">
+                        ${gmAvatar(m.name, i)}
+                        <div class="mg-item-info">
+                            <div class="mg-item-name">${gmEscape(m.name)} <span class="mg-pill ${roleClass}">${GM_ROLE_LABEL[m.role]}</span></div>
+                            <div class="mg-item-time">${gmEscape(m.level)} • Tham gia: ${gmEscape(m.joinedAt)}</div>
+                        </div>
+                        <div class="mg-item-actions wrap">${actions}</div>
+                    </div>`;
+            }).join("");
+        }
+
+        function setGroupMemberRole(memberId, role) {
+            const g = getManagingGroup();
+            const m = g.memberList.find(function (x) { return x.id === memberId; });
+            if (!m || m.role === "leader") { return; }
+            if (role === "deputy" && g.memberList.filter(function (x) { return x.role === "deputy"; }).length >= 3) {
+                showToast("Mỗi nhóm có tối đa 3 nhóm phó.");
+                return;
+            }
+            m.role = role;
+            gmLog(g, (role === "deputy" ? "Bổ nhiệm " : "Bãi nhiệm nhóm phó ") + m.name);
+            renderGroupManage();
+            showToast(role === "deputy" ? m.name + " đã trở thành nhóm phó." : "Đã bãi nhiệm nhóm phó " + m.name + ".");
+        }
+
+        function removeGroupMember(memberId) {
+            const g = getManagingGroup();
+            const m = g.memberList.find(function (x) { return x.id === memberId; });
+            if (!m || m.role === "leader") { return; }
+            if (!confirm("Xóa " + m.name + " khỏi nhóm?")) { return; }
+            g.memberList = g.memberList.filter(function (x) { return x.id !== memberId; });
+            gmLog(g, "Xóa " + m.name + " khỏi nhóm");
+            renderGroupManage();
+            showToast("Đã xóa " + m.name + " khỏi nhóm.");
+        }
+
+        // ----- Thông báo -----
+        function renderGroupAnnouncements(g) {
+            const box = document.getElementById("gmAnnounceList");
+            if (g.announcements.length === 0) {
+                box.innerHTML = `<div class="mg-empty">Chưa có thông báo nào.</div>`;
+                return;
+            }
+            const sorted = g.announcements.slice().sort(function (a, b) { return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0); });
+            box.innerHTML = sorted.map(function (a) {
+                return `
+                    <div class="mg-announce ${a.pinned ? "pinned" : ""}">
+                        <div class="mg-announce-head">
+                            <div class="mg-announce-title">${a.pinned ? '<i class="fa-solid fa-thumbtack" style="color: var(--accent-orange);"></i> ' : ""}${gmEscape(a.title)}</div>
+                            <div class="mg-item-actions">
+                                <button type="button" class="btn-neutral-outline" onclick="toggleGroupAnnouncementPin(${a.id})">${a.pinned ? "Bỏ ghim" : "Ghim"}</button>
+                                <button type="button" class="btn-danger-outline" onclick="deleteGroupAnnouncement(${a.id})"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                        <div class="mg-announce-body">${gmEscape(a.body)}</div>
+                        <div class="mg-item-time"><i class="fa-regular fa-clock"></i> ${gmEscape(a.time)}</div>
+                    </div>`;
+            }).join("");
+        }
+
+        function postGroupAnnouncement() {
+            const g = getManagingGroup();
+            const title = document.getElementById("gmAnnTitle").value.trim();
+            const body = document.getElementById("gmAnnBody").value.trim();
+            if (!title || !body) {
+                showToast("Vui lòng nhập đủ tiêu đề và nội dung thông báo.");
+                return;
+            }
+            g.announcements.unshift({ id: Date.now(), title: title, body: body, time: "Vừa xong", pinned: document.getElementById("gmAnnPin").checked });
+            gmLog(g, "Đăng thông báo \"" + title + "\"");
+            document.getElementById("gmAnnTitle").value = "";
+            document.getElementById("gmAnnBody").value = "";
+            document.getElementById("gmAnnPin").checked = false;
+            renderGroupManage();
+            showToast("Đã đăng thông báo tới các thành viên!");
+        }
+
+        function toggleGroupAnnouncementPin(id) {
+            const g = getManagingGroup();
+            const a = g.announcements.find(function (x) { return x.id === id; });
+            if (a) { a.pinned = !a.pinned; renderGroupManage(); }
+        }
+
+        function deleteGroupAnnouncement(id) {
+            const g = getManagingGroup();
+            g.announcements = g.announcements.filter(function (x) { return x.id !== id; });
+            renderGroupManage();
+            showToast("Đã xóa thông báo.");
+        }
+
+        // ----- Nhận thành viên / Cài đặt nhóm -----
+        function toggleGroupRecruiting() {
+            const g = getManagingGroup();
+            g.recruiting = !g.recruiting;
+            gmLog(g, g.recruiting ? "Mở nhận thành viên" : "Tạm dừng nhận thành viên");
+            renderGroupManage();
+            showToast(g.recruiting ? "Nhóm đã mở nhận thành viên." : "Nhóm tạm dừng nhận thành viên.");
+        }
+
+        function fillGroupEditForm(g) {
+            document.getElementById("gmEditName").value = g.name;
+            document.getElementById("gmEditSport").value = g.sport;
+            document.getElementById("gmEditPark").value = g.park;
+            document.getElementById("gmEditPrivacy").value = g.statusLabel;
+            document.getElementById("gmEditMax").value = g.maxMembers || 50;
+            document.getElementById("gmEditSchedule").value = g.schedule;
+            document.getElementById("gmEditDesc").value = g.description;
+        }
+
+        function setGroupEditMode(on) {
+            document.getElementById("gmEditFields").disabled = !on;
+            document.getElementById("gmEditBtn").classList.toggle("hidden", on);
+            document.getElementById("gmEditActions").classList.toggle("hidden", !on);
+            document.getElementById("gmEditBar").classList.toggle("editing", on);
+            document.getElementById("gmEditHint").innerHTML = on
+                ? '<i class="fa-solid fa-lock-open"></i> Đang chỉnh sửa. Nhớ bấm "Lưu thay đổi" để áp dụng.'
+                : '<i class="fa-solid fa-lock"></i> Thông tin đang được khóa. Bấm "Chỉnh sửa" để thay đổi.';
+        }
+
+        function enableGroupEdit() {
+            setGroupEditMode(true);
+            document.getElementById("gmEditName").focus();
+        }
+
+        function cancelGroupEdit() {
+            const g = getManagingGroup();
+            if (g) { fillGroupEditForm(g); }
+            setGroupEditMode(false);
+        }
+
+        function saveGroupSettings(event) {
+            event.preventDefault();
+            const g = getManagingGroup();
+            const max = parseInt(document.getElementById("gmEditMax").value, 10);
+            if (!max || max < g.memberList.length) {
+                showToast("Số thành viên tối đa không được nhỏ hơn số thành viên hiện có (" + g.memberList.length + ").");
+                return;
+            }
+            g.name = document.getElementById("gmEditName").value.trim() || g.name;
+            g.sport = document.getElementById("gmEditSport").value;
+            g.park = document.getElementById("gmEditPark").value;
+            g.statusLabel = document.getElementById("gmEditPrivacy").value;
+            g.badgeStyle = g.statusLabel === "Cần phê duyệt" ? "badge-paid" : "";
+            g.maxMembers = max;
+            g.schedule = document.getElementById("gmEditSchedule").value.trim() || "Linh hoạt hàng tuần";
+            g.description = document.getElementById("gmEditDesc").value.trim() || g.description;
+            gmLog(g, "Cập nhật thông tin nhóm");
+            renderGroupManage();
+            setGroupEditMode(false);
+            showToast("Đã lưu thông tin nhóm!");
+        }
+
+        function disbandManagedGroup() {
+            const g = getManagingGroup();
+            if (!confirm('Giải tán nhóm "' + g.name + '"? Hành động này không thể hoàn tác.')) { return; }
+            const id = g.id;
+            closeGroupManage();
+            deleteCreatedGroup(id);
         }
 
         // Đặt lại toàn bộ bộ lọc nhóm về mặc định

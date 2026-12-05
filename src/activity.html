@@ -342,6 +342,12 @@
 
             <!-- Tab 3: Chỉnh sửa thông tin -->
             <form id="mgPanelEdit" class="hidden" onsubmit="saveManagedActivityInfo(event)">
+                <!-- Thanh trạng thái khóa/mở chỉnh sửa: mặc định khóa để tránh sửa nhầm -->
+                <div class="edit-lock-bar" id="mgEditBar">
+                    <span class="edit-lock-hint" id="mgEditHint"><i class="fa-solid fa-lock"></i> Thông tin đang được khóa. Bấm "Chỉnh sửa" để thay đổi.</span>
+                    <button type="button" class="btn-edit-info" id="mgEditBtn" onclick="enableManageEdit()"><i class="fa-solid fa-pen"></i> Chỉnh sửa</button>
+                </div>
+                <fieldset class="edit-fieldset" id="mgEditFields" disabled>
                 <div class="form-group">
                     <label for="mgEditTitle">Tên hoạt động *</label>
                     <input type="text" id="mgEditTitle" class="form-control" required>
@@ -373,8 +379,9 @@
                     <label for="mgEditDesc">Mô tả chi tiết &amp; Điểm tập trung</label>
                     <textarea id="mgEditDesc" class="form-control" rows="3" style="resize: none;"></textarea>
                 </div>
-                <div class="form-actions">
-                    <button type="button" class="btn-cancel" onclick="closeManageModal()">Hủy</button>
+                </fieldset>
+                <div class="form-actions hidden" id="mgEditActions">
+                    <button type="button" class="btn-cancel" onclick="cancelManageEdit()">Hủy</button>
                     <button type="submit" class="btn-save"><i class="fa-solid fa-check"></i> Lưu thay đổi</button>
                 </div>
             </form>
@@ -1064,12 +1071,14 @@
             const act = getManagingActivity();
             if (!act) { return; }
             fillManageEditForm(act);
+            setManageEditMode(false);
             renderManageModal();
             switchManageTab("requests");
             document.getElementById("manageActivityModal").classList.remove("hidden");
         }
 
         function closeManageModal() {
+            setManageEditMode(false);
             document.getElementById("manageActivityModal").classList.add("hidden");
             managingActivityId = null;
         }
@@ -1079,6 +1088,10 @@
         }
 
         function switchManageTab(tab) {
+            // Rời tab Chỉnh sửa khi đang sửa dở: bỏ thay đổi chưa lưu và khóa lại
+            if (tab !== "edit" && !document.getElementById("mgEditFields").disabled) {
+                cancelManageEdit();
+            }
             const panels = { requests: "mgPanelRequests", members: "mgPanelMembers", edit: "mgPanelEdit" };
             const tabs = { requests: "mgTabRequests", members: "mgTabMembers", edit: "mgTabEdit" };
             Object.keys(panels).forEach(function (key) {
@@ -1214,6 +1227,29 @@
             document.getElementById("mgEditDesc").value = act.description || "";
         }
 
+        // Khóa / mở khóa form chỉnh sửa thông tin (mặc định khóa)
+        function setManageEditMode(on) {
+            document.getElementById("mgEditFields").disabled = !on;
+            document.getElementById("mgEditBtn").classList.toggle("hidden", on);
+            document.getElementById("mgEditActions").classList.toggle("hidden", !on);
+            document.getElementById("mgEditHint").innerHTML = on
+                ? '<i class="fa-solid fa-lock-open"></i> Đang chỉnh sửa. Nhớ bấm "Lưu thay đổi" để áp dụng.'
+                : '<i class="fa-solid fa-lock"></i> Thông tin đang được khóa. Bấm "Chỉnh sửa" để thay đổi.';
+            document.getElementById("mgEditBar").classList.toggle("editing", on);
+        }
+
+        function enableManageEdit() {
+            setManageEditMode(true);
+            document.getElementById("mgEditTitle").focus();
+        }
+
+        // Hủy: trả form về dữ liệu đang lưu và khóa lại
+        function cancelManageEdit() {
+            const act = getManagingActivity();
+            if (act) { fillManageEditForm(act); }
+            setManageEditMode(false);
+        }
+
         function saveManagedActivityInfo(event) {
             event.preventDefault();
             const act = getManagingActivity();
@@ -1228,6 +1264,7 @@
             act.maxParticipants = newMax;
             act.description = document.getElementById("mgEditDesc").value.trim();
             renderManageModal();
+            setManageEditMode(false);
             showToast("Đã lưu thông tin hoạt động!");
         }
 
