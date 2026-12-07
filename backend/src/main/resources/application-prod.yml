@@ -1,0 +1,14 @@
+# Profile prod: cấu hình bắt buộc qua biến môi trường (DB_URL, DB_USERNAME, DB_PASSWORD).
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+sportpark:
+  seed:
+    enabled: false
+
+logging:
+  level:
+    root: INFO

@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: sportpark-backend
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/sportpark}
+    username: ${DB_USERNAME:sportpark}
+    password: ${DB_PASSWORD:sportpark}
+
+  jpa:
+    open-in-view: false            # không giữ session JPA suốt vòng đời request
+    hibernate:
+      ddl-auto: validate           # schema do Flyway quản lý; Hibernate chỉ kiểm tra khớp với entity
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+server:
+  port: ${PORT:8080}
+
+sportpark:
+  seed:
+    enabled: false                 # chỉ bật ở profile dev

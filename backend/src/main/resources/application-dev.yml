@@ -1,0 +1,9 @@
+# Profile dev: nạp dữ liệu mẫu khi CSDL còn trống.
+# Chạy:  mvn spring-boot:run -Dspring-boot.run.profiles=dev
+sportpark:
+  seed:
+    enabled: true
+
+logging:
+  level:
+    com.sportpark: DEBUG

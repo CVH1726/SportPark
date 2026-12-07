@@ -1,0 +1,38 @@
+# Chỉ chạy CSDL:        docker compose up -d db
+# Chạy cả CSDL + app:   docker compose --profile full up --build
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sportpark-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-sportpark}
+      POSTGRES_USER: ${DB_USERNAME:-sportpark}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-sportpark}
+      TZ: UTC
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-sportpark} -d ${DB_NAME:-sportpark}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    profiles: ["full"]
+    build: .
+    container_name: sportpark-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-sportpark}
+      DB_USERNAME: ${DB_USERNAME:-sportpark}
+      DB_PASSWORD: ${DB_PASSWORD:-sportpark}
+      SPRING_PROFILES_ACTIVE: dev   # dev = nạp dữ liệu mẫu. Đừng dùng ở production.
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
