@@ -2,17 +2,23 @@ package com.sportpark.user;
 
 import com.sportpark.common.AuditedEntity;
 import com.sportpark.common.SkillLevel;
+import com.sportpark.sport.Sport;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -43,6 +49,19 @@ public class User extends AuditedEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "skill_level", length = 20)
     private SkillLevel skillLevel;
+
+    @Column(name = "birth_date")
+    private LocalDate birthDate;
+
+    @Column(length = 255)
+    private String address;
+
+    @Column(length = 1000)
+    private String bio;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "favorite_sport_id")
+    private Sport favoriteSport;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

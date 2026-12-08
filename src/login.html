@@ -24,21 +24,22 @@
                     </div>
                     <span class="login-brand-name">Sport<em>Park</em></span>
                 </div>
-                <h1 class="login-title">Chào mừng trở lại!</h1>
-                <p class="login-subtitle">Đăng nhập để tham gia các hoạt động thể thao công viên</p>
+                <h1 class="login-title" id="authTitle">Chào mừng trở lại!</h1>
+                <p class="login-subtitle" id="authSubtitle">Đăng nhập để tham gia các hoạt động thể thao công viên</p>
             </div>
 
             <!-- Biểu mẫu đăng nhập -->
+            <div id="authNotice" class="error-text" style="display:none; margin-bottom:12px; text-align:center;"></div>
             <form id="loginForm" onsubmit="handleLoginSubmit(event)" novalidate>
                 <div class="form-group">
-                    <label for="loginEmail"><i class="fa-regular fa-envelope"></i> Email hoặc Tên đăng nhập</label>
+                    <label for="loginEmail"><i class="fa-regular fa-envelope"></i> Email đăng nhập</label>
                     <input
                         type="text"
                         id="loginEmail"
                         class="form-control"
                         placeholder="Ví dụ: haochuvan@example.com"
                     >
-                    <div id="emailError" class="error-text">Vui lòng nhập email hoặc tên đăng nhập.</div>
+                    <div id="emailError" class="error-text">Vui lòng nhập email.</div>
                 </div>
 
                 <div class="form-group">
@@ -65,14 +66,42 @@
                     <a href="#" class="forgot-link" onclick="handleForgotPassword(event)">Quên mật khẩu?</a>
                 </div>
 
-                <button type="submit" class="btn-login-submit">
+                <button type="submit" class="btn-login-submit" id="loginSubmitBtn">
                     <i class="fa-solid fa-right-to-bracket"></i> Đăng Nhập
                 </button>
             </form>
 
+            <!-- Biểu mẫu đăng ký (ẩn, hiện khi bấm "Đăng ký thành viên") -->
+            <form id="registerForm" onsubmit="handleRegisterSubmit(event)" novalidate style="display:none;">
+                <div class="form-group">
+                    <label for="regFullName"><i class="fa-regular fa-user"></i> Họ và tên</label>
+                    <input type="text" id="regFullName" class="form-control" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name">
+                    <div id="regFullNameError" class="error-text">Họ và tên phải từ 2 đến 120 ký tự.</div>
+                </div>
+                <div class="form-group">
+                    <label for="regEmail"><i class="fa-regular fa-envelope"></i> Email</label>
+                    <input type="text" id="regEmail" class="form-control" placeholder="ban@example.com" autocomplete="email">
+                    <div id="regEmailError" class="error-text">Email không hợp lệ.</div>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword"><i class="fa-solid fa-lock"></i> Mật khẩu</label>
+                    <input type="password" id="regPassword" class="form-control" placeholder="Từ 8 đến 72 ký tự" autocomplete="new-password">
+                    <div id="regPasswordError" class="error-text">Mật khẩu phải từ 8 đến 72 ký tự.</div>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword2"><i class="fa-solid fa-lock"></i> Nhập lại mật khẩu</label>
+                    <input type="password" id="regPassword2" class="form-control" placeholder="Nhập lại mật khẩu" autocomplete="new-password">
+                    <div id="regPassword2Error" class="error-text">Mật khẩu nhập lại không khớp.</div>
+                </div>
+                <button type="submit" class="btn-login-submit" id="registerSubmitBtn">
+                    <i class="fa-solid fa-user-plus"></i> Tạo tài khoản
+                </button>
+            </form>
+
+            <div id="demoArea">
             <div class="login-divider">HOẶC</div>
 
-            <!-- Nút điền nhanh tài khoản mẫu -->
+            <!-- Nút điền nhanh tài khoản mẫu (chỉ có tác dụng khi backend chạy profile dev) -->
             <button type="button" class="btn-demo-login" onclick="fillDemoAccount('user')">
                 <i class="fa-solid fa-user-check" style="color: var(--accent-teal);"></i>
                 Dùng nhanh tài khoản thành viên mẫu
@@ -81,10 +110,11 @@
                 <i class="fa-solid fa-user-shield" style="color: var(--accent-orange);"></i>
                 Dùng nhanh tài khoản quản trị mẫu
             </button>
+            </div>
 
             <div class="login-footer-note">
-                Chưa có tài khoản SportPark?
-                <a href="account.html">Đăng ký thành viên</a>
+                <span id="switchPrompt">Chưa có tài khoản SportPark?</span>
+                <a href="#" id="switchLink" onclick="toggleAuthMode(event)">Đăng ký thành viên</a>
             </div>
         </div>
     </main>
@@ -100,13 +130,17 @@
         <span id="toastMsg">Thao tác thành công!</span>
     </div>
 
+    <script src="js/api.js"></script>
     <script src="js/auth.js"></script>
     <script>
-        // Khi trang tải xong, tự điền lại email nếu trước đó đã chọn "Ghi nhớ đăng nhập"
+        let authMode = "login";
+
         document.addEventListener("DOMContentLoaded", function () {
             loadRememberedEmail();
+            showNoticeFromQuery();
         });
 
+        // Tự điền lại email nếu trước đó đã chọn "Ghi nhớ đăng nhập"
         function loadRememberedEmail() {
             const savedEmail = localStorage.getItem("sportpark_saved_email");
             const emailInput = document.getElementById("loginEmail");
@@ -115,6 +149,22 @@
             if (savedEmail && emailInput && rememberCheckbox) {
                 emailInput.value = savedEmail;
                 rememberCheckbox.checked = true;
+            }
+        }
+
+        // Thông báo khi bị chuyển về đây từ trang cần đăng nhập / phiên hết hạn
+        function showNoticeFromQuery() {
+            const need = new URLSearchParams(window.location.search).get("need");
+            const messages = {
+                login: "Vui lòng đăng nhập để tiếp tục.",
+                admin: "Trang này chỉ dành cho tài khoản quản trị.",
+                expired: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+            };
+            if (need && messages[need]) {
+                const box = document.getElementById("authNotice");
+                box.textContent = messages[need];
+                box.style.display = "block";
+                box.classList.add("visible");
             }
         }
 
@@ -134,64 +184,140 @@
             }
         }
 
-        // Kiểm tra thông tin và xử lý đăng nhập
-        function handleLoginSubmit(event) {
-            event.preventDefault();
-
-            const emailInput = document.getElementById("loginEmail");
-            const passwordInput = document.getElementById("loginPassword");
-            const rememberCheckbox = document.getElementById("rememberAccount");
-            const emailError = document.getElementById("emailError");
-            const passwordError = document.getElementById("passwordError");
-
-            const emailValue = emailInput.value.trim();
-            const passwordValue = passwordInput.value.trim();
-
-            passwordError.innerText = "Vui lòng nhập mật khẩu (tối thiểu 6 ký tự).";
-            let isFormValid = true;
-
-            if (emailValue === "") {
-                emailError.classList.add("visible");
-                isFormValid = false;
-            } else {
-                emailError.classList.remove("visible");
+        // Chuyển qua lại giữa form đăng nhập và đăng ký
+        function toggleAuthMode(event) {
+            if (event) {
+                event.preventDefault();
             }
+            authMode = authMode === "login" ? "register" : "login";
+            const isRegister = authMode === "register";
+            document.getElementById("loginForm").style.display = isRegister ? "none" : "";
+            document.getElementById("registerForm").style.display = isRegister ? "" : "none";
+            document.getElementById("demoArea").style.display = isRegister ? "none" : "";
+            document.getElementById("authTitle").textContent = isRegister ? "Tạo tài khoản SportPark" : "Chào mừng trở lại!";
+            document.getElementById("authSubtitle").textContent = isRegister
+                ? "Đăng ký miễn phí để tham gia các hoạt động thể thao công viên"
+                : "Đăng nhập để tham gia các hoạt động thể thao công viên";
+            document.getElementById("switchPrompt").textContent = isRegister ? "Đã có tài khoản?" : "Chưa có tài khoản SportPark?";
+            document.getElementById("switchLink").textContent = isRegister ? "Đăng nhập" : "Đăng ký thành viên";
+        }
 
-            if (passwordValue.length < 6) {
-                passwordError.classList.add("visible");
-                isFormValid = false;
-            } else {
-                passwordError.classList.remove("visible");
+        function setBusy(buttonId, busy) {
+            const btn = document.getElementById(buttonId);
+            if (btn) {
+                btn.disabled = busy;
+                btn.style.opacity = busy ? "0.7" : "";
             }
+        }
 
-            if (!isFormValid) {
+        function showFieldError(id, message) {
+            const el = document.getElementById(id);
+            if (!el) {
                 return;
             }
-
-            if (rememberCheckbox.checked) {
-                localStorage.setItem("sportpark_saved_email", emailValue);
+            if (message) {
+                el.innerText = message;
+                el.classList.add("visible");
             } else {
-                localStorage.removeItem("sportpark_saved_email");
+                el.classList.remove("visible");
             }
+        }
 
-            const session = Auth.login(emailValue, passwordValue);
-            if (!session) {
-                passwordError.innerText = "Email hoặc mật khẩu không đúng.";
-                passwordError.classList.add("visible");
-                return;
-            }
-
+        // Chuyển hướng sau khi đăng nhập/đăng ký thành công
+        function goAfterAuth(session, messageUser) {
             const goAdmin = session.role === "admin";
-            showLoginToast(goAdmin
-                ? "Đăng nhập quản trị thành công! Đang chuyển tới trang Admin..."
-                : "Đăng nhập thành công! Đang chuyển về Trang Chủ...");
-
+            showLoginToast(goAdmin ? "Đăng nhập quản trị thành công! Đang chuyển tới trang Admin..." : messageUser);
             setTimeout(function () {
                 window.location.href = goAdmin ? "admin/dashboard.html" : "index.html";
             }, 1000);
         }
 
-        // Điền sẵn thông tin mẫu để kiểm tra nhanh
+        // Kiểm tra thông tin và gọi API đăng nhập
+        async function handleLoginSubmit(event) {
+            event.preventDefault();
+
+            const emailValue = document.getElementById("loginEmail").value.trim();
+            const passwordValue = document.getElementById("loginPassword").value;
+            const remember = document.getElementById("rememberAccount").checked;
+
+            let isFormValid = true;
+            showFieldError("passwordError", "");
+            if (emailValue === "") {
+                showFieldError("emailError", "Vui lòng nhập email.");
+                isFormValid = false;
+            } else {
+                showFieldError("emailError", "");
+            }
+            if (passwordValue.length < 6) {
+                showFieldError("passwordError", "Vui lòng nhập mật khẩu (tối thiểu 6 ký tự).");
+                isFormValid = false;
+            }
+            if (!isFormValid) {
+                return;
+            }
+
+            if (remember) {
+                localStorage.setItem("sportpark_saved_email", emailValue);
+            } else {
+                localStorage.removeItem("sportpark_saved_email");
+            }
+
+            setBusy("loginSubmitBtn", true);
+            try {
+                const session = await Auth.login(emailValue, passwordValue, remember);
+                goAfterAuth(session, "Đăng nhập thành công! Đang chuyển về Trang Chủ...");
+            } catch (e) {
+                // 401 sai thông tin, 403 bị khóa, 429 sai quá nhiều lần, 0 không kết nối được máy chủ
+                showFieldError("passwordError", e && e.message ? e.message : "Không đăng nhập được. Vui lòng thử lại.");
+                setBusy("loginSubmitBtn", false);
+            }
+        }
+
+        // Kiểm tra thông tin và gọi API đăng ký
+        async function handleRegisterSubmit(event) {
+            event.preventDefault();
+
+            const fullName = document.getElementById("regFullName").value.trim();
+            const email = document.getElementById("regEmail").value.trim();
+            const password = document.getElementById("regPassword").value;
+            const password2 = document.getElementById("regPassword2").value;
+
+            let ok = true;
+            const check = function (errId, valid, message) {
+                showFieldError(errId, valid ? "" : message);
+                if (!valid) {
+                    ok = false;
+                }
+            };
+            check("regFullNameError", fullName.length >= 2 && fullName.length <= 120, "Họ và tên phải từ 2 đến 120 ký tự.");
+            check("regEmailError", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), "Email không hợp lệ.");
+            check("regPasswordError", password.length >= 8 && password.length <= 72, "Mật khẩu phải từ 8 đến 72 ký tự.");
+            check("regPassword2Error", password === password2, "Mật khẩu nhập lại không khớp.");
+            if (!ok) {
+                return;
+            }
+
+            setBusy("registerSubmitBtn", true);
+            try {
+                const session = await Auth.register(fullName, email, password, true);
+                goAfterAuth(session, "Tạo tài khoản thành công! Đang chuyển về Trang Chủ...");
+            } catch (e) {
+                // Lỗi theo từng trường từ backend (nếu có) hiện đúng chỗ, còn lại hiện ở dòng mật khẩu
+                const fe = (e && e.errors) || {};
+                if (fe.fullName || fe.email || fe.password) {
+                    showFieldError("regFullNameError", fe.fullName || "");
+                    showFieldError("regEmailError", fe.email || "");
+                    showFieldError("regPasswordError", fe.password || "");
+                } else if (e && e.status === 409) {
+                    showFieldError("regEmailError", e.message);
+                } else {
+                    showFieldError("regPasswordError", e && e.message ? e.message : "Không đăng ký được. Vui lòng thử lại.");
+                }
+                setBusy("registerSubmitBtn", false);
+            }
+        }
+
+        // Điền sẵn thông tin mẫu để kiểm tra nhanh (tài khoản có sẵn khi backend chạy profile dev)
         function fillDemoAccount(role) {
             const isAdminDemo = role === "admin";
             document.getElementById("loginEmail").value = isAdminDemo ? "admin@sportpark.vn" : "haochuvan@example.com";
@@ -201,9 +327,10 @@
             showLoginToast(isAdminDemo ? "Đã điền tài khoản quản trị mẫu!" : "Đã điền tài khoản mẫu!");
         }
 
+        // Backend chưa có chức năng đặt lại mật khẩu qua email nên không giả vờ đã gửi thư
         function handleForgotPassword(event) {
             event.preventDefault();
-            showLoginToast("Hướng dẫn đặt lại mật khẩu đã được gửi tới email!");
+            showLoginToast("Tính năng đặt lại mật khẩu qua email sẽ có ở phiên bản sau. Hãy liên hệ quản trị viên.");
         }
 
         // Hiển thị thông báo ngắn góc dưới bên phải

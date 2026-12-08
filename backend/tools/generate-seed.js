@@ -141,6 +141,11 @@ function getUser(name, levelVi) {
     return u;
 }
 const USER1 = byName.get('Hào Chu Văn');
+// Hồ sơ mẫu của tài khoản demo (lấy từ defaultProfile trong account.html)
+USER1.profile = {
+    phone: '0912 345 678', birthDate: '2000-01-01', address: 'Cầu Giấy, Hà Nội', favoriteSport: 'cầu lông',
+    bio: 'Đam mê cầu lông và chạy bộ tại các công viên khu vực Hà Nội. Mong muốn kết nối cộng đồng thể thao lành mạnh.'
+};
 const ADMIN = byName.get('Quản trị viên');
 
 // ---------- Môn thể thao ----------
@@ -268,13 +273,18 @@ sql.push('-- DỮ LIỆU MẪU CHO DEV — được sinh tự động bởi tool
 sql.push('-- Chỉ nạp khi bật profile "dev" (sportpark.seed.enabled=true) và bảng users đang trống.');
 sql.push('-- Tài khoản: admin@sportpark.vn / admin123, haochuvan@example.com và các tài khoản khác / 123456.\n');
 
-sql.push(insert('users', ['id', 'email', 'password_hash', 'full_name', 'skill_level', 'role', 'status', 'created_at'],
+// users được chèn sau khi đã biết id của các môn (favorite_sport_id tham chiếu bảng sports nên sports phải được chèn trước)
+const usersSql = insert('users', ['id', 'email', 'password_hash', 'full_name', 'skill_level', 'role', 'status', 'created_at',
+    'phone', 'birth_date', 'address', 'bio', 'favorite_sport_id'],
     users.map(function (u) {
-        return [u.id, q(u.email), q(u.hash), q(u.name), q(u.level), q(u.role), q(u.status), u.created ? q(u.created + ' 00:00:00+07') : 'NOW()'];
-    }), 200));
+        const pr = u.profile || {};
+        return [u.id, q(u.email), q(u.hash), q(u.name), q(u.level), q(u.role), q(u.status), u.created ? q(u.created + ' 00:00:00+07') : 'NOW()',
+            q(pr.phone), pr.birthDate ? q(pr.birthDate) : 'NULL', q(pr.address), q(pr.bio), pr.favoriteSport ? sportId[pr.favoriteSport] : 'NULL'];
+    }), 200);
 
 sql.push(insert('sports', ['id', 'code', 'name', 'icon', 'color'],
     sportList.map(function (s) { return [s.id, q(s.key), q(s.name), q(s.icon), q(s.color)]; })));
+sql.push(usersSql);
 
 sql.push(insert('parks', ['id', 'slug', 'name', 'district', 'ward', 'address', 'open_hours', 'area_size', 'crowd_level', 'rating',
     'description', 'image_url', 'latitude', 'longitude', 'status'],

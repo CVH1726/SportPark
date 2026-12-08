@@ -1,7 +1,7 @@
 # SportPark Backend
 
 REST API cho SportPark (Spring Boot 3, Java 21, PostgreSQL, Flyway).
-**Trạng thái: Phần 1 – nền tảng** (schema, entity, repository, dữ liệu mẫu). Chưa có controller/đăng nhập; các phần đó nằm ở Phần 2–3.
+**Trạng thái: Phần 1 (nền tảng) và Phần 2 (xác thực, phân quyền, gồm cả giao diện đăng nhập/hồ sơ) đã xong.** Các API dữ liệu (công viên, hoạt động, nhóm...) nằm ở Phần 3 trở đi.
 
 > Đặt thư mục này vào repo SportPark: `SportPark/backend/` (cạnh `SportPark/src/` của frontend).
 
@@ -32,11 +32,48 @@ Làm lại CSDL từ đầu: `docker compose down -v && docker compose up -d db`
 
 Các tài khoản mẫu khác dùng mật khẩu `123456`. **Không bao giờ chạy profile `dev` trên production.**
 
+## Xác thực và phân quyền (Phần 2)
+
+Đăng nhập bằng JWT: access token sống 15 phút (gửi trong header `Authorization: Bearer ...`), refresh token sống 7 ngày
+(xoay vòng mỗi lần dùng, chỉ lưu bản băm SHA-256 trong bảng `refresh_tokens`).
+
+| Method | Đường dẫn | Mô tả |
+|---|---|---|
+| POST | `/api/auth/register` | Tạo tài khoản và đăng nhập luôn (trả cặp token) |
+| POST | `/api/auth/login` | Đăng nhập, trả access token, refresh token, thông tin người dùng |
+| POST | `/api/auth/refresh` | Đổi refresh token lấy cặp token mới |
+| POST | `/api/auth/logout` | Thu hồi refresh token (luôn trả 204) |
+| GET, PATCH | `/api/me` | Xem, sửa hồ sơ (họ tên, điện thoại, ngày sinh, địa chỉ, giới thiệu, môn yêu thích...) |
+| POST | `/api/me/change-password` | Đổi mật khẩu; thu hồi mọi phiên cũ và trả token mới |
+
+Ví dụ thử bằng PowerShell:
+
+```powershell
+$r = Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/auth/login -ContentType 'application/json' `
+     -Body '{"email":"haochuvan@example.com","password":"123456"}'
+Invoke-RestMethod -Uri http://localhost:8080/api/me -Headers @{ Authorization = "Bearer $($r.accessToken)" }
+```
+
+Quy tắc phân quyền (`SecurityConfig`): `/api/auth/**`, `/actuator/health`, các `GET` dữ liệu công khai và `POST /api/contact` mở cho mọi người;
+`/api/admin/**` chỉ `ADMIN`; còn lại cần đăng nhập. Lỗi trả về dạng ProblemDetail (`status`, `title`, `detail` tiếng Việt, `errors` theo trường).
+
+Những điểm bảo mật đã xử lý:
+
+- Mật khẩu băm BCrypt; thông báo đăng nhập sai dùng một câu chung cho "sai email" và "sai mật khẩu"; có băm giả để thời gian phản hồi không lộ email nào tồn tại.
+- Giới hạn đăng nhập sai: 5 lần / 15 phút theo email, 20 lần / 15 phút theo IP (trả 429). Đếm trong bộ nhớ; chạy nhiều máy chủ thì cần chuyển sang Redis hoặc CSDL.
+- Vai trò và trạng thái người dùng được đọc lại từ CSDL ở mỗi request: khóa tài khoản hoặc đổi quyền có hiệu lực ngay, không phải đợi access token hết hạn.
+- Dùng lại refresh token cũ (ngoài khoảng ân hạn 10 giây) bị coi là token đã lộ và thu hồi mọi phiên của người dùng đó.
+- Production **bắt buộc** đặt `JWT_SECRET` (>= 32 ký tự) và `CORS_ALLOWED_ORIGINS`; thiếu thì ứng dụng không khởi động.
+- Sau reverse proxy, cấu hình `server.forward-headers-strategy` để giới hạn theo IP dùng đúng IP người dùng.
+
 ## Cấu trúc
 
 ```
 src/main/java/com/sportpark
   common/        AuditedEntity, SkillLevel, PublishStatus
+  common/web/    ApiException, GlobalExceptionHandler
+  security/      SecurityConfig, JwtService, JwtAuthenticationFilter, CORS
+  auth/          AuthController, AuthService, RefreshToken, LoginAttemptService
   user/          User, Role, UserStatus
   sport/         Sport (danh mục môn)
   park/          Park (+ tiện ích, môn thể thao)
@@ -47,7 +84,7 @@ src/main/java/com/sportpark
   contact/       ContactMessage
   config/        DevDataSeeder
 src/main/resources
-  db/migration/  V1__init_schema.sql         (mọi môi trường)
+  db/migration/  V1__init_schema.sql, V2__auth_and_profile.sql   (mọi môi trường)
   db/seed/       dev-seed.sql                (chỉ dev, sinh tự động)
 tools/generate-seed.js                       (sinh dev-seed.sql từ src/js/data.js)
 ```
@@ -108,7 +145,7 @@ mvn test        # cần Docker (Testcontainers); không có Docker thì test t�
 
 ## Lộ trình
 
-2. **Auth**: Spring Security + JWT, đăng ký/đăng nhập, phân quyền USER/ADMIN (thay `auth.js`).
+2. ~~**Auth**~~ (đã xong): Spring Security + JWT, đăng ký/đăng nhập, phân quyền USER/ADMIN.
 3. **API đọc công khai** (parks, activities, news, map) + phân trang/lọc; frontend dùng `fetch` thay `data.js`.
 4. **Luồng người dùng**: tạo/đăng ký hoạt động, nhóm, duyệt yêu cầu, thông báo.
 5. **Admin**: thay `AdminStore` (localStorage) bằng `/api/admin/**`.

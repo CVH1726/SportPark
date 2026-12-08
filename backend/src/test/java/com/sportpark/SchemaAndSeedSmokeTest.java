@@ -19,11 +19,6 @@ import com.sportpark.user.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.springframework.test.context.ActiveProfiles;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
@@ -36,13 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * rồi nạp dữ liệu mẫu dev và đối chiếu với dữ liệu gốc của frontend. Cần Docker; không có Docker thì test được bỏ qua.
  */
 @SpringBootTest
-@ActiveProfiles("dev")
-@Testcontainers(disabledWithoutDocker = true)
-class SchemaAndSeedSmokeTest {
-
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
+class SchemaAndSeedSmokeTest extends PostgresIntegrationTest {
 
     @Autowired UserRepository users;
     @Autowired SportRepository sports;
@@ -80,6 +69,7 @@ class SchemaAndSeedSmokeTest {
         assertThat(groups.findByLeaderIdOrderByCreatedAtDesc(demo.getId())).hasSize(1);          // "Nhóm bạn đã tạo"
         assertThat(activities.findByOrganizerIdOrderByStartTimeDesc(demo.getId())).isNotEmpty();  // "Hoạt động bạn đã tạo"
         assertThat(notifications.countByUserIdAndReadAtIsNull(demo.getId())).isEqualTo(2);
+        assertThat(demo.getPhone()).isNotBlank();   // hồ sơ mẫu của trang account.html
     }
 
     @Test

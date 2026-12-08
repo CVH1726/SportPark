@@ -18,7 +18,7 @@
             <div class="col-4">
                 <div class="profile-card">
                     <img src="https://marketplace.canva.com/tXH-Q/MAG7IGtXH-Q/1/tl/canva-MAG7IGtXH-Q.jpg" alt="Avatar" class="profile-avatar">
-                    <h2 class="profile-name-lg" id="profileCardName">Hào Chu Văn</h2>
+                    <h2 class="profile-name-lg" id="profileCardName">Đang tải...</h2>
                     <p class="profile-role">Thành viên SportPark</p>
 
                     <div class="profile-stats">
@@ -45,7 +45,7 @@
                     <a href="#activity-stats" class="account-menu-item">
                         <i class="fa-solid fa-chart-simple" style="color: #60a5fa;"></i> Thống kê hoạt động
                     </a>
-                    <a href="#profile-info" class="account-menu-item">
+                    <a href="#change-password" class="account-menu-item">
                         <i class="fa-solid fa-gear"></i> Cài đặt tài khoản
                     </a>
                     <a href="login.html" class="account-menu-item account-menu-logout" onclick="if(typeof Auth!=='undefined'){Auth.logout();}">
@@ -87,8 +87,8 @@
                                 <span class="field-error hidden" id="errFullName"></span>
                             </div>
                             <div class="form-group">
-                                <label for="accEmail">Email liên hệ *</label>
-                                <input type="email" id="accEmail" class="form-control">
+                                <label for="accEmail">Email đăng nhập (không đổi được)</label>
+                                <input type="email" id="accEmail" class="form-control" readonly style="opacity:.7; cursor:not-allowed;">
                                 <span class="field-error hidden" id="errEmail"></span>
                             </div>
                         </div>
@@ -110,10 +110,19 @@
                             <div class="form-group">
                                 <label for="accSport">Môn thể thao yêu thích</label>
                                 <select id="accSport" class="form-control">
-                                    <option>Cầu Lông</option>
-                                    <option>Chạy Bộ</option>
-                                    <option>Bóng Rổ</option>
-                                    <option>Gym / Calisthenics</option>
+                                    <option value="">Chưa chọn</option>
+                                    <option value="cầu lông">Cầu lông</option>
+                                    <option value="chạy bộ">Chạy bộ</option>
+                                    <option value="bóng rổ">Bóng rổ</option>
+                                    <option value="gym">Gym / Calisthenics</option>
+                                    <option value="đạp xe">Đạp xe</option>
+                                    <option value="yoga">Yoga ngoài trời</option>
+                                    <option value="bóng đá">Bóng đá</option>
+                                    <option value="bóng chuyền">Bóng chuyền</option>
+                                    <option value="đá cầu">Đá cầu</option>
+                                    <option value="bóng bàn">Bóng bàn</option>
+                                    <option value="pickleball">Pickleball</option>
+                                    <option value="aerobic">Aerobic &amp; Nhảy dân vũ</option>
                                 </select>
                             </div>
                             <div class="form-group">
@@ -130,8 +139,38 @@
                         <!-- 2 nút chỉ xuất hiện khi đang chỉnh sửa -->
                         <div class="form-actions">
                             <button type="button" onclick="cancelAccountChanges()" class="btn-cancel">Hủy thay đổi</button>
-                            <button type="button" onclick="saveAccountChanges()" class="btn-save">Lưu Thay Đổi</button>
+                            <button type="button" onclick="saveAccountChanges()" class="btn-save" id="btnSaveProfile">Lưu Thay Đổi</button>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Đổi mật khẩu -->
+                <div class="account-form-card" id="change-password">
+                    <div class="account-card-header">
+                        <h2 class="account-form-title" style="margin-bottom: 0;">
+                            <i class="fa-solid fa-lock" style="color: var(--accent-orange);"></i> Đổi mật khẩu
+                        </h2>
+                    </div>
+                    <div class="form-group">
+                        <label for="pwCurrent">Mật khẩu hiện tại</label>
+                        <input type="password" id="pwCurrent" class="form-control" autocomplete="current-password">
+                        <span class="field-error hidden" id="errPwCurrent"></span>
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="pwNew">Mật khẩu mới (8 đến 72 ký tự)</label>
+                            <input type="password" id="pwNew" class="form-control" autocomplete="new-password">
+                            <span class="field-error hidden" id="errPwNew"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="pwNew2">Nhập lại mật khẩu mới</label>
+                            <input type="password" id="pwNew2" class="form-control" autocomplete="new-password">
+                            <span class="field-error hidden" id="errPwNew2"></span>
+                        </div>
+                    </div>
+                    <p class="stats-summary" style="margin: 0 0 12px;">Sau khi đổi, các thiết bị khác đang đăng nhập sẽ bị đăng xuất.</p>
+                    <div class="form-actions">
+                        <button type="button" onclick="changePassword()" class="btn-save" id="btnChangePassword">Đổi mật khẩu</button>
                     </div>
                 </div>
 
@@ -172,6 +211,7 @@
     <div id="shared-footer"></div>
     <div id="shared-modals"></div>
 
+    <script src="js/api.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/data.js"></script>
     <script src="js/common.js"></script>
@@ -179,39 +219,64 @@
         // ------------------------------------------------------------------
         // THÔNG TIN CÁ NHÂN
         // ------------------------------------------------------------------
-        const PROFILE_STORAGE_KEY = "sportpark_profile";
+        // Chưa đăng nhập thì chuyển về trang đăng nhập (backend cũng chặn /api/me khi thiếu token)
+        Auth.requireLogin();
 
-        // Dữ liệu mặc định (mẫu) của người dùng
-        const defaultProfile = {
-            fullName: "Hào Chu Văn",
-            email: "haochuvan@example.com",
-            phone: "0912 345 678",
-            sport: "Cầu Lông",
-            birthDate: "01/01/2000",
-            address: "Cầu Giấy, Hà Nội",
-            bio: "Đam mê cầu lông và chạy bộ tại các công viên khu vực Hà Nội. Mong muốn kết nối cộng đồng thể thao lành mạnh."
-        };
+        // Hồ sơ lấy từ GET /api/me. Giữ ở dạng hiển thị: ngày sinh dd/mm/yyyy, môn yêu thích là mã môn.
+        let savedProfile = { fullName: "", email: "", phone: "", sport: "", birthDate: "", address: "", bio: "" };
 
-        let savedProfile = loadProfile();
-
-        // Đọc hồ sơ đã lưu (nếu trình duyệt cho phép), không có thì dùng mặc định
-        function loadProfile() {
-            try {
-                const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
-                if (raw) {
-                    return Object.assign({}, defaultProfile, JSON.parse(raw));
-                }
-            } catch (e) {
-                // Bỏ qua, dùng dữ liệu mặc định
-            }
-            return Object.assign({}, defaultProfile);
+        // 2025-08-15 -> 15/08/2025
+        function isoToViDate(iso) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+            return m ? m[3] + "/" + m[2] + "/" + m[1] : "";
         }
 
-        function persistProfile() {
+        // 15/08/2025 -> 2025-08-15
+        function viToIsoDate(text) {
+            const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text || "");
+            return m ? m[3] + "-" + m[2] + "-" + m[1] : "";
+        }
+
+        // Chuyển dữ liệu người dùng từ API sang dạng hiển thị
+        function profileFromUser(user) {
+            return {
+                fullName: user.fullName || "",
+                email: user.email || "",
+                phone: user.phone || "",
+                sport: user.favoriteSport || "",
+                birthDate: isoToViDate(user.birthDate),
+                address: user.address || "",
+                bio: user.bio || ""
+            };
+        }
+
+        // Tên môn hiển thị theo mã môn (lấy từ danh sách trong ô chọn)
+        function sportLabel(code) {
+            if (!code) {
+                return "";
+            }
+            const select = document.getElementById("accSport");
+            for (let i = 0; i < select.options.length; i++) {
+                if (select.options[i].value === code) {
+                    return select.options[i].text;
+                }
+            }
+            return code;
+        }
+
+        // Tải hồ sơ từ máy chủ
+        async function loadProfileFromServer() {
             try {
-                localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(savedProfile));
+                const user = await Api.get("/me");
+                savedProfile = profileFromUser(user);
+                Api.updateSessionUser(user);
+                renderProfileView();
             } catch (e) {
-                // Không lưu được thì chỉ giữ trong phiên hiện tại
+                if (e && e.status === 401) {
+                    return; // phiên hết hạn: api.js đã phát sự kiện và auth.js sẽ chuyển về trang đăng nhập
+                }
+                document.getElementById("profileCardName").textContent = "Không tải được hồ sơ";
+                showToast(e && e.message ? e.message : "Không tải được hồ sơ.");
             }
         }
 
@@ -221,7 +286,7 @@
             document.getElementById("viewEmail").textContent = savedProfile.email || "Chưa cập nhật";
             document.getElementById("viewPhone").textContent = savedProfile.phone || "Chưa cập nhật";
             document.getElementById("viewBirthDate").textContent = savedProfile.birthDate || "Chưa cập nhật";
-            document.getElementById("viewSport").textContent = savedProfile.sport || "Chưa cập nhật";
+            document.getElementById("viewSport").textContent = sportLabel(savedProfile.sport) || "Chưa cập nhật";
             document.getElementById("viewAddress").textContent = savedProfile.address || "Chưa cập nhật";
             document.getElementById("viewBio").textContent = savedProfile.bio || "Chưa cập nhật";
             document.getElementById("profileCardName").textContent = savedProfile.fullName || "Thành viên";
@@ -250,23 +315,24 @@
             document.getElementById("btnEditProfile").classList.remove("hidden");
         }
 
-        // Chọn đúng môn yêu thích trong danh sách (thêm lựa chọn nếu môn đó chưa có trong danh sách)
-        function selectSportOption(sportName) {
+        // Chọn đúng môn yêu thích trong danh sách theo mã môn (thêm lựa chọn nếu mã đó chưa có trong danh sách)
+        function selectSportOption(code) {
             const select = document.getElementById("accSport");
+            code = code || "";
             let found = false;
             for (let i = 0; i < select.options.length; i++) {
-                if (select.options[i].text === sportName) {
-                    select.selectedIndex = i;
+                if (select.options[i].value === code) {
                     found = true;
                     break;
                 }
             }
-            if (!found && sportName) {
+            if (!found) {
                 const opt = document.createElement("option");
-                opt.text = sportName;
+                opt.value = code;
+                opt.text = code;
                 select.add(opt);
-                select.value = sportName;
             }
+            select.value = code;
         }
 
         // Tự thêm dấu "/" khi gõ ngày sinh: 15082003 -> 15/08/2003
@@ -310,7 +376,6 @@
 
         function clearProfileErrors() {
             setFieldError("accFullName", "errFullName", "");
-            setFieldError("accEmail", "errEmail", "");
             setFieldError("accPhone", "errPhone", "");
             setFieldError("accBirthDate", "errBirthDate", "");
         }
@@ -322,10 +387,16 @@
             showToast("Đã hủy các thay đổi!");
         }
 
-        // Bấm "Lưu Thay Đổi": kiểm tra dữ liệu, lưu rồi quay lại chế độ xem
-        function saveAccountChanges() {
+        // Đưa lỗi theo từng trường từ backend (ví dụ { phone: "..." }) lên đúng ô nhập
+        const SERVER_FIELD_MAP = {
+            fullName: ["accFullName", "errFullName"],
+            phone: ["accPhone", "errPhone"],
+            birthDate: ["accBirthDate", "errBirthDate"]
+        };
+
+        // Bấm "Lưu Thay Đổi": kiểm tra dữ liệu, gửi PATCH /api/me rồi quay lại chế độ xem
+        async function saveAccountChanges() {
             const fullName = document.getElementById("accFullName").value.trim();
-            const email = document.getElementById("accEmail").value.trim();
             const phone = document.getElementById("accPhone").value.trim();
             const birthDate = document.getElementById("accBirthDate").value.trim();
 
@@ -336,13 +407,6 @@
                 hasError = true;
             } else {
                 setFieldError("accFullName", "errFullName", "");
-            }
-
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                setFieldError("accEmail", "errEmail", "Email không hợp lệ.");
-                hasError = true;
-            } else {
-                setFieldError("accEmail", "errEmail", "");
             }
 
             const phoneDigits = phone.replace(/[\s.\-]/g, "");
@@ -356,6 +420,10 @@
             if (birthDate !== "" && !isValidBirthDate(birthDate)) {
                 setFieldError("accBirthDate", "errBirthDate", "Nhập ngày sinh hợp lệ theo định dạng dd/mm/yyyy (VD: 15/08/2003).");
                 hasError = true;
+            } else if (birthDate === "" && savedProfile.birthDate) {
+                // API chưa hỗ trợ xóa ngày sinh (để trống nghĩa là giữ nguyên)
+                setFieldError("accBirthDate", "errBirthDate", "Chưa hỗ trợ xóa ngày sinh. Hãy nhập ngày sinh mới.");
+                hasError = true;
             } else {
                 setFieldError("accBirthDate", "errBirthDate", "");
             }
@@ -365,19 +433,91 @@
                 return;
             }
 
-            savedProfile = {
+            // Chuỗi rỗng nghĩa là xóa giá trị; ngày sinh để trống thì không gửi (giữ nguyên)
+            const body = {
                 fullName: fullName,
-                email: email,
                 phone: phone,
-                sport: document.getElementById("accSport").value,
-                birthDate: birthDate,
                 address: document.getElementById("accAddress").value.trim(),
-                bio: document.getElementById("accBio").value.trim()
+                bio: document.getElementById("accBio").value.trim(),
+                favoriteSport: document.getElementById("accSport").value
             };
-            persistProfile();
-            renderProfileView();
-            closeProfileEdit();
-            showToast("Đã lưu thông tin cá nhân thành công!");
+            if (birthDate !== "") {
+                body.birthDate = viToIsoDate(birthDate);
+            }
+
+            const btn = document.getElementById("btnSaveProfile");
+            btn.disabled = true;
+            try {
+                const user = await Api.patch("/me", body);
+                savedProfile = profileFromUser(user);
+                Api.updateSessionUser(user);
+                const headerName = document.querySelector(".profile-name");
+                if (headerName) {
+                    headerName.textContent = user.fullName;
+                }
+                renderProfileView();
+                closeProfileEdit();
+                showToast("Đã lưu thông tin cá nhân thành công!");
+            } catch (e) {
+                const fieldErrors = (e && e.errors) || {};
+                let shown = false;
+                Object.keys(SERVER_FIELD_MAP).forEach(function (field) {
+                    if (fieldErrors[field]) {
+                        setFieldError(SERVER_FIELD_MAP[field][0], SERVER_FIELD_MAP[field][1], fieldErrors[field]);
+                        shown = true;
+                    }
+                });
+                showToast(shown ? "Vui lòng kiểm tra lại các thông tin được đánh dấu đỏ." : (e && e.message ? e.message : "Không lưu được. Vui lòng thử lại."));
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // Đổi mật khẩu: POST /api/me/change-password. Backend thu hồi mọi phiên cũ và trả token mới cho thiết bị này.
+        async function changePassword() {
+            const current = document.getElementById("pwCurrent").value;
+            const next = document.getElementById("pwNew").value;
+            const next2 = document.getElementById("pwNew2").value;
+
+            let hasError = false;
+            const check = function (inputId, errId, valid, message) {
+                setFieldError(inputId, errId, valid ? "" : message);
+                if (!valid) {
+                    hasError = true;
+                }
+            };
+            check("pwCurrent", "errPwCurrent", current !== "", "Vui lòng nhập mật khẩu hiện tại.");
+            check("pwNew", "errPwNew", next.length >= 8 && next.length <= 72, "Mật khẩu mới phải từ 8 đến 72 ký tự.");
+            if (next.length >= 8 && current !== "" && next === current) {
+                setFieldError("pwNew", "errPwNew", "Mật khẩu mới phải khác mật khẩu hiện tại.");
+                hasError = true;
+            }
+            check("pwNew2", "errPwNew2", next === next2, "Mật khẩu nhập lại không khớp.");
+            if (hasError) {
+                return;
+            }
+
+            const btn = document.getElementById("btnChangePassword");
+            btn.disabled = true;
+            try {
+                const data = await Api.post("/me/change-password", { currentPassword: current, newPassword: next });
+                Api.storeAuthResponse(data, Api.isPersistent());
+                ["pwCurrent", "pwNew", "pwNew2"].forEach(function (id) {
+                    document.getElementById(id).value = "";
+                });
+                showToast("Đã đổi mật khẩu. Các thiết bị khác đã bị đăng xuất.");
+            } catch (e) {
+                const fe = (e && e.errors) || {};
+                if (fe.newPassword) {
+                    setFieldError("pwNew", "errPwNew", fe.newPassword);
+                } else if (e && e.status === 400) {
+                    setFieldError("pwCurrent", "errPwCurrent", e.message);
+                } else {
+                    showToast(e && e.message ? e.message : "Không đổi được mật khẩu. Vui lòng thử lại.");
+                }
+            } finally {
+                btn.disabled = false;
+            }
         }
 
         // ------------------------------------------------------------------
@@ -493,6 +633,9 @@
 
         document.addEventListener("DOMContentLoaded", function () {
             renderProfileView();
+            if (Auth.isLoggedIn()) {
+                loadProfileFromServer();
+            }
             renderActivityHeatmap();
             document.getElementById("accBirthDate").addEventListener("input", function () {
                 formatBirthDateInput(this);

@@ -7,6 +7,13 @@ document.addEventListener("DOMContentLoaded", function () {
     setupNotificationDropdown();
 });
 
+// Escape dữ liệu người dùng (tên, đường dẫn ảnh) trước khi chèn vào innerHTML để tránh XSS
+function escapeHeaderText(value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+}
+
 // Tạo phần Header và thanh điều hướng dùng chung cho mọi trang
 function renderSharedHeader() {
     const headerPlaceholder = document.getElementById("shared-header");
@@ -15,7 +22,11 @@ function renderSharedHeader() {
     }
 
     const session = (typeof Auth !== "undefined") ? Auth.getSession() : null;
-    const displayName = session ? session.name : "Hào Chu Văn";
+    const displayName = session ? escapeHeaderText(session.name) : "Đăng nhập";
+    const profileHref = session ? "account.html" : "login.html";
+    const avatarSrc = (session && session.avatarUrl && /^https?:\/\//i.test(session.avatarUrl))
+        ? escapeHeaderText(session.avatarUrl)
+        : "https://marketplace.canva.com/tXH-Q/MAG7IGtXH-Q/1/tl/canva-MAG7IGtXH-Q.jpg";
     const adminLinkHtml = (session && session.role === "admin")
         ? '<a href="admin/dashboard.html" data-page="admin"><i class="fa-solid fa-user-shield"></i> Quản Trị</a>'
         : "";
@@ -59,8 +70,8 @@ function renderSharedHeader() {
                             </div>
                         </div>
 
-                        <a href="account.html" class="profile-link">
-                            <img src="https://marketplace.canva.com/tXH-Q/MAG7IGtXH-Q/1/tl/canva-MAG7IGtXH-Q.jpg" alt="Avatar" class="avatar">
+                        <a href="${profileHref}" class="profile-link">
+                            <img src="${avatarSrc}" alt="Avatar" class="avatar">
                             <span class="profile-name">${displayName}</span>
                         </a>
                     </div>
