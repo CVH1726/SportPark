@@ -64,6 +64,7 @@ Những điểm bảo mật đã xử lý:
 - Vai trò và trạng thái người dùng được đọc lại từ CSDL ở mỗi request: khóa tài khoản hoặc đổi quyền có hiệu lực ngay, không phải đợi access token hết hạn.
 - Dùng lại refresh token cũ (ngoài khoảng ân hạn 10 giây) bị coi là token đã lộ và thu hồi mọi phiên của người dùng đó.
 - Production **bắt buộc** đặt `JWT_SECRET` (>= 32 ký tự) và `CORS_ALLOWED_ORIGINS`; thiếu thì ứng dụng không khởi động.
+- CORS: mặc định (dev) cho phép mọi cổng của `localhost`/`127.0.0.1` qua `sportpark.cors.allowed-origin-patterns`; profile `prod` tắt mẫu này, chỉ cho phép các origin trong `CORS_ALLOWED_ORIGINS`.
 - Sau reverse proxy, cấu hình `server.forward-headers-strategy` để giới hạn theo IP dùng đúng IP người dùng.
 
 ## Cấu trúc

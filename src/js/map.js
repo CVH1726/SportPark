@@ -2,13 +2,19 @@ let fullMap = null;
 let fullMarkersLayer = null;
 
 // Trạng thái lịch mini trên trang Bản đồ
-let mapCalYear = 2026;
-let mapCalMonth = 10; // Tháng 11 (0-indexed)
+const MAP_TODAY = new Date();
+let mapCalYear = MAP_TODAY.getFullYear();
+let mapCalMonth = MAP_TODAY.getMonth(); // 0-indexed, mặc định là tháng hiện tại
 let mapSelectedDateISO = "";
 
 document.addEventListener("DOMContentLoaded", function () {
     fitMapToViewport();
-    initFullMap();
+    try {
+        initFullMap();
+    } catch (err) {
+        console.error("[SportPark] Không khởi tạo được bản đồ:", err);
+        showMapNotice("Không khởi tạo được bản đồ. Hãy tải lại trang (Ctrl+F5); nếu vẫn lỗi, mở Console (F12) để xem chi tiết.");
+    }
     renderMapMiniCalendar();
     setupMapSearch();
     setupMapFilterEvents();
@@ -37,8 +43,10 @@ function fitMapToViewport() {
 
 
 // ===== Chỉ hiện tên địa danh trong lãnh thổ Việt Nam =====
-// Nền bản đồ KHÔNG có nhãn chữ; lớp nhãn chữ được cắt theo đường bao gần đúng của Việt Nam
-// (đất liền + vùng biển ven bờ + quần đảo Hoàng Sa, Trường Sa) nên các nước khác không hiện tên.
+// Nền toàn cầu (Esri Light Gray Base) KHÔNG có nhãn chữ. Bản đồ OpenStreetMap đầy đủ (có tên địa danh tiếng Việt)
+// được cắt theo đường bao gần đúng của Việt Nam (đất liền + vùng biển ven bờ + quần đảo Hoàng Sa, Trường Sa)
+// rồi đặt đè lên nền, nên các nước khác không hiện tên địa danh.
+// Cả hai nguồn ô bản đồ đều không cần khóa API (CARTO đã chuyển sang bắt buộc khóa API nên không dùng nữa).
 // Mỗi điểm là [kinh độ, vĩ độ]. Có thể chỉnh các điểm này để cắt chính xác hơn.
 const VN_LABEL_AREAS = [
     // Đất liền + vùng biển ven bờ và các đảo gần bờ (Cát Bà, Bạch Long Vĩ, Lý Sơn, Côn Đảo, Phú Quốc...)
@@ -149,8 +157,18 @@ const VN_LABEL_BBOX = (function () {
     return { minLng: minLng, maxLng: maxLng, minLat: minLat, maxLat: maxLat };
 })();
 
-// Lớp ô bản đồ tự vẽ: tải ô nhãn chữ rồi chỉ giữ phần nằm trong ranh giới Việt Nam
-const VietnamLabelLayer = L.GridLayer.extend({
+// Lớp ô bản đồ tự vẽ: tải ô bản đồ OpenStreetMap rồi chỉ giữ phần nằm trong ranh giới Việt Nam
+// (tạo khi cần, để thiếu Leaflet cũng không làm hỏng cả tệp map.js)
+let VietnamLabelLayerClass = null;
+function getVietnamLabelLayerClass() {
+    if (!VietnamLabelLayerClass) {
+        VietnamLabelLayerClass = buildVietnamLabelLayerClass();
+    }
+    return VietnamLabelLayerClass;
+}
+
+function buildVietnamLabelLayerClass() {
+    return L.GridLayer.extend({
     createTile: function (coords, done) {
         const size = this.getTileSize();
         const ratio = window.devicePixelRatio > 1 ? 2 : 1;
@@ -182,40 +200,107 @@ const VietnamLabelLayer = L.GridLayer.extend({
         ctx.clip();
 
         const img = new Image();
-        img.crossOrigin = "anonymous";
         img.onload = function () { ctx.drawImage(img, 0, 0, size.x, size.y); done(null, tile); };
-        img.onerror = function () { done(null, tile); };
+        img.onerror = function () { done(new Error("Không tải được ô bản đồ"), tile); };
         img.src = L.Util.template(this.options.urlTemplate, {
-            s: "abcd"[(coords.x + coords.y) % 4],
-            z: coords.z, x: coords.x, y: coords.y,
-            r: ratio === 2 ? "@2x" : ""
+            z: coords.z, x: coords.x, y: coords.y
         });
         return tile;
     }
-});
+    });
+}
 
 // Khởi tạo bản đồ lớn trên trang map.html (nút zoom đặt bên phải để không bị thanh bên che)
 function initFullMap() {
+    if (typeof L === "undefined") {
+        throw new Error("Thư viện Leaflet chưa được nạp (kiểm tra thư mục vendor/leaflet)");
+    }
     fullMap = L.map("map", { zoomControl: false }).setView([21.0285, 105.8542], 12);
     L.control.zoom({ position: "topright" }).addTo(fullMap);
 
-    // Nền bản đồ không chữ (chỉ đường, sông, ranh giới)
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png", {
-        subdomains: "abcd",
+    // Nền toàn cầu không có tên địa danh (Esri Light Gray Base, không cần khóa API)
+    const ESRI_BASE_URL = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}";
+    const OSM_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+    const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+
+    // Báo cho người dùng biết khi không tải được ô bản đồ (mất mạng, bị chặn...) thay vì để khung trống
+    function watchTileErrors(layer) {
+        let consecutiveErrors = 0;
+        layer.on("tileerror", function () {
+            consecutiveErrors += 1;
+            if (consecutiveErrors === 3) {
+                showMapNotice("Không tải được nền bản đồ. Hãy kiểm tra kết nối Internet rồi tải lại trang; các điểm đánh dấu vẫn hiển thị.");
+            }
+        });
+        layer.on("tileload", function () {
+            if (consecutiveErrors > 0) {
+                consecutiveErrors = 0;
+                clearMapNotice();
+            }
+        });
+    }
+
+    let baseLayer = L.tileLayer(ESRI_BASE_URL, {
         maxZoom: 19,
+        maxNativeZoom: 16,
         noWrap: true,
-        attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
+        zIndex: 1,
+        attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ"
     }).addTo(fullMap);
 
-    // Lớp nhãn chữ: chỉ giữ phần thuộc Việt Nam
-    new VietnamLabelLayer({
-        urlTemplate: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png",
+    // Nếu nền Esri không tải được ô nào (bị chặn mạng...), chuyển sang bản đồ OpenStreetMap đầy đủ
+    // (có tên địa danh cả nước ngoài nhưng ít nhất bản đồ vẫn dùng được)
+    let baseLoaded = 0;
+    let baseErrors = 0;
+    let usedFallback = false;
+    baseLayer.on("tileload", function () { baseLoaded += 1; });
+    baseLayer.on("tileerror", function () {
+        baseErrors += 1;
+        if (!usedFallback && baseLoaded === 0 && baseErrors >= 4) {
+            usedFallback = true;
+            console.warn("[SportPark] Không tải được nền Esri, chuyển sang OpenStreetMap.");
+            fullMap.removeLayer(baseLayer);
+            baseLayer = L.tileLayer(OSM_URL, { maxZoom: 19, noWrap: true, zIndex: 1, attribution: OSM_ATTRIBUTION }).addTo(fullMap);
+            watchTileErrors(baseLayer);
+        }
+    });
+    watchTileErrors(baseLayer);
+
+    // Lớp bản đồ có tên địa danh: chỉ giữ phần thuộc Việt Nam
+    const vietnamLayer = new (getVietnamLabelLayerClass())({
+        urlTemplate: OSM_URL,
         maxZoom: 19,
         noWrap: true,
-        tileSize: 256
+        tileSize: 256,
+        zIndex: 2,
+        attribution: OSM_ATTRIBUTION
     }).addTo(fullMap);
+    watchTileErrors(vietnamLayer);
 
     fullMarkersLayer = L.layerGroup().addTo(fullMap);
+
+    // Kích thước khung bản đồ có thể đổi sau khi trang tải xong (nạp font, đóng/mở thanh bên, xoay màn hình...)
+    window.addEventListener("load", function () { fullMap.invalidateSize(); });
+    if (window.ResizeObserver) {
+        new ResizeObserver(function () { fullMap.invalidateSize(); }).observe(document.getElementById("map"));
+    }
+}
+
+// Thông báo nhỏ trên bản đồ (dùng chung ô đếm địa điểm ở giữa phía trên)
+function showMapNotice(message) {
+    const counter = document.getElementById("mapCounter");
+    if (counter) {
+        counter.dataset.notice = "1";
+        counter.innerText = message;
+    }
+}
+
+function clearMapNotice() {
+    const counter = document.getElementById("mapCounter");
+    if (counter && counter.dataset.notice) {
+        delete counter.dataset.notice;
+        applyMapFilters(false);
+    }
 }
 
 // Đóng / mở thanh bên chứa bộ lọc
@@ -284,7 +369,7 @@ function drawFullMapMarkers(locationItems, shouldFit) {
     }
 
     const counterElement = document.getElementById("mapCounter");
-    if (counterElement) {
+    if (counterElement && !counterElement.dataset.notice) {
         counterElement.innerText = "Hiển thị " + locationItems.length + " địa điểm thể thao";
     }
 }
@@ -332,7 +417,7 @@ function renderMapMiniCalendar() {
         const dd = String(d).padStart(2, "0");
         const isoDate = `${mapCalYear}-${mm}-${dd}`;
         const isSelected = (mapSelectedDateISO === isoDate);
-        const isToday = (mapCalYear === 2026 && mapCalMonth === 10 && d === 22);
+        const isToday = (mapCalYear === MAP_TODAY.getFullYear() && mapCalMonth === MAP_TODAY.getMonth() && d === MAP_TODAY.getDate());
 
         html += `
             <button type="button"
@@ -478,7 +563,9 @@ function resetMapFilters() {
     }
 
     applyMapFilters(false);
-    fullMap.setView([21.0285, 105.8542], 12);
+    if (fullMap) {
+        fullMap.setView([21.0285, 105.8542], 12);
+    }
     showToast("Đã đặt lại bộ lọc bản đồ!");
 }
 

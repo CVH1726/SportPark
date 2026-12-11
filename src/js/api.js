@@ -8,7 +8,16 @@
 const Api = (function () {
     "use strict";
 
-    const BASE = (window.SPORTPARK_API_BASE || "http://localhost:8080").replace(/\/+$/, "") + "/api";
+    // Mặc định: backend ở cổng 8080 cùng tên máy với trang web (localhost hoặc 127.0.0.1), tránh lệch localhost/127.0.0.1.
+    // Mở trang bằng file:// hoặc tên máy khác thì dùng http://localhost:8080.
+    function defaultApiBase() {
+        const host = window.location.hostname;
+        if (/^https?:$/.test(window.location.protocol) && (host === "localhost" || host === "127.0.0.1")) {
+            return window.location.protocol + "//" + host + ":8080";
+        }
+        return "http://localhost:8080";
+    }
+    const BASE = (window.SPORTPARK_API_BASE || defaultApiBase()).replace(/\/+$/, "") + "/api";
     const TOKENS_KEY = "sportpark_tokens";
     const SESSION_KEY = "sportpark_session";
 
@@ -107,7 +116,12 @@ const Api = (function () {
                 body: options.body !== undefined ? JSON.stringify(options.body) : undefined
             });
         } catch (e) {
-            throw new ApiError(0, "Không kết nối được máy chủ. Hãy kiểm tra backend đã chạy chưa.");
+            // fetch chỉ báo lỗi chung chung cho cả "backend chưa chạy" lẫn "bị chặn CORS": ghi chi tiết ra Console (F12) để dễ tìm nguyên nhân
+            console.error("[SportPark] Không gọi được " + BASE + path + " từ trang " + window.location.origin +
+                ". Kiểm tra: (1) backend đang chạy (" + BASE.replace(/\/api$/, "") + "/actuator/health); " +
+                "(2) origin " + window.location.origin + " nằm trong CORS_ALLOWED_ORIGINS của backend.", e);
+            throw new ApiError(0, "Không kết nối được máy chủ (" + BASE.replace(/\/api$/, "") + "). " +
+                "Hãy kiểm tra backend đã chạy chưa; nếu rồi, mở Console (F12) để xem chi tiết.");
         }
     }
 

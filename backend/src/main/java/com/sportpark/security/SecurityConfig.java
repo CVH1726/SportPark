@@ -65,6 +65,11 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource(CorsProperties props) {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(props.allowedOrigins() == null ? List.of() : props.allowedOrigins());
+        List<String> patterns = props.allowedOriginPatterns() == null ? List.<String>of()
+                : props.allowedOriginPatterns().stream().filter(p -> p != null && !p.isBlank()).toList();
+        if (!patterns.isEmpty()) {
+            config.setAllowedOriginPatterns(patterns);
+        }
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
         config.setMaxAge(3600L);
