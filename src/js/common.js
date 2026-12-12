@@ -1,3 +1,74 @@
+// ============================================================
+// CÀI ĐẶT TÀI KHOẢN (lưu theo từng người dùng trong localStorage của trình duyệt này)
+// Khi backend có API cài đặt, chỉ cần đổi hàm load/save bên dưới để đồng bộ lên máy chủ.
+// ============================================================
+const UserSettings = (function () {
+    "use strict";
+
+    const DEFAULTS = {
+        notifyReminder: true,      // nhắc lịch tập, mục tiêu tuần
+        notifyActivity: true,      // xác nhận đăng ký, duyệt yêu cầu tham gia hoạt động
+        notifyGroup: true,         // thành viên mới, thông báo của nhóm đã tham gia
+        notifyNews: false,         // tin tức, cập nhật công viên
+        profileVisibility: "everyone", // everyone | members | private
+        showContact: false,        // cho chủ hoạt động / nhóm xem số điện thoại
+        showStats: true,           // hiện thống kê hoạt động trên hồ sơ
+        defaultSport: "",          // môn mặc định ở bộ lọc Hoạt động / Nhóm
+        defaultPark: ""            // công viên mặc định ở bộ lọc Hoạt động / Nhóm
+    };
+
+    function storageKey() {
+        const session = (typeof Auth !== "undefined") ? Auth.getSession() : null;
+        return "sportpark_settings_" + (session && session.id ? session.id : "guest");
+    }
+
+    function load() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(storageKey()) || "{}");
+            return Object.assign({}, DEFAULTS, raw && typeof raw === "object" ? raw : {});
+        } catch (e) {
+            return Object.assign({}, DEFAULTS);
+        }
+    }
+
+    function save(values) {
+        try {
+            localStorage.setItem(storageKey(), JSON.stringify(values));
+        } catch (e) { /* localStorage không khả dụng thì bỏ qua */ }
+    }
+
+    return {
+        defaults: DEFAULTS,
+        get: load,
+        set: function (partial) {
+            const next = Object.assign(load(), partial);
+            save(next);
+            return next;
+        },
+        reset: function () {
+            save(Object.assign({}, DEFAULTS));
+            return Object.assign({}, DEFAULTS);
+        }
+    };
+})();
+
+// Danh sách thông báo sẽ hiển thị, sau khi áp dụng Cài đặt thông báo của người dùng
+function getVisibleNotifications() {
+    if (typeof notificationsList === "undefined") {
+        return [];
+    }
+    const settings = UserSettings.get();
+    const allowed = {
+        reminder: settings.notifyReminder,
+        activity: settings.notifyActivity,
+        group: settings.notifyGroup,
+        news: settings.notifyNews
+    };
+    return notificationsList.filter(function (item) {
+        return !item.category || allowed[item.category] !== false;
+    });
+}
+
 // Tự động chạy khi toàn bộ cấu trúc HTML của trang đã tải xong
 document.addEventListener("DOMContentLoaded", function () {
     renderSharedHeader();
@@ -31,9 +102,7 @@ function renderSharedHeader() {
         ? '<a href="admin/dashboard.html" data-page="admin"><i class="fa-solid fa-user-shield"></i> Quản Trị</a>'
         : "";
 
-    const unreadCount = (typeof notificationsList !== "undefined")
-        ? notificationsList.filter(function (item) { return item.unread; }).length
-        : 0;
+    const unreadCount = getVisibleNotifications().filter(function (item) { return item.unread; }).length;
 
     headerPlaceholder.innerHTML = `
         <header>
@@ -58,7 +127,7 @@ function renderSharedHeader() {
                         <div class="notification-wrapper" id="notificationWrapper">
                             <button type="button" class="bell-btn" id="bellBtn" onclick="toggleNotificationDropdown(event)" title="Thông báo">
                                 <i class="fa-regular fa-bell"></i>
-                                ${unreadCount > 0 ? '<span class="bell-dot" id="bellDot"></span>' : ''}
+                                <span class="bell-dot" id="bellDot"${unreadCount > 0 ? '' : ' style="display:none;"'}></span>
                             </button>
 
                             <div class="notification-dropdown hidden" id="notificationDropdown">
@@ -105,7 +174,7 @@ function renderNotificationsList() {
         return;
     }
 
-    const items = (typeof notificationsList !== "undefined") ? notificationsList : [];
+    const items = getVisibleNotifications();
     if (items.length === 0) {
         listBody.innerHTML = `<div class="notification-empty">Bạn chưa có thông báo nào.</div>`;
         return;
@@ -183,10 +252,8 @@ function updateBellDotVisibility() {
     if (!bellDot || typeof notificationsList === "undefined") {
         return;
     }
-    const hasUnread = notificationsList.some(function (item) { return item.unread; });
-    if (!hasUnread) {
-        bellDot.style.display = "none";
-    }
+    const hasUnread = getVisibleNotifications().some(function (item) { return item.unread; });
+    bellDot.style.display = hasUnread ? "" : "none";
 }
 
 // Tạo phần Footer dùng chung cho mọi trang

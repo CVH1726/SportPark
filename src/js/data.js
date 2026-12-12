@@ -1217,9 +1217,11 @@ const groupsList = [
 ];
 
 // Danh sách thông báo mẫu cho chuông thông báo trên Header
+// category: reminder = nhắc lịch/mục tiêu, activity = hoạt động, group = nhóm, news = tin tức & cập nhật công viên (dùng cho Cài đặt thông báo ở trang Tài khoản)
 const notificationsList = [
     {
         id: 1,
+        category: "reminder",
         title: "Lịch tập cầu lông sắp diễn ra",
         message: "Hoạt động 'Cầu lông & Cộng Đồng' tại Công viên Thống Nhất bắt đầu lúc 18:00 hôm nay.",
         time: "10 phút trước",
@@ -1228,6 +1230,7 @@ const notificationsList = [
     },
     {
         id: 2,
+        category: "activity",
         title: "Xác nhận tham gia hoạt động",
         message: "Bạn đã đăng ký thành công 'CLB Chạy Bộ Hoàng Thành' tại Công viên Nghĩa Đô.",
         time: "1 giờ trước",
@@ -1236,6 +1239,7 @@ const notificationsList = [
     },
     {
         id: 3,
+        category: "group",
         title: "Thành viên mới trong CLB",
         message: "CLB Cầu Lông Thống Nhất vừa có thêm 2 thành viên mới tham gia giao lưu tuần này.",
         time: "3 giờ trước",
@@ -1244,6 +1248,7 @@ const notificationsList = [
     },
     {
         id: 4,
+        category: "news",
         title: "Cập nhật sân bãi Công viên Cầu Giấy",
         message: "Khu sân bóng rổ số 2 đã hoàn tất bảo trì hệ thống đèn chiếu sáng buổi tối.",
         time: "Hôm qua",
@@ -1252,6 +1257,7 @@ const notificationsList = [
     },
     {
         id: 5,
+        category: "reminder",
         title: "Nhắc nhở mục tiêu tuần",
         message: "Bạn đã hoàn thành 2/3 buổi tập luyện thể thao ngoài trời trong tuần này!",
         time: "2 ngày trước",
@@ -1418,6 +1424,24 @@ const activityLog = [
     { daysAgo: 118, joined: 1, created: 0 },
     { daysAgo: 150, joined: 1, created: 1 },
     { daysAgo: 201, joined: 1, created: 0 }
+];
+
+// Lịch sử các hoạt động người dùng đã từng tham gia (dữ liệu mẫu, hiển thị ở mục "Hoạt động đã tham gia" trang Tài khoản).
+// daysAgo = cách hôm nay bao nhiêu ngày; số lượng mỗi ngày khớp với activityLog phía trên.
+// Khi có backend, thay bằng dữ liệu thật dạng { activityId, title, sport, park, date: "yyyy-mm-dd", costLabel }.
+const joinedActivityHistory = [
+    { daysAgo: 8,   activityId: 15, title: "Cầu Lông Tối Thứ Sáu",                    sport: "cầu lông",   park: "Công viên Thống Nhất", costLabel: "Miễn phí" },
+    { daysAgo: 15,  activityId: 16, title: "Chạy Bộ 5km Quanh Hồ Tây Công Viên",      sport: "chạy bộ",    park: "Công viên Nghĩa Đô",   costLabel: "Miễn phí" },
+    { daysAgo: 15,  activityId: 23, title: "Yoga Chiều Cuối Tuần Bên Hồ",             sport: "yoga",       park: "Công viên Tuổi Trẻ",   costLabel: "Có phí (60k)" },
+    { daysAgo: 22,  activityId: 8,  title: "Pickleball Giao Lưu Cuối Tuần",           sport: "pickleball", park: "Công viên Cầu Giấy",   costLabel: "Có phí (40k)" },
+    { daysAgo: 31,  activityId: 20, title: "Bóng Rổ 3x3 Tối Thứ Năm",                 sport: "bóng rổ",    park: "Công viên Cầu Giấy",   costLabel: "Có phí (30k)" },
+    { daysAgo: 44,  activityId: 9,  title: "Đạp Xe Cuối Tuần Quanh Hồ Yên Sở",        sport: "đạp xe",     park: "Công viên Yên Sở",     costLabel: "Miễn phí" },
+    { daysAgo: 67,  activityId: 4,  title: "Bóng Đá Mini Giao Hữu",                   sport: "bóng đá",    park: "Công viên Hòa Bình",   costLabel: "Có phí (30k)" },
+    { daysAgo: 67,  activityId: 1,  title: "Cầu lông & Cộng Đồng",                    sport: "cầu lông",   park: "Công viên Thống Nhất", costLabel: "Miễn phí" },
+    { daysAgo: 95,  activityId: 29, title: "Aerobic Sáng Thứ Bảy",                    sport: "aerobic",    park: "Công viên Thống Nhất", costLabel: "Miễn phí" },
+    { daysAgo: 118, activityId: 2,  title: "CLB Chạy Bộ Hoàng Thành",                 sport: "chạy bộ",    park: "Công viên Nghĩa Đô",   costLabel: "Miễn phí" },
+    { daysAgo: 150, activityId: 7,  title: "Thái Cực Quyền Dưỡng Sinh",               sport: "thái cực quyền", park: "Công viên Bách Thảo", costLabel: "Miễn phí" },
+    { daysAgo: 201, activityId: 19, title: "Giải Chạy Gây Quỹ 10km",                  sport: "chạy bộ",    park: "Công viên Hòa Bình",   costLabel: "Có phí (50k)" }
 ];
 
 // ============================================================

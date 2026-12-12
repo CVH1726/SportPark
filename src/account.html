@@ -14,7 +14,7 @@
 
     <main class="container">
         <div class="grid-2cols" style="align-items: start;">
-            <!-- Cột trái: Thông tin hồ sơ và menu phụ -->
+            <!-- Cột trái: Thẻ hồ sơ và menu tài khoản -->
             <div class="col-4">
                 <div class="profile-card">
                     <img src="https://marketplace.canva.com/tXH-Q/MAG7IGtXH-Q/1/tl/canva-MAG7IGtXH-Q.jpg" alt="Avatar" class="profile-avatar">
@@ -22,8 +22,8 @@
                     <p class="profile-role">Thành viên SportPark</p>
 
                     <div class="profile-stats">
-                        <!-- Bấm vào số hoạt động đã tham gia -> mở danh sách "Hoạt động đã đăng ký" ở trang Hoạt động -->
-                        <a href="activity.html#joined" class="profile-stat-link" title="Xem các hoạt động đã đăng ký tham gia">
+                        <!-- Bấm vào số hoạt động đã tham gia -> mở mục "Hoạt động đã tham gia" ngay tại trang này -->
+                        <a href="#joined-activities" class="profile-stat-link" data-panel-link="history" title="Xem lịch sử các hoạt động đã tham gia">
                             <div class="stat-value-teal" id="statJoined">12</div>
                             <div class="stat-label">Hoạt động tham gia</div>
                         </a>
@@ -35,27 +35,66 @@
                     </div>
                 </div>
 
-                <div class="account-menu-card">
-                    <a href="#profile-info" class="account-menu-item active">
+                <nav class="account-menu-card" id="accountMenu">
+                    <a href="#profile-info" class="account-menu-item" data-panel-link="profile">
                         <i class="fa-solid fa-id-card" style="color: var(--accent-teal);"></i> Thông tin cá nhân
                     </a>
-                    <a href="activity.html#joined" class="account-menu-item">
-                        <i class="fa-solid fa-calendar-check" style="color: var(--accent-orange);"></i> Hoạt động đã đăng ký
-                    </a>
-                    <a href="#activity-stats" class="account-menu-item">
+                    <a href="#activity-stats" class="account-menu-item active" data-panel-link="stats">
                         <i class="fa-solid fa-chart-simple" style="color: #60a5fa;"></i> Thống kê hoạt động
                     </a>
-                    <a href="#change-password" class="account-menu-item">
+                    <a href="#joined-activities" class="account-menu-item" data-panel-link="history">
+                        <i class="fa-solid fa-calendar-check" style="color: var(--accent-orange);"></i> Hoạt động đã tham gia
+                    </a>
+                    <!-- Mở thẳng danh sách "Nhóm Bạn Đã Tham Gia" ở trang Nhóm -->
+                    <a href="group.html#joined" class="account-menu-item">
+                        <i class="fa-solid fa-user-group" style="color: var(--accent-teal);"></i> Nhóm đã tham gia
+                        <i class="fa-solid fa-arrow-up-right-from-square menu-item-external"></i>
+                    </a>
+                    <a href="#account-settings" class="account-menu-item" data-panel-link="settings">
                         <i class="fa-solid fa-gear"></i> Cài đặt tài khoản
                     </a>
                     <a href="login.html" class="account-menu-item account-menu-logout" onclick="if(typeof Auth!=='undefined'){Auth.logout();}">
                         <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
                     </a>
-                </div>
+                </nav>
             </div>
 
-            <!-- Cột phải: Thông tin cá nhân + thống kê hoạt động -->
+            <!-- Cột phải: chỉ hiển thị mục đang chọn ở menu bên trái -->
             <div class="col-8">
+                <section class="account-panel" id="panel-stats">
+                <!-- Thống kê hoạt động (kiểu biểu đồ đóng góp của GitHub) -->
+                <div class="account-form-card activity-stats-card" id="activity-stats">
+                    <div class="account-card-header">
+                        <div>
+                            <h2 class="account-form-title" style="margin-bottom: 4px;">
+                                <i class="fa-solid fa-chart-simple" style="color: #60a5fa;"></i> Thống kê hoạt động
+                            </h2>
+                            <p class="stats-summary" id="heatmapSummary"></p>
+                        </div>
+                    </div>
+
+                    <div class="heatmap-scroll" id="heatmapScroll">
+                        <div class="heatmap">
+                            <div class="heatmap-months" id="heatmapMonths"></div>
+                            <div class="heatmap-body">
+                                <div class="heatmap-weekdays"><span>T2</span><span></span><span>T4</span><span></span><span>T6</span><span></span><span></span></div>
+                                <div class="heatmap-grid" id="heatmapGrid"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="heatmap-legend">
+                        <span class="heatmap-legend-note">Mỗi ô là một ngày, màu càng đậm càng nhiều hoạt động (tham gia + đã tạo).</span>
+                        <span class="heatmap-legend-scale">
+                            Ít
+                            <i class="heat-cell lvl-0"></i><i class="heat-cell lvl-1"></i><i class="heat-cell lvl-2"></i><i class="heat-cell lvl-3"></i><i class="heat-cell lvl-4"></i>
+                            Nhiều
+                        </span>
+                    </div>
+                </div>
+                </section>
+
+                <section class="account-panel hidden" id="panel-profile">
                 <div class="account-form-card" id="profile-info">
                     <div class="account-card-header">
                         <h2 class="account-form-title" style="margin-bottom: 0;">
@@ -144,12 +183,142 @@
                     </div>
                 </div>
 
+                </section>
+
+                <!-- Hoạt động đã tham gia: lịch sử các hoạt động đã từng tham gia -->
+                <section class="account-panel hidden" id="panel-history">
+                    <div class="account-form-card" id="joined-activities">
+                        <div class="account-card-header">
+                            <div>
+                                <h2 class="account-form-title" style="margin-bottom: 4px;">
+                                    <i class="fa-solid fa-calendar-check" style="color: var(--accent-orange);"></i> Hoạt động đã tham gia
+                                </h2>
+                                <p class="stats-summary" id="historySummary"></p>
+                            </div>
+                            <a href="activity.html#joined" class="btn-edit-profile" style="text-decoration: none;" title="Xem và hủy các hoạt động đã đăng ký sắp tới">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Hoạt động sắp tới
+                            </a>
+                        </div>
+
+                        <div class="history-filters">
+                            <input type="text" id="historySearch" class="form-control" placeholder="Tìm theo tên hoạt động, công viên...">
+                            <select id="historySport" class="form-control"><option value="">Tất cả môn</option></select>
+                            <select id="historyRange" class="form-control">
+                                <option value="0">Toàn bộ thời gian</option>
+                                <option value="30">30 ngày qua</option>
+                                <option value="90">3 tháng qua</option>
+                                <option value="180">6 tháng qua</option>
+                            </select>
+                        </div>
+                        <div id="historyList"></div>
+                    </div>
+                </section>
+
+                <!-- Cài đặt tài khoản: thông báo, quyền riêng tư, tùy chọn hiển thị, bảo mật -->
+                <section class="account-panel hidden" id="panel-settings">
+                    <div class="account-form-card" id="account-settings">
+                        <div class="account-card-header">
+                            <div>
+                                <h2 class="account-form-title" style="margin-bottom: 4px;">
+                                    <i class="fa-solid fa-gear" style="color: var(--accent-teal);"></i> Cài đặt tài khoản
+                                </h2>
+                                <p class="stats-summary">Các thay đổi được lưu ngay khi bạn bật/tắt hoặc chọn lại.</p>
+                            </div>
+                            <button type="button" class="btn-edit-profile" onclick="resetAccountSettings()">
+                                <i class="fa-solid fa-rotate-left"></i> Khôi phục mặc định
+                            </button>
+                        </div>
+
+                        <div class="settings-block">
+                            <h3 class="settings-block-title"><i class="fa-solid fa-bell" style="color: var(--accent-orange);"></i> Thông báo</h3>
+                            <label class="setting-row">
+                                <span class="setting-text"><strong>Nhắc lịch tập &amp; mục tiêu tuần</strong><small>Nhận nhắc khi hoạt động sắp diễn ra và tiến độ luyện tập trong tuần.</small></span>
+                                <span class="switch"><input type="checkbox" data-setting="notifyReminder"><span class="switch-slider"></span></span>
+                            </label>
+                            <label class="setting-row">
+                                <span class="setting-text"><strong>Hoạt động của bạn</strong><small>Xác nhận đăng ký, kết quả duyệt yêu cầu tham gia, thay đổi lịch hoạt động.</small></span>
+                                <span class="switch"><input type="checkbox" data-setting="notifyActivity"><span class="switch-slider"></span></span>
+                            </label>
+                            <label class="setting-row">
+                                <span class="setting-text"><strong>Nhóm đã tham gia</strong><small>Thành viên mới, thông báo và hoạt động mới từ các nhóm của bạn.</small></span>
+                                <span class="switch"><input type="checkbox" data-setting="notifyGroup"><span class="switch-slider"></span></span>
+                            </label>
+                            <label class="setting-row">
+                                <span class="setting-text"><strong>Tin tức &amp; cập nhật công viên</strong><small>Tin mới, thay đổi sân bãi và sự kiện tại các công viên.</small></span>
+                                <span class="switch"><input type="checkbox" data-setting="notifyNews"><span class="switch-slider"></span></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-block">
+                            <h3 class="settings-block-title"><i class="fa-solid fa-user-shield" style="color: #60a5fa;"></i> Quyền riêng tư</h3>
+                            <div class="setting-row">
+                                <span class="setting-text"><strong>Ai xem được hồ sơ của bạn</strong><small>Áp dụng cho trang hồ sơ công khai và danh sách thành viên.</small></span>
+                                <select class="form-control setting-select" data-setting="profileVisibility">
+                                    <option value="everyone">Mọi người</option>
+                                    <option value="members">Chỉ thành viên cùng nhóm / hoạt động</option>
+                                    <option value="private">Chỉ mình tôi</option>
+                                </select>
+                            </div>
+                            <label class="setting-row">
+                                <span class="setting-text"><strong>Hiện số điện thoại cho chủ hoạt động &amp; trưởng nhóm</strong><small>Giúp họ liên hệ khi cần. Tắt thì chỉ hiển thị tên của bạn.</small></span>
+                                <span class="switch"><input type="checkbox" data-setting="showContact"><span class="switch-slider"></span></span>
+                            </label>
+                            <label class="setting-row">
+                                <span class="setting-text"><strong>Hiện thống kê hoạt động trên hồ sơ</strong><small>Cho người khác thấy biểu đồ và số buổi bạn đã tham gia.</small></span>
+                                <span class="switch"><input type="checkbox" data-setting="showStats"><span class="switch-slider"></span></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-block">
+                            <h3 class="settings-block-title"><i class="fa-solid fa-sliders" style="color: var(--accent-teal);"></i> Tùy chọn của tôi</h3>
+                            <div class="setting-row">
+                                <span class="setting-text"><strong>Môn thể thao mặc định</strong><small>Tự chọn sẵn ở bộ lọc trang Hoạt động và Nhóm.</small></span>
+                                <select class="form-control setting-select" data-setting="defaultSport">
+                                <option value="">Không đặt (tất cả môn)</option>
+                                <option value="cầu lông">Cầu lông</option>
+                                <option value="chạy bộ">Chạy bộ</option>
+                                <option value="bóng rổ">Bóng rổ</option>
+                                <option value="gym">Gym / Calisthenics</option>
+                                <option value="đạp xe">Đạp xe</option>
+                                <option value="yoga">Yoga ngoài trời</option>
+                                <option value="bóng đá">Bóng đá</option>
+                                <option value="bóng chuyền">Bóng chuyền</option>
+                                <option value="đá cầu">Đá cầu</option>
+                                <option value="bóng bàn">Bóng bàn</option>
+                                <option value="pickleball">Pickleball</option>
+                                <option value="aerobic">Aerobic &amp; Nhảy dân vũ</option>
+                                <option value="thái cực quyền">Thái cực quyền</option>
+                                <option value="đi bộ">Đi bộ nhanh</option>
+                                <option value="trượt patin">Trượt patin</option>
+                                <option value="cờ tướng">Cờ tướng / Cờ vua</option>
+                                </select>
+                            </div>
+                            <div class="setting-row">
+                                <span class="setting-text"><strong>Công viên mặc định</strong><small>Tự chọn sẵn ở bộ lọc trang Hoạt động và Nhóm.</small></span>
+                                <select class="form-control setting-select" data-setting="defaultPark">
+                                <option value="">Không đặt (tất cả công viên)</option>
+                                <option value="Công viên Thống Nhất">Công viên Thống Nhất</option>
+                                <option value="Công viên Cầu Giấy">Công viên Cầu Giấy</option>
+                                <option value="Công viên Nghĩa Đô">Công viên Nghĩa Đô</option>
+                                <option value="Công viên Hòa Bình">Công viên Hòa Bình</option>
+                                <option value="Công viên Yên Sở">Công viên Yên Sở</option>
+                                <option value="Công viên Bách Thảo">Công viên Bách Thảo</option>
+                                <option value="Công viên Thủ Lệ">Công viên Thủ Lệ</option>
+                                <option value="Công viên Tuổi Trẻ">Công viên Tuổi Trẻ</option>
+                                <option value="Công viên Thanh Xuân">Công viên Thanh Xuân</option>
+                                <option value="Công viên Yên Hòa">Công viên Yên Hòa</option>
+                                <option value="Công viên Nhân Chính">Công viên Nhân Chính</option>
+                                <option value="Công viên Ngọa Long">Công viên Ngọa Long</option>
+                                </select>
+                            </div>
+                        </div>
+
                 <!-- Đổi mật khẩu -->
-                <div class="account-form-card" id="change-password">
-                    <div class="account-card-header">
-                        <h2 class="account-form-title" style="margin-bottom: 0;">
-                            <i class="fa-solid fa-lock" style="color: var(--accent-orange);"></i> Đổi mật khẩu
-                        </h2>
+                <div class="settings-block" id="change-password">
+                    <div class="settings-block-head">
+                        <h3 class="settings-block-title">
+                            <i class="fa-solid fa-lock" style="color: var(--accent-orange);"></i> Bảo mật - Đổi mật khẩu
+                        </h3>
                     </div>
                     <div class="form-group">
                         <label for="pwCurrent">Mật khẩu hiện tại</label>
@@ -174,36 +343,9 @@
                     </div>
                 </div>
 
-                <!-- Thống kê hoạt động (kiểu biểu đồ đóng góp của GitHub) -->
-                <div class="account-form-card activity-stats-card" id="activity-stats">
-                    <div class="account-card-header">
-                        <div>
-                            <h2 class="account-form-title" style="margin-bottom: 4px;">
-                                <i class="fa-solid fa-chart-simple" style="color: #60a5fa;"></i> Thống kê hoạt động
-                            </h2>
-                            <p class="stats-summary" id="heatmapSummary"></p>
-                        </div>
-                    </div>
 
-                    <div class="heatmap-scroll" id="heatmapScroll">
-                        <div class="heatmap">
-                            <div class="heatmap-months" id="heatmapMonths"></div>
-                            <div class="heatmap-body">
-                                <div class="heatmap-weekdays"><span>T2</span><span></span><span>T4</span><span></span><span>T6</span><span></span><span></span></div>
-                                <div class="heatmap-grid" id="heatmapGrid"></div>
-                            </div>
-                        </div>
                     </div>
-
-                    <div class="heatmap-legend">
-                        <span class="heatmap-legend-note">Mỗi ô là một ngày, màu càng đậm càng nhiều hoạt động (tham gia + đã tạo).</span>
-                        <span class="heatmap-legend-scale">
-                            Ít
-                            <i class="heat-cell lvl-0"></i><i class="heat-cell lvl-1"></i><i class="heat-cell lvl-2"></i><i class="heat-cell lvl-3"></i><i class="heat-cell lvl-4"></i>
-                            Nhiều
-                        </span>
-                    </div>
-                </div>
+                </section>
             </div>
         </div>
     </main>
@@ -521,6 +663,211 @@
         }
 
         // ------------------------------------------------------------------
+        // CHUYỂN MỤC TRONG TRANG TÀI KHOẢN (menu bên trái)
+        // ------------------------------------------------------------------
+        const HASH_TO_PANEL = {
+            "#profile-info": "profile",
+            "#activity-stats": "stats",
+            "#joined-activities": "history",
+            "#account-settings": "settings",
+            "#change-password": "settings"
+        };
+        const PANEL_TO_HASH = { profile: "#profile-info", stats: "#activity-stats", history: "#joined-activities", settings: "#account-settings" };
+
+        // Chỉ hiện đúng mục được chọn, các mục còn lại ẩn đi (Thông tin cá nhân chỉ hiện khi bấm vào mục đó)
+        function showAccountPanel(name) {
+            if (!PANEL_TO_HASH[name]) {
+                name = "stats";
+            }
+            document.querySelectorAll(".account-panel").forEach(function (panel) {
+                panel.classList.toggle("hidden", panel.id !== "panel-" + name);
+            });
+            document.querySelectorAll("#accountMenu [data-panel-link]").forEach(function (link) {
+                link.classList.toggle("active", link.getAttribute("data-panel-link") === name);
+            });
+            if (name === "stats") {
+                const scrollBox = document.getElementById("heatmapScroll");
+                if (scrollBox) {
+                    scrollBox.scrollLeft = scrollBox.scrollWidth;
+                }
+            }
+            if (name === "history") {
+                renderJoinedHistory();
+            }
+            if (name !== "profile" && !document.getElementById("profileEditPanel").classList.contains("hidden")) {
+                // Rời khỏi mục Thông tin cá nhân khi đang sửa dở thì bỏ bản nháp, tránh lưu nhầm
+                clearProfileErrors();
+                closeProfileEdit();
+            }
+        }
+
+        function handleAccountHash() {
+            showAccountPanel(HASH_TO_PANEL[window.location.hash] || "stats");
+            if (window.location.hash === "#change-password") {
+                const block = document.getElementById("change-password");
+                if (block) {
+                    block.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+            }
+        }
+
+        function setupAccountMenu() {
+            document.querySelectorAll("[data-panel-link]").forEach(function (link) {
+                link.addEventListener("click", function (event) {
+                    event.preventDefault();
+                    const name = link.getAttribute("data-panel-link");
+                    history.pushState(null, "", PANEL_TO_HASH[name]);
+                    showAccountPanel(name);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                });
+            });
+            window.addEventListener("hashchange", handleAccountHash);
+            handleAccountHash();
+        }
+
+        // ------------------------------------------------------------------
+        // HOẠT ĐỘNG ĐÃ THAM GIA (lịch sử)
+        // ------------------------------------------------------------------
+        function escapeText(value) {
+            return String(value).replace(/[&<>"']/g, function (c) {
+                return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+            });
+        }
+
+        // Dựng danh sách lịch sử từ dữ liệu mẫu, tính ngày thật theo daysAgo, mới nhất lên đầu
+        function getJoinedHistory() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            return joinedActivityHistory.map(function (item) {
+                const d = new Date(today);
+                d.setDate(d.getDate() - item.daysAgo);
+                return Object.assign({}, item, { dateObj: d, dateText: toViDate(d) });
+            }).sort(function (a, b) { return a.daysAgo - b.daysAgo; });
+        }
+
+        function fillHistorySportFilter() {
+            const select = document.getElementById("historySport");
+            const sports = [];
+            joinedActivityHistory.forEach(function (item) {
+                if (sports.indexOf(item.sport) === -1) {
+                    sports.push(item.sport);
+                }
+            });
+            sports.forEach(function (sport) {
+                const opt = document.createElement("option");
+                opt.value = sport;
+                opt.textContent = sportLabel(sport) || sport;
+                select.appendChild(opt);
+            });
+        }
+
+        function renderJoinedHistory() {
+            const box = document.getElementById("historyList");
+            const summary = document.getElementById("historySummary");
+            if (!box) {
+                return;
+            }
+            const keyword = document.getElementById("historySearch").value.trim().toLowerCase();
+            const sport = document.getElementById("historySport").value;
+            const range = parseInt(document.getElementById("historyRange").value, 10) || 0;
+
+            const all = getJoinedHistory();
+            const items = all.filter(function (item) {
+                const matchText = keyword === "" ||
+                    item.title.toLowerCase().indexOf(keyword) !== -1 ||
+                    item.park.toLowerCase().indexOf(keyword) !== -1;
+                const matchSport = sport === "" || item.sport === sport;
+                const matchRange = range === 0 || item.daysAgo <= range;
+                return matchText && matchSport && matchRange;
+            });
+
+            summary.textContent = all.length === 0
+                ? "Bạn chưa tham gia hoạt động nào."
+                : "Bạn đã tham gia " + all.length + " hoạt động" + (items.length !== all.length ? " (đang hiển thị " + items.length + ")" : "") + ".";
+
+            if (items.length === 0) {
+                box.innerHTML = '<p class="history-empty">' + (all.length === 0
+                    ? "Hãy khám phá và đăng ký một hoạt động để bắt đầu."
+                    : "Không có hoạt động nào khớp với bộ lọc.") + "</p>";
+                return;
+            }
+
+            let html = "";
+            items.forEach(function (item) {
+                html += `
+                    <div class="managed-item-row history-row">
+                        <div class="history-date"><strong>${item.dateObj.getDate()}</strong><span>Th ${item.dateObj.getMonth() + 1}/${item.dateObj.getFullYear()}</span></div>
+                        <div class="managed-item-info">
+                            <h4>${escapeText(item.title)}</h4>
+                            <div class="managed-item-meta">
+                                <span><i class="fa-solid fa-location-dot" style="color: var(--accent-orange);"></i> ${escapeText(item.park)}</span>
+                                <span><i class="fa-solid fa-dumbbell"></i> ${escapeText(sportLabel(item.sport) || item.sport)}</span>
+                                <span><i class="fa-solid fa-tags"></i> ${escapeText(item.costLabel)}</span>
+                            </div>
+                        </div>
+                        <span class="history-badge"><i class="fa-solid fa-circle-check"></i> Đã tham gia</span>
+                    </div>`;
+            });
+            box.innerHTML = html;
+        }
+
+        function setupHistoryFilters() {
+            fillHistorySportFilter();
+            ["historySearch", "historySport", "historyRange"].forEach(function (id) {
+                const el = document.getElementById(id);
+                el.addEventListener(id === "historySearch" ? "input" : "change", renderJoinedHistory);
+            });
+        }
+
+        // ------------------------------------------------------------------
+        // CÀI ĐẶT TÀI KHOẢN
+        // ------------------------------------------------------------------
+        function applySettingsToForm() {
+            const values = UserSettings.get();
+            document.querySelectorAll("[data-setting]").forEach(function (el) {
+                const key = el.getAttribute("data-setting");
+                if (el.type === "checkbox") {
+                    el.checked = !!values[key];
+                } else {
+                    el.value = values[key] || "";
+                }
+            });
+        }
+
+        // Làm mới chuông thông báo sau khi đổi cài đặt thông báo
+        function refreshNotificationBell() {
+            renderNotificationsList();
+            const dot = document.getElementById("bellDot");
+            if (dot) {
+                const hasUnread = getVisibleNotifications().some(function (item) { return item.unread; });
+                dot.style.display = hasUnread ? "" : "none";
+            }
+        }
+
+        function setupSettingsPanel() {
+            applySettingsToForm();
+            document.querySelectorAll("[data-setting]").forEach(function (el) {
+                el.addEventListener("change", function () {
+                    const key = el.getAttribute("data-setting");
+                    const patch = {};
+                    patch[key] = el.type === "checkbox" ? el.checked : el.value;
+                    UserSettings.set(patch);
+                    if (key.indexOf("notify") === 0) {
+                        refreshNotificationBell();
+                    }
+                    showToast("Đã lưu cài đặt.");
+                });
+            });
+        }
+
+        function resetAccountSettings() {
+            UserSettings.reset();
+            applySettingsToForm();
+            refreshNotificationBell();
+            showToast("Đã khôi phục cài đặt mặc định.");
+        }
+
+        // ------------------------------------------------------------------
         // THỐNG KÊ HOẠT ĐỘNG (kiểu GitHub)
         // ------------------------------------------------------------------
         function toISODate(d) {
@@ -640,6 +987,9 @@
             document.getElementById("accBirthDate").addEventListener("input", function () {
                 formatBirthDateInput(this);
             });
+            setupHistoryFilters();
+            setupSettingsPanel();
+            setupAccountMenu();
         });
     </script>
 </body>

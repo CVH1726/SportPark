@@ -111,8 +111,8 @@
              KHU VỰC 2: QUẢN LÝ NHÓM (ĐÃ TẠO & ĐÃ THAM GIA)
              ================================================================== -->
         <section id="groupManageSection" class="hidden">
-            <!-- Phần A: Nhóm bạn đã tạo -->
-            <div class="manage-section-box">
+            <!-- Phần A: Nhóm bạn đã tạo (liên kết: group.html#created) -->
+            <div class="manage-section-box" id="createdGroupSection">
                 <div class="manage-section-header">
                     <h2 class="manage-section-title">
                         <i class="fa-solid fa-pen-to-square" style="color: var(--accent-orange);"></i> Nhóm Bạn Đã Tạo
@@ -124,8 +124,8 @@
                 <div id="createdGroupsList"></div>
             </div>
 
-            <!-- Phần B: Nhóm bạn đã đăng ký tham gia -->
-            <div class="manage-section-box">
+            <!-- Phần B: Nhóm bạn đã đăng ký tham gia (liên kết từ trang Tài khoản: group.html#joined) -->
+            <div class="manage-section-box" id="joinedGroupSection">
                 <div class="manage-section-header">
                     <h2 class="manage-section-title">
                         <i class="fa-solid fa-user-check" style="color: var(--accent-teal);"></i> Nhóm Bạn Đã Tham Gia
@@ -476,10 +476,46 @@
         let myJoinedGroupIds = [1];
 
         document.addEventListener("DOMContentLoaded", function () {
+            applyDefaultGroupFilters();
             setupGroupFilterEvents();
             filterAndRenderGroups();
             renderManagedGroups();
+            handleGroupHash();
         });
+
+        window.addEventListener("hashchange", handleGroupHash);
+
+        // Áp dụng môn / công viên mặc định trong Cài đặt tài khoản (nếu có) cho bộ lọc nhóm
+        function applyDefaultGroupFilters() {
+            if (window.location.hash === "#joined" || window.location.hash === "#created") {
+                return;
+            }
+            const settings = UserSettings.get();
+            [["grpFilterSport", settings.defaultSport], ["grpFilterPark", settings.defaultPark]].forEach(function (pair) {
+                const select = document.getElementById(pair[0]);
+                if (select && pair[1] && Array.prototype.some.call(select.options, function (o) { return o.value === pair[1]; })) {
+                    select.value = pair[1];
+                }
+            });
+        }
+
+        // Mở thẳng tab Quản lý và cuộn tới đúng khối khi vào trang bằng liên kết #joined (đã tham gia) hoặc #created (đã tạo)
+        function handleGroupHash() {
+            const hash = window.location.hash;
+            const targetId = hash === "#joined" ? "joinedGroupSection" : (hash === "#created" ? "createdGroupSection" : "");
+            if (targetId === "") {
+                return;
+            }
+            switchGroupTab("manage");
+            setTimeout(function () {
+                const target = document.getElementById(targetId);
+                if (target) {
+                    target.scrollIntoView({ behavior: "smooth", block: "start" });
+                    target.classList.add("manage-section-highlight");
+                    setTimeout(function () { target.classList.remove("manage-section-highlight"); }, 1800);
+                }
+            }, 60);
+        }
 
         function getCombinedGroups() {
             return groupsList.concat(myCreatedGroups);

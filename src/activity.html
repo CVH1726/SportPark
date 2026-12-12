@@ -646,7 +646,22 @@
         }
 
         // Khởi tạo giao diện khi trang tải xong
+        // Áp dụng môn / công viên mặc định trong Cài đặt tài khoản (nếu có) cho bộ lọc hoạt động
+        function applyDefaultActivityFilters() {
+            if (window.location.hash === "#joined" || window.location.hash === "#created") {
+                return;
+            }
+            const settings = UserSettings.get();
+            [["actFilterSport", settings.defaultSport], ["actFilterPark", settings.defaultPark]].forEach(function (pair) {
+                const select = document.getElementById(pair[0]);
+                if (select && pair[1] && Array.prototype.some.call(select.options, function (o) { return o.value === pair[1]; })) {
+                    select.value = pair[1];
+                }
+            });
+        }
+
         document.addEventListener("DOMContentLoaded", function () {
+            applyDefaultActivityFilters();
             setupActivityFilterEvents();
             initNewActTimeSlider();
             renderNewActCalendar();
