@@ -210,12 +210,31 @@ function buildVietnamLabelLayerClass() {
     });
 }
 
+// Bản đồ chỉ cho xem địa phận Hà Nội: khung bao gần đúng của thành phố, [[vĩ độ Nam, kinh độ Tây], [vĩ độ Bắc, kinh độ Đông]].
+// Muốn mở rộng hoặc thu hẹp vùng xem thì chỉnh hai điểm này.
+const HANOI_BOUNDS = [[20.55, 105.27], [21.40, 106.04]];
+const HANOI_CENTER = [21.0285, 105.8542];
+
 // Khởi tạo bản đồ lớn trên trang map.html (nút zoom đặt bên phải để không bị thanh bên che)
 function initFullMap() {
     if (typeof L === "undefined") {
         throw new Error("Thư viện Leaflet chưa được nạp (kiểm tra thư mục vendor/leaflet)");
     }
-    fullMap = L.map("map", { zoomControl: false }).setView([21.0285, 105.8542], 12);
+    fullMap = L.map("map", {
+        zoomControl: false,
+        maxBounds: HANOI_BOUNDS,      // không kéo ra khỏi Hà Nội được
+        maxBoundsViscosity: 1.0       // chạm biên là dừng hẳn, không "nảy" ra ngoài
+    }).setView(HANOI_CENTER, 12);
+
+    // Mức thu nhỏ tối thiểu: vừa đủ để khung nhìn không vượt khỏi Hà Nội (tính lại khi đổi kích thước cửa sổ)
+    function limitMapToHanoi() {
+        const fitZoom = fullMap.getBoundsZoom(HANOI_BOUNDS, true);
+        if (isFinite(fitZoom)) {
+            fullMap.setMinZoom(fitZoom);
+        }
+    }
+    limitMapToHanoi();
+    fullMap.on("resize", limitMapToHanoi);
     L.control.zoom({ position: "topright" }).addTo(fullMap);
 
     // Nền toàn cầu không có tên địa danh (Esri Light Gray Base, không cần khóa API)
@@ -280,7 +299,7 @@ function initFullMap() {
     fullMarkersLayer = L.layerGroup().addTo(fullMap);
 
     // Kích thước khung bản đồ có thể đổi sau khi trang tải xong (nạp font, đóng/mở thanh bên, xoay màn hình...)
-    window.addEventListener("load", function () { fullMap.invalidateSize(); });
+    window.addEventListener("load", function () { fullMap.invalidateSize(); limitMapToHanoi(); });
     if (window.ResizeObserver) {
         new ResizeObserver(function () { fullMap.invalidateSize(); }).observe(document.getElementById("map"));
     }
@@ -564,7 +583,7 @@ function resetMapFilters() {
 
     applyMapFilters(false);
     if (fullMap) {
-        fullMap.setView([21.0285, 105.8542], 12);
+        fullMap.setView(HANOI_CENTER, 12);
     }
     showToast("Đã đặt lại bộ lọc bản đồ!");
 }

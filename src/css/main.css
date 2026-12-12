@@ -2776,9 +2776,20 @@ body.map-page {
     }
 }
 
-.activity-filter-panel-wide .btn-reset-activity {
-    grid-column: 1 / -1;
-    justify-self: end;
+/* Ô nhập + nút Đặt lại nằm cùng một hàng (dùng cho ô Số lượng người tối đa) */
+.filter-input-action {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+}
+
+.filter-input-action .form-control {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.filter-input-action .btn-reset-activity {
+    flex: 0 0 auto;
 }
 
 /* Ô ngày + lịch mini: lịch bật ra dạng popup, không làm giãn bảng lọc */
@@ -3666,3 +3677,313 @@ body.map-page {
 .gm-cards .card-time { font-size: 13px; color: var(--text-muted); margin: 4px 0 6px; }
 .gm-cards .btn-card-action:disabled { opacity: .55; cursor: not-allowed; }
 .gm-card-del { color: #f87171; }
+
+/* ==========================================================================
+   [15] THANH TRƯỢT HAI ĐẦU (js/range-slider.js): khung giờ, số lượng người
+   ========================================================================== */
+.drs {
+    padding: 2px 4px 0;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.drs-readout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.drs-val {
+    min-width: 58px;
+    padding: 4px 10px;
+    text-align: center;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-main);
+    background: rgba(15, 25, 35, 0.7);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.drs.drs-active .drs-val {
+    color: var(--accent-teal);
+    border-color: rgba(45, 212, 191, 0.45);
+}
+
+.drs-track {
+    position: relative;
+    height: 26px;
+    margin: 0 9px;            /* chừa chỗ cho nửa đầu nắm ở hai mép */
+    touch-action: none;       /* kéo trên điện thoại không làm cuộn trang */
+    cursor: pointer;
+}
+
+.drs-rail,
+.drs-fill {
+    position: absolute;
+    top: 50%;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 999px;
+}
+
+.drs-rail {
+    left: -9px;
+    right: -9px;
+    background: var(--border-color);
+}
+
+.drs-fill {
+    background: var(--accent-teal);
+}
+
+.drs-thumb {
+    position: absolute;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;  /* căn tâm đầu nắm vào đúng giá trị */
+    padding: 0;
+    border-radius: 50%;
+    border: 3px solid var(--accent-teal);
+    background: var(--bg-main);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    cursor: grab;
+    transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.drs-thumb:hover {
+    transform: scale(1.1);
+}
+
+.drs-thumb:active {
+    cursor: grabbing;
+}
+
+.drs-thumb:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.35), 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+/* ==========================================================================
+   [16] FORM TẠO HOẠT ĐỘNG (lịch mở rộng) + DUYỆT YÊU CẦU / LOẠI THÀNH VIÊN HÀNG LOẠT
+   ========================================================================== */
+
+/* Modal cao hơn màn hình thì cuộn bên trong modal */
+.modal-box-scroll,
+.manage-modal-box {
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+}
+
+.label-aside {
+    margin-left: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent-teal);
+}
+
+.field-error {
+    display: block;
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: #f87171;
+}
+
+/* Lịch mở rộng ngay trong form (không bật nổi lên như lịch ở bộ lọc) */
+.mini-cal.mini-cal-inline {
+    position: static;
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+}
+
+.mini-cal-inline .mini-cal-header {
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.mini-cal-nav {
+    display: flex;
+    gap: 4px;
+}
+
+.mini-cal-inline .cal-day {
+    padding: 8px 0;
+    font-size: 13px;
+}
+
+.cal-day.past,
+.cal-day:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.mini-cal-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-color);
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.mini-cal-today {
+    background: transparent;
+    color: var(--accent-teal);
+    border: 1px solid rgba(45, 212, 191, 0.5);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mini-cal-today:hover {
+    background: rgba(45, 212, 191, 0.15);
+}
+
+/* Tab Yêu cầu / Thành viên */
+.mg-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mg-bulkbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+
+.mg-check-all {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+    cursor: pointer;
+}
+
+.mg-bulk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.mg-check {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: var(--accent-teal);
+    cursor: pointer;
+}
+
+.mg-item.selected {
+    border-color: var(--accent-teal);
+    background: rgba(45, 212, 191, 0.07);
+}
+
+.btn-success-outline:disabled,
+.btn-danger-outline:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background-color: transparent;
+}
+
+@media (max-width: 560px) {
+    .mg-item {
+        flex-wrap: wrap;
+    }
+    .mg-item-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
+/* Hộp xác nhận nằm trên modal quản lý */
+.confirm-overlay {
+    z-index: 2100;
+}
+
+.confirm-box {
+    max-width: 380px;
+    gap: 12px;
+}
+
+.confirm-box h3 {
+    font-size: 16px;
+    color: white;
+}
+
+.confirm-box p {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+/* Thanh trượt gọn dùng trong bộ lọc: giá trị hiện ngay trên dòng nhãn, thanh mảnh */
+.form-group label.label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.drs-inline-readout {
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+
+.drs-inline-readout.drs-active {
+    color: var(--accent-teal);
+}
+
+.drs.drs-compact {
+    padding: 0;
+}
+
+.drs-compact .drs-track {
+    height: 20px;
+    margin: 0 8px;
+}
+
+.drs-compact .drs-rail {
+    left: -8px;
+    right: -8px;
+    height: 4px;
+    margin-top: -2px;
+}
+
+.drs-compact .drs-fill {
+    height: 4px;
+    margin-top: -2px;
+}
+
+.drs-compact .drs-thumb {
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border-width: 2px;
+}
+
+/* Ô số có thể lăn chuột để tăng giảm */
+input.wheel-input {
+    cursor: ns-resize;
+}

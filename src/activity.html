@@ -112,9 +112,10 @@
                 <div class="form-group">
                     <label><i class="fa-solid fa-tags"></i> Chi phí (VNĐ)</label>
                     <div class="form-grid-compact">
-                        <input type="number" id="actCostMin" class="form-control" min="0" step="5000" placeholder="Giá tối thiểu (VD: 0)">
-                        <input type="number" id="actCostMax" class="form-control" min="0" step="5000" placeholder="Giá tối đa (VD: 100000)">
+                        <input type="number" id="actCostMin" class="form-control wheel-input" min="0" max="10000000" step="5000" data-pair-max="actCostMax" title="Lăn chuột để tăng/giảm" placeholder="Giá tối thiểu (VD: 0)">
+                        <input type="number" id="actCostMax" class="form-control wheel-input" min="0" max="10000000" step="5000" data-pair-min="actCostMin" title="Lăn chuột để tăng/giảm" placeholder="Giá tối đa (VD: 100000)">
                     </div>
+                    <small class="field-error hidden" id="actCostError"></small>
                 </div>
 
                 <!-- Thời gian (1): chọn ngày bằng lịch mini -->
@@ -141,29 +142,26 @@
                     </div>
                 </div>
 
-                <!-- Thời gian (2): khung giờ bắt đầu / kết thúc - nhập số theo định dạng HH:MM (24 giờ) -->
+                <!-- Thời gian (2): khung giờ - thanh trượt gọn (giờ bắt đầu không bao giờ vượt giờ kết thúc) -->
                 <div class="form-group">
-                    <label><i class="fa-regular fa-clock"></i> Thời gian - Khung giờ</label>
-                    <div class="form-grid-compact">
-                        <input type="text" id="actTimeMin" class="form-control time-input" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Bắt đầu (HH:MM)">
-                        <input type="text" id="actTimeMax" class="form-control time-input" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Kết thúc (HH:MM)">
-                    </div>
-                    <small class="time-error hidden" id="actTimeError"></small>
+                    <label class="label-row">
+                        <span><i class="fa-regular fa-clock"></i> Thời gian - Khung giờ</span>
+                        <span class="drs-inline-readout" id="actTimeReadout"></span>
+                    </label>
+                    <div id="actTimeSlider"></div>
                 </div>
 
-                <!-- Số lượng người (số người tối đa của hoạt động): tối thiểu và tối đa -->
+                <!-- Số lượng người tối đa của hoạt động: một ô duy nhất, nút Đặt lại nằm cùng hàng cho gọn -->
                 <div class="form-group">
-                    <label><i class="fa-solid fa-user-group"></i> Số lượng người</label>
-                    <div class="form-grid-compact">
-                        <input type="number" id="actPeopleMin" class="form-control" min="1" placeholder="Tối thiểu (VD: 5)">
-                        <input type="number" id="actPeopleMax" class="form-control" min="1" placeholder="Tối đa (VD: 30)">
+                    <label for="actPeopleMax"><i class="fa-solid fa-user-group"></i> Số lượng người tối đa</label>
+                    <div class="filter-input-action">
+                        <input type="number" id="actPeopleMax" class="form-control wheel-input" min="1" max="500" step="1" title="Lăn chuột để tăng/giảm" placeholder="Tối đa (VD: 30)">
+                        <!-- Nút đặt lại toàn bộ bộ lọc -->
+                        <button type="button" class="btn-reset-activity" onclick="resetActivityFilters()">
+                            <i class="fa-solid fa-rotate-left"></i> Đặt lại
+                        </button>
                     </div>
                 </div>
-
-                <!-- Nút đặt lại toàn bộ bộ lọc -->
-                <button type="button" class="btn-reset-activity" onclick="resetActivityFilters()">
-                    <i class="fa-solid fa-rotate-left"></i> Đặt lại
-                </button>
             </div>
 
             <!-- Lưới các thẻ hoạt động -->
@@ -201,7 +199,7 @@
 
     <!-- Modal module Tạo Hoạt Động Mới -->
     <div class="modal-overlay hidden" id="createActivityModal" onclick="closeActivityModalOnBackdrop(event)">
-        <div class="modal-box">
+        <div class="modal-box modal-box-scroll">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-calendar-plus" style="color: var(--accent-orange);"></i> Tạo Hoạt Động Mới</h3>
                 <button type="button" onclick="closeActivityModal()" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
@@ -255,19 +253,52 @@
                     </div>
                 </div>
 
-                <div class="form-grid-2">
-                    <div class="form-group">
-                        <label for="newActSchedule">Lịch &amp; Khung giờ *</label>
-                        <input type="text" id="newActSchedule" class="form-control" placeholder="VD: Thứ 6, 17:30 - 19:30" required>
+                <!-- Ngày diễn ra: bấm vào ô để lịch mở rộng ngay bên dưới, chọn ngày theo cột Thứ -->
+                <div class="form-group">
+                    <label for="newActDateInput">Ngày diễn ra *</label>
+                    <div class="date-picker-row">
+                        <input type="text" id="newActDateInput" class="form-control" placeholder="Chọn ngày diễn ra..." readonly onclick="toggleNewActCalendar()">
+                        <button type="button" class="btn-calendar-toggle" onclick="toggleNewActCalendar()">
+                            <i class="fa-regular fa-calendar"></i> Lịch
+                        </button>
                     </div>
+                    <small class="field-error hidden" id="newActDateError">Vui lòng chọn ngày diễn ra hoạt động.</small>
 
+                    <div class="mini-cal mini-cal-inline hidden" id="newActCalendar">
+                        <div class="mini-cal-header">
+                            <div class="mini-cal-nav">
+                                <button type="button" onclick="changeNewActCalendar(-12)" title="Năm trước"><i class="fa-solid fa-angles-left"></i></button>
+                                <button type="button" onclick="changeNewActCalendar(-1)" title="Tháng trước"><i class="fa-solid fa-chevron-left"></i></button>
+                            </div>
+                            <span id="newActCalLabel"></span>
+                            <div class="mini-cal-nav">
+                                <button type="button" onclick="changeNewActCalendar(1)" title="Tháng sau"><i class="fa-solid fa-chevron-right"></i></button>
+                                <button type="button" onclick="changeNewActCalendar(12)" title="Năm sau"><i class="fa-solid fa-angles-right"></i></button>
+                            </div>
+                        </div>
+                        <div class="mini-cal-weekdays">
+                            <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+                        </div>
+                        <div class="mini-cal-days" id="newActCalDays"></div>
+                        <div class="mini-cal-foot">
+                            <button type="button" class="mini-cal-today" onclick="pickNewActToday()">Hôm nay</button>
+                            <span>Chỉ chọn được từ hôm nay trở đi</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thời gian diễn ra: thanh trượt giờ bắt đầu - giờ kết thúc (bắt đầu luôn trước kết thúc) -->
+                <div class="form-group">
+                    <label>Thời gian diễn ra <span class="label-aside" id="newActDuration"></span></label>
+                    <div id="newActTimeSlider"></div>
+                </div>
+
+                <div class="form-grid-2">
                     <div class="form-group">
                         <label for="newActMaxPeople">Số người tối đa</label>
                         <input type="number" id="newActMaxPeople" class="form-control" min="2" value="12">
                     </div>
-                </div>
 
-                <div class="form-grid-2">
                     <div class="form-group">
                         <label for="newActCost">Chi phí</label>
                         <select id="newActCost" class="form-control">
@@ -276,16 +307,16 @@
                             <option value="Có phí (50k)">Có phí (50k)</option>
                         </select>
                     </div>
+                </div>
 
-                    <div class="form-group">
-                        <label for="newActLevel">Trình độ</label>
-                        <select id="newActLevel" class="form-control">
-                            <option value="Mọi trình độ">Mọi trình độ</option>
-                            <option value="Người mới">Người mới</option>
-                            <option value="Trung bình">Trung bình</option>
-                            <option value="Nâng cao">Nâng cao</option>
-                        </select>
-                    </div>
+                <div class="form-group">
+                    <label for="newActLevel">Trình độ</label>
+                    <select id="newActLevel" class="form-control">
+                        <option value="Mọi trình độ">Mọi trình độ</option>
+                        <option value="Người mới">Người mới</option>
+                        <option value="Trung bình">Trung bình</option>
+                        <option value="Nâng cao">Nâng cao</option>
+                    </select>
                 </div>
 
                 <div class="form-group">
@@ -298,6 +329,18 @@
                     <button type="submit" class="btn-save"><i class="fa-solid fa-check"></i> Tạo Hoạt Động</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Hộp xác nhận dùng chung cho các thao tác hàng loạt (từ chối tất cả, loại thành viên...) -->
+    <div class="modal-overlay hidden confirm-overlay" id="confirmModal" onclick="if (event.target === this) { closeConfirm(); }">
+        <div class="modal-box confirm-box">
+            <h3 id="confirmTitle"></h3>
+            <p id="confirmMessage"></p>
+            <div class="form-actions">
+                <button type="button" class="btn-cancel" onclick="closeConfirm()">Hủy</button>
+                <button type="button" class="btn-save" id="confirmOkBtn"></button>
+            </div>
         </div>
     </div>
 
@@ -334,11 +377,47 @@
                 </button>
             </div>
 
-            <!-- Tab 1: Yêu cầu tham gia (một danh sách duy nhất: tên, thời gian gửi, trình độ) -->
-            <div id="mgPanelRequests" class="mg-list"></div>
+            <!-- Tab 1: Yêu cầu tham gia (duyệt từng người, theo lựa chọn hoặc hàng loạt) -->
+            <div id="mgPanelRequests" class="mg-panel">
+                <div class="mg-note hidden" id="mgReqNote"></div>
+                <div class="mg-toolbar">
+                    <input type="search" id="mgReqSearch" class="form-control" placeholder="Tìm theo tên người gửi yêu cầu..." oninput="onMgFilterChange()">
+                    <select id="mgReqLevel" class="form-control mg-select" onchange="onMgFilterChange()">
+                        <option value="all">Mọi trình độ</option>
+                        <option value="Người mới">Người mới</option>
+                        <option value="Trung bình">Trung bình</option>
+                        <option value="Nâng cao">Nâng cao</option>
+                    </select>
+                </div>
+                <div class="mg-bulkbar" id="mgReqBulkbar">
+                    <label class="mg-check-all">
+                        <input type="checkbox" class="mg-check" id="mgReqCheckAll" onchange="toggleAllRequests(this.checked)">
+                        <span id="mgReqSelText">Chọn tất cả</span>
+                    </label>
+                    <div class="mg-bulk-actions">
+                        <button type="button" class="btn-success-outline" id="mgReqBulkAccept" onclick="bulkApproveRequests()"></button>
+                        <button type="button" class="btn-danger-outline" id="mgReqBulkReject" onclick="bulkRejectRequests()"></button>
+                    </div>
+                </div>
+                <div id="mgReqList" class="mg-list"></div>
+            </div>
 
-            <!-- Tab 2: Thành viên tham gia -->
-            <div id="mgPanelMembers" class="mg-list hidden"></div>
+            <!-- Tab 2: Thành viên tham gia (chọn nhiều người để loại khỏi hoạt động) -->
+            <div id="mgPanelMembers" class="mg-panel hidden">
+                <div class="mg-toolbar">
+                    <input type="search" id="mgMemSearch" class="form-control" placeholder="Tìm theo tên thành viên..." oninput="onMgFilterChange()">
+                </div>
+                <div class="mg-bulkbar" id="mgMemBulkbar">
+                    <label class="mg-check-all">
+                        <input type="checkbox" class="mg-check" id="mgMemCheckAll" onchange="toggleAllMembers(this.checked)">
+                        <span id="mgMemSelText">Chọn tất cả</span>
+                    </label>
+                    <div class="mg-bulk-actions">
+                        <button type="button" class="btn-danger-outline" id="mgMemBulkRemove" onclick="bulkRemoveMembers()"></button>
+                    </div>
+                </div>
+                <div id="mgMemList" class="mg-list"></div>
+            </div>
 
             <!-- Tab 3: Chỉnh sửa thông tin -->
             <form id="mgPanelEdit" class="hidden" onsubmit="saveManagedActivityInfo(event)">
@@ -397,6 +476,7 @@
     <script src="js/auth.js"></script>
     <script src="js/data.js"></script>
     <script src="js/common.js"></script>
+    <script src="js/range-slider.js"></script>
     <script>
         // Danh sách hoạt động do người dùng tự tạo (lưu tạm trên bộ nhớ trình duyệt)
         let myCreatedActivities = [
@@ -457,29 +537,18 @@
             return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
         }
 
-        // Tự định dạng ô giờ khi gõ: chỉ giữ số, tối đa 4 chữ số, chèn ":" sau 2 số đầu (1830 -> 18:30)
-        function formatTimeInput(inputEl) {
-            const digits = inputEl.value.replace(/\D/g, "").slice(0, 4);
-            inputEl.value = digits.length > 2 ? digits.slice(0, 2) + ":" + digits.slice(2) : digits;
-        }
+        // Hai thanh trượt của bộ lọc (tạo khi trang tải xong, xem setupActivityFilterEvents)
+        let actTimeSlider = null;
 
-        // Đọc giờ người dùng gõ: trả về số phút, hoặc null nếu để trống / chưa gõ đủ / không hợp lệ.
-        // Đồng thời đánh dấu ô sai (viền đỏ) khi đã gõ đủ nhưng giờ không hợp lệ (VD 25:70).
-        function readTypedTime(inputId) {
-            const el = document.getElementById(inputId);
-            const value = el.value.trim();
-            el.classList.remove("input-invalid");
-            if (value.length < 5) {
-                return { minutes: null, invalid: false };
-            }
-            const m = value.match(/^(\d{2}):(\d{2})$/);
-            const hour = m ? parseInt(m[1], 10) : -1;
-            const minute = m ? parseInt(m[2], 10) : -1;
-            if (!m || hour > 23 || minute > 59) {
-                el.classList.add("input-invalid");
-                return { minutes: null, invalid: true };
-            }
-            return { minutes: hour * 60 + minute, invalid: false };
+        const ACT_TIME_MIN = 0;        // 00:00
+        const ACT_TIME_MAX = 1440;     // 24:00
+        const ACT_TIME_STEP = 15;      // mỗi nấc 15 phút
+
+        // Đổi số phút thành "HH:MM" (1440 -> "24:00")
+        function minutesToTimeText(totalMinutes) {
+            const hour = Math.floor(totalMinutes / 60);
+            const minute = totalMinutes % 60;
+            return String(hour).padStart(2, "0") + ":" + String(minute).padStart(2, "0");
         }
 
         // Lấy giờ bắt đầu / kết thúc từ chuỗi lịch, VD "Thứ 3 & 5, 18:00 - 20:00" -> {start: 1080, end: 1200}
@@ -579,6 +648,8 @@
         // Khởi tạo giao diện khi trang tải xong
         document.addEventListener("DOMContentLoaded", function () {
             setupActivityFilterEvents();
+            initNewActTimeSlider();
+            renderNewActCalendar();
             renderActMiniCalendar();
             filterAndRenderActivities();
             renderManagedActivities();
@@ -643,7 +714,142 @@
         function openActivityModal() {
             const modal = document.getElementById("createActivityModal");
             if (modal) {
+                resetCreateActivityForm();
                 modal.classList.remove("hidden");
+            }
+        }
+
+        // ----- Form tạo hoạt động: lịch chọn ngày + thanh trượt giờ -----
+        const NEW_ACT_DEFAULT_START = 17 * 60 + 30;   // 17:30
+        const NEW_ACT_DEFAULT_END = 19 * 60 + 30;     // 19:30
+        let newActTimeSlider = null;
+        let newActSelectedISO = "";
+        let newActCalYear = new Date().getFullYear();
+        let newActCalMonth = new Date().getMonth();   // 0-indexed
+
+        // Ngày hôm nay dạng "YYYY-MM-DD" theo giờ máy (so sánh chuỗi được vì cùng định dạng)
+        function todayISO() {
+            const now = new Date();
+            return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+        }
+
+        // Thứ của một ngày ISO theo cách gọi trong dữ liệu: "Thứ 2" ... "Thứ 7", "Chủ Nhật"
+        function weekdayLabel(isoDate) {
+            const parts = isoDate.split("-");
+            const day = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10)).getDay();
+            return day === 0 ? "Chủ Nhật" : "Thứ " + (day + 1);
+        }
+
+        function isoToViDate(isoDate) {
+            const parts = isoDate.split("-");
+            return parts[2] + "/" + parts[1] + "/" + parts[0];
+        }
+
+        function toggleNewActCalendar() {
+            const box = document.getElementById("newActCalendar");
+            if (box) {
+                box.classList.toggle("hidden");
+                if (!box.classList.contains("hidden")) {
+                    renderNewActCalendar();
+                }
+            }
+        }
+
+        function changeNewActCalendar(monthOffset) {
+            const total = newActCalYear * 12 + newActCalMonth + monthOffset;
+            const now = new Date();
+            const minTotal = now.getFullYear() * 12 + now.getMonth();   // không lùi về tháng đã qua
+            const next = Math.max(total, minTotal);
+            newActCalYear = Math.floor(next / 12);
+            newActCalMonth = next % 12;
+            renderNewActCalendar();
+        }
+
+        function renderNewActCalendar() {
+            const label = document.getElementById("newActCalLabel");
+            const grid = document.getElementById("newActCalDays");
+            if (!label || !grid) {
+                return;
+            }
+            label.textContent = "Tháng " + (newActCalMonth + 1) + " / " + newActCalYear;
+
+            const firstDay = new Date(newActCalYear, newActCalMonth, 1).getDay();
+            const startOffset = (firstDay === 0) ? 6 : (firstDay - 1);   // cột đầu là Thứ 2
+            const daysInMonth = new Date(newActCalYear, newActCalMonth + 1, 0).getDate();
+            const today = todayISO();
+
+            let html = "";
+            for (let i = 0; i < startOffset; i++) {
+                html += '<span class="cal-day empty"></span>';
+            }
+            for (let d = 1; d <= daysInMonth; d++) {
+                const iso = newActCalYear + "-" + String(newActCalMonth + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+                const isPast = iso < today;
+                const classes = "cal-day" + (iso === today ? " today" : "") + (iso === newActSelectedISO ? " selected" : "") + (isPast ? " past" : "");
+                html += '<button type="button" class="' + classes + '"' + (isPast ? " disabled" : "") +
+                    ' onclick="selectNewActDate(\'' + iso + '\')">' + d + '</button>';
+            }
+            grid.innerHTML = html;
+        }
+
+        function selectNewActDate(isoDate) {
+            newActSelectedISO = isoDate;
+            document.getElementById("newActDateInput").value = weekdayLabel(isoDate) + ", " + isoToViDate(isoDate);
+            document.getElementById("newActDateInput").classList.remove("input-invalid");
+            document.getElementById("newActDateError").classList.add("hidden");
+            document.getElementById("newActCalendar").classList.add("hidden");   // chọn xong thì gập lịch lại
+        }
+
+        function pickNewActToday() {
+            const now = new Date();
+            newActCalYear = now.getFullYear();
+            newActCalMonth = now.getMonth();
+            selectNewActDate(todayISO());
+        }
+
+        function updateNewActDuration() {
+            const box = document.getElementById("newActDuration");
+            if (!box || !newActTimeSlider) {
+                return;
+            }
+            const values = newActTimeSlider.getValues();
+            const total = values.high - values.low;
+            const hours = Math.floor(total / 60);
+            const minutes = total % 60;
+            box.textContent = "(" + (hours > 0 ? hours + " giờ" : "") + (hours > 0 && minutes > 0 ? " " : "") + (minutes > 0 ? minutes + " phút" : "") + ")";
+        }
+
+        function initNewActTimeSlider() {
+            const box = document.getElementById("newActTimeSlider");
+            if (!box || newActTimeSlider) {
+                return;
+            }
+            newActTimeSlider = DualRangeSlider.create(box, {
+                min: ACT_TIME_MIN, max: ACT_TIME_MAX, step: ACT_TIME_STEP, gap: ACT_TIME_STEP,
+                format: function (value) { return minutesToTimeText(value); },
+                ariaLabelLow: "Giờ bắt đầu",
+                ariaLabelHigh: "Giờ kết thúc",
+                onChange: updateNewActDuration
+            });
+            newActTimeSlider.setValues(NEW_ACT_DEFAULT_START, NEW_ACT_DEFAULT_END);
+            updateNewActDuration();
+        }
+
+        // Đưa form tạo hoạt động về trạng thái ban đầu
+        function resetCreateActivityForm() {
+            document.getElementById("createActivityForm").reset();
+            newActSelectedISO = "";
+            document.getElementById("newActDateInput").value = "";
+            document.getElementById("newActDateInput").classList.remove("input-invalid");
+            document.getElementById("newActDateError").classList.add("hidden");
+            document.getElementById("newActCalendar").classList.add("hidden");
+            const now = new Date();
+            newActCalYear = now.getFullYear();
+            newActCalMonth = now.getMonth();
+            renderNewActCalendar();
+            if (newActTimeSlider) {
+                newActTimeSlider.setValues(NEW_ACT_DEFAULT_START, NEW_ACT_DEFAULT_END);
+                updateNewActDuration();
             }
         }
 
@@ -667,15 +873,31 @@
             const title = document.getElementById("newActTitle").value.trim();
             const sport = document.getElementById("newActSport").value;
             const park = document.getElementById("newActPark").value;
-            const schedule = document.getElementById("newActSchedule").value.trim();
             const maxPeople = parseInt(document.getElementById("newActMaxPeople").value, 10) || 12;
             const costLabel = document.getElementById("newActCost").value;
             const level = document.getElementById("newActLevel").value;
             const desc = document.getElementById("newActDesc").value.trim();
 
-            if (!title || !schedule) {
+            if (!title) {
                 return;
             }
+
+            // Bắt buộc chọn ngày diễn ra
+            if (newActSelectedISO === "") {
+                document.getElementById("newActDateError").classList.remove("hidden");
+                document.getElementById("newActDateInput").classList.add("input-invalid");
+                const calendarBox = document.getElementById("newActCalendar");
+                if (calendarBox.classList.contains("hidden")) {
+                    toggleNewActCalendar();
+                }
+                document.getElementById("newActDateInput").scrollIntoView({ behavior: "smooth", block: "center" });
+                return;
+            }
+
+            // Giờ bắt đầu / kết thúc từ thanh trượt (bắt đầu luôn nhỏ hơn kết thúc)
+            const timeValues = newActTimeSlider.getValues();
+            const schedule = weekdayLabel(newActSelectedISO) + ", " +
+                minutesToTimeText(timeValues.low) + " - " + minutesToTimeText(timeValues.high);
 
             const newItem = {
                 id: Date.now(),
@@ -683,7 +905,7 @@
                 sport: sport,
                 park: park,
                 meetingPoint: "Cổng chính " + park,
-                date: "Sắp tới",
+                date: isoToViDate(newActSelectedISO),
                 schedule: schedule,
                 costLabel: costLabel,
                 level: level,
@@ -697,7 +919,7 @@
             };
 
             myCreatedActivities.unshift(newItem);
-            document.getElementById("createActivityForm").reset();
+            resetCreateActivityForm();
             closeActivityModal();
             renderManagedActivities();
             filterAndRenderActivities();
@@ -726,6 +948,50 @@
             }
         }
 
+        // Lăn chuột trên ô số để tăng/giảm theo bước (step) của ô; giữ trong [min, max] và không để "từ" vượt "đến"
+        function enableWheelStep(input) {
+            input.addEventListener("wheel", function (event) {
+                event.preventDefault();
+                const step = parseFloat(input.step) || 1;
+                const lower = input.min !== "" ? parseFloat(input.min) : 0;
+                const upper = input.max !== "" ? parseFloat(input.max) : Infinity;
+                const direction = event.deltaY < 0 ? 1 : -1;
+
+                const current = parseFloat(input.value);
+                let next;
+                if (isNaN(current)) {
+                    if (direction < 0) { return; }          // ô đang trống: lăn xuống không làm gì
+                    next = Math.max(lower, step);           // lăn lên từ ô trống: giá trị nhỏ nhất hợp lệ
+                } else {
+                    next = current + direction * step;
+                }
+                next = Math.min(Math.max(next, lower), upper);
+
+                // Không cho "từ" lớn hơn "đến" và ngược lại
+                const partnerMax = input.dataset.pairMax ? parseFloat(document.getElementById(input.dataset.pairMax).value) : NaN;
+                const partnerMin = input.dataset.pairMin ? parseFloat(document.getElementById(input.dataset.pairMin).value) : NaN;
+                if (!isNaN(partnerMax)) { next = Math.min(next, partnerMax); }
+                if (!isNaN(partnerMin)) { next = Math.max(next, partnerMin); }
+
+                input.value = String(next);
+                input.dispatchEvent(new Event("input", { bubbles: true }));
+            }, { passive: false });
+        }
+
+        // Gõ tay làm "từ" lớn hơn "đến" thì viền đỏ + báo lỗi dưới ô
+        function checkRangePair(minId, maxId, errorId, message) {
+            const minEl = document.getElementById(minId);
+            const maxEl = document.getElementById(maxId);
+            const errorEl = document.getElementById(errorId);
+            const lo = parseFloat(minEl.value);
+            const hi = parseFloat(maxEl.value);
+            const invalid = !isNaN(lo) && !isNaN(hi) && lo > hi;
+            minEl.classList.toggle("input-invalid", invalid);
+            maxEl.classList.toggle("input-invalid", invalid);
+            errorEl.textContent = invalid ? message : "";
+            errorEl.classList.toggle("hidden", !invalid);
+        }
+
         // Gắn sự kiện thay đổi cho tất cả ô lọc chi tiết và ô tìm kiếm chung trên header
         function setupActivityFilterEvents() {
             const keywordInput = document.getElementById("actKeywordInput");
@@ -743,22 +1009,34 @@
             if (parkSelect) {
                 parkSelect.addEventListener("change", filterAndRenderActivities);
             }
-            // Ô giờ: tự thêm dấu ":" khi gõ số (VD gõ 1830 -> 18:30) rồi lọc ngay
-            ["actTimeMin", "actTimeMax"].forEach(function (id) {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.addEventListener("input", function () {
-                        formatTimeInput(el);
-                        filterAndRenderActivities();
-                    });
-                }
+            // Thanh trượt khung giờ (gọn): giữ khoảng cách tối thiểu 1 nấc nên giờ bắt đầu không bao giờ vượt giờ kết thúc
+            actTimeSlider = DualRangeSlider.create(document.getElementById("actTimeSlider"), {
+                min: ACT_TIME_MIN, max: ACT_TIME_MAX, step: ACT_TIME_STEP, gap: ACT_TIME_STEP,
+                compact: true,
+                readoutEl: document.getElementById("actTimeReadout"),
+                format: function (value) { return minutesToTimeText(value); },
+                ariaLabelLow: "Giờ bắt đầu",
+                ariaLabelHigh: "Giờ kết thúc",
+                onChange: filterAndRenderActivities
             });
-            ["actCostMin", "actCostMax", "actPeopleMin", "actPeopleMax"].forEach(function (id) {
+
+            // Ô chi phí: gõ số hoặc lăn chuột để tăng/giảm, kiểm tra "tối thiểu" không lớn hơn "tối đa"
+            ["actCostMin", "actCostMax"].forEach(function (id) {
                 const el = document.getElementById(id);
-                if (el) {
-                    el.addEventListener("input", filterAndRenderActivities);
-                }
+                if (!el) { return; }
+                enableWheelStep(el);
+                el.addEventListener("input", function () {
+                    checkRangePair("actCostMin", "actCostMax", "actCostError", "Giá tối thiểu không được lớn hơn giá tối đa.");
+                    filterAndRenderActivities();
+                });
             });
+
+            // Ô số lượng người tối đa: một ô duy nhất, gõ số hoặc lăn chuột để tăng/giảm
+            const peopleMaxInput = document.getElementById("actPeopleMax");
+            if (peopleMaxInput) {
+                enableWheelStep(peopleMaxInput);
+                peopleMaxInput.addEventListener("input", filterAndRenderActivities);
+            }
             if (levelSelect) {
                 levelSelect.addEventListener("change", filterAndRenderActivities);
             }
@@ -784,26 +1062,13 @@
             const minCost = minCostRaw !== "" ? parseFloat(minCostRaw) : null;
             const maxCost = maxCostRaw !== "" ? parseFloat(maxCostRaw) : null;
 
-            const timeMinResult = readTypedTime("actTimeMin");
-            const timeMaxResult = readTypedTime("actTimeMax");
-            const minMinutes = timeMinResult.minutes;
-            const maxMinutes = timeMaxResult.minutes;
+            // Khung giờ: đầu trượt nằm sát mép (00:00 hoặc 24:00) nghĩa là không giới hạn phía đó
+            const timeValues = actTimeSlider ? actTimeSlider.getValues() : { low: ACT_TIME_MIN, high: ACT_TIME_MAX };
+            const minMinutes = timeValues.low > ACT_TIME_MIN ? timeValues.low : null;
+            const maxMinutes = timeValues.high < ACT_TIME_MAX ? timeValues.high : null;
 
-            // Thông báo lỗi nhập giờ (nếu có)
-            const timeError = document.getElementById("actTimeError");
-            if (timeMinResult.invalid || timeMaxResult.invalid) {
-                timeError.textContent = "Giờ không hợp lệ. Nhập theo định dạng HH:MM (00:00 - 23:59), VD: 06:30";
-                timeError.classList.remove("hidden");
-            } else if (minMinutes !== null && maxMinutes !== null && minMinutes > maxMinutes) {
-                timeError.textContent = "Giờ bắt đầu phải nhỏ hơn hoặc bằng giờ kết thúc.";
-                timeError.classList.remove("hidden");
-            } else {
-                timeError.classList.add("hidden");
-            }
-
-            const minPeopleRaw = document.getElementById("actPeopleMin").value.trim();
+            // Số lượng người tối đa của hoạt động: để trống nghĩa là không giới hạn
             const maxPeopleRaw = document.getElementById("actPeopleMax").value.trim();
-            const minPeople = minPeopleRaw !== "" ? parseInt(minPeopleRaw, 10) : null;
             const maxPeople = maxPeopleRaw !== "" ? parseInt(maxPeopleRaw, 10) : null;
 
             const allActivities = getCombinedActivities();
@@ -840,10 +1105,9 @@
                     (minMinutes === null || times.start === null || times.start >= minMinutes) &&
                     (maxMinutes === null || times.end === null || times.end <= maxMinutes);
 
-                // Số lượng người: số người tối đa của hoạt động nằm trong khoảng min - max
+                // Số lượng người: số người tối đa của hoạt động không vượt quá giá trị đã nhập
                 const capacity = act.maxParticipants || 0;
                 const matchPeople =
-                    ((minPeople === null || isNaN(minPeople)) || capacity >= minPeople) &&
                     ((maxPeople === null || isNaN(maxPeople)) || capacity <= maxPeople);
 
                 const actLevelLower = act.level.toLowerCase();
@@ -1073,6 +1337,7 @@
             if (!act) { return; }
             fillManageEditForm(act);
             setManageEditMode(false);
+            resetManageSelection();
             renderManageModal();
             switchManageTab("requests");
             document.getElementById("manageActivityModal").classList.remove("hidden");
@@ -1131,46 +1396,8 @@
             document.getElementById("mgReqCount").innerText = act.requests.length;
             document.getElementById("mgMemCount").innerText = act.members.length;
 
-            // Danh sách yêu cầu: chỉ gồm tên, thời gian gửi, trình độ + nút Chấp nhận / Từ chối
-            const reqBox = document.getElementById("mgPanelRequests");
-            if (act.requests.length === 0) {
-                reqBox.innerHTML = `<div class="mg-empty">Chưa có yêu cầu tham gia nào.</div>`;
-            } else {
-                reqBox.innerHTML = act.requests.map(function (r, i) {
-                    return `
-                        <div class="mg-item">
-                            ${avatarHtml(r.name, i)}
-                            <div class="mg-item-info">
-                                <div class="mg-item-name">${escapeHtml(r.name)} <span class="mg-pill level">${escapeHtml(r.level)}</span></div>
-                                <div class="mg-item-time"><i class="fa-regular fa-clock"></i> ${escapeHtml(r.sentAt)}</div>
-                            </div>
-                            <div class="mg-item-actions">
-                                <button type="button" class="btn-success-outline" onclick="approveJoinRequest(${r.id})"><i class="fa-solid fa-check"></i> Chấp nhận</button>
-                                <button type="button" class="btn-danger-outline" onclick="rejectJoinRequest(${r.id})"><i class="fa-solid fa-xmark"></i> Từ chối</button>
-                            </div>
-                        </div>`;
-                }).join("");
-            }
-
-            // Danh sách thành viên đã tham gia
-            const memBox = document.getElementById("mgPanelMembers");
-            if (act.members.length === 0) {
-                memBox.innerHTML = `<div class="mg-empty">Chưa có thành viên nào tham gia.</div>`;
-            } else {
-                memBox.innerHTML = act.members.map(function (m, i) {
-                    return `
-                        <div class="mg-item">
-                            ${avatarHtml(m.name, i)}
-                            <div class="mg-item-info">
-                                <div class="mg-item-name">${escapeHtml(m.name)} <span class="mg-pill level">${escapeHtml(m.level)}</span></div>
-                                <div class="mg-item-time"><i class="fa-regular fa-clock"></i> Tham gia: ${escapeHtml(m.joinedAt)}</div>
-                            </div>
-                            <div class="mg-item-actions">
-                                <button type="button" class="btn-danger-outline" onclick="removeMember(${m.id})"><i class="fa-solid fa-user-minus"></i> Xóa khỏi hoạt động</button>
-                            </div>
-                        </div>`;
-                }).join("");
-            }
+            renderRequestsPanel(act);
+            renderMembersPanel(act);
 
             refreshAfterManageChange();
         }
@@ -1181,36 +1408,291 @@
             filterAndRenderActivities();
         }
 
-        function approveJoinRequest(requestId) {
+        // ----- Trạng thái chọn / lọc trong hai tab (đặt lại mỗi lần mở modal) -----
+        let mgReqSelected = new Set();
+        let mgMemSelected = new Set();
+
+        function resetManageSelection() {
+            mgReqSelected = new Set();
+            mgMemSelected = new Set();
+            ["mgReqSearch", "mgMemSearch"].forEach(function (id) { document.getElementById(id).value = ""; });
+            document.getElementById("mgReqLevel").value = "all";
+        }
+
+        function onMgFilterChange() {
             const act = getManagingActivity();
-            const req = act.requests.find(function (r) { return r.id === requestId; });
-            if (!req) { return; }
-            if (act.currentParticipants >= act.maxParticipants) {
+            if (act) {
+                renderRequestsPanel(act);
+                renderMembersPanel(act);
+            }
+        }
+
+        function normalizeText(text) {
+            return String(text || "").toLowerCase();
+        }
+
+        // Yêu cầu đang hiển thị theo ô tìm kiếm + bộ lọc trình độ
+        function getVisibleRequests(act) {
+            const query = normalizeText(document.getElementById("mgReqSearch").value.trim());
+            const level = document.getElementById("mgReqLevel").value;
+            return act.requests.filter(function (r) {
+                return (query === "" || normalizeText(r.name).includes(query)) &&
+                       (level === "all" || r.level === level);
+            });
+        }
+
+        function getVisibleMembers(act) {
+            const query = normalizeText(document.getElementById("mgMemSearch").value.trim());
+            return act.members.filter(function (m) {
+                return query === "" || normalizeText(m.name).includes(query);
+            });
+        }
+
+        // Cập nhật ô "chọn tất cả": đã chọn hết / một phần / chưa chọn
+        function syncCheckAll(checkboxId, textId, visibleIds, selectedSet, noun) {
+            const box = document.getElementById(checkboxId);
+            const selectedVisible = visibleIds.filter(function (id) { return selectedSet.has(id); }).length;
+            box.checked = visibleIds.length > 0 && selectedVisible === visibleIds.length;
+            box.indeterminate = selectedVisible > 0 && selectedVisible < visibleIds.length;
+            box.disabled = visibleIds.length === 0;
+            document.getElementById(textId).textContent = selectedSet.size > 0
+                ? "Đã chọn " + selectedSet.size + " " + noun
+                : "Chọn tất cả (" + visibleIds.length + ")";
+        }
+
+        function renderRequestsPanel(act) {
+            // Bỏ các lựa chọn không còn tồn tại
+            const allIds = new Set(act.requests.map(function (r) { return r.id; }));
+            mgReqSelected.forEach(function (id) { if (!allIds.has(id)) { mgReqSelected.delete(id); } });
+
+            const visible = getVisibleRequests(act);
+            const freeSlots = Math.max(act.maxParticipants - act.currentParticipants, 0);
+
+            // Cảnh báo số chỗ còn lại so với số yêu cầu
+            const note = document.getElementById("mgReqNote");
+            if (act.requests.length > 0 && freeSlots === 0) {
+                note.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Hoạt động đã đủ người nên chưa thể chấp nhận thêm. Hãy tăng số người tối đa (tab Chỉnh sửa thông tin) hoặc loại bớt thành viên.';
+                note.classList.remove("hidden");
+            } else if (act.requests.length > freeSlots) {
+                note.innerHTML = '<i class="fa-solid fa-circle-info"></i> Còn ' + freeSlots + ' chỗ nhưng có ' + act.requests.length +
+                    ' yêu cầu. Khi chấp nhận nhiều người, hệ thống duyệt theo thứ tự trong danh sách cho đến khi đủ chỗ.';
+                note.classList.remove("hidden");
+            } else {
+                note.classList.add("hidden");
+            }
+
+            // Danh sách
+            const box = document.getElementById("mgReqList");
+            if (act.requests.length === 0) {
+                box.innerHTML = '<div class="mg-empty">Chưa có yêu cầu tham gia nào.</div>';
+            } else if (visible.length === 0) {
+                box.innerHTML = '<div class="mg-empty">Không có yêu cầu nào khớp với bộ lọc.</div>';
+            } else {
+                box.innerHTML = visible.map(function (r) {
+                    const index = act.requests.indexOf(r);
+                    const checked = mgReqSelected.has(r.id);
+                    return `
+                        <div class="mg-item ${checked ? "selected" : ""}">
+                            <input type="checkbox" class="mg-check" ${checked ? "checked" : ""} onchange="toggleRequestSelect(${r.id}, this.checked)" aria-label="Chọn ${escapeHtml(r.name)}">
+                            ${avatarHtml(r.name, index)}
+                            <div class="mg-item-info">
+                                <div class="mg-item-name">${escapeHtml(r.name)} <span class="mg-pill level">${escapeHtml(r.level)}</span></div>
+                                <div class="mg-item-time"><i class="fa-regular fa-clock"></i> ${escapeHtml(r.sentAt)}</div>
+                            </div>
+                            <div class="mg-item-actions">
+                                <button type="button" class="btn-success-outline" onclick="approveRequests([${r.id}])"><i class="fa-solid fa-check"></i> Chấp nhận</button>
+                                <button type="button" class="btn-danger-outline" onclick="rejectRequests([${r.id}])"><i class="fa-solid fa-xmark"></i> Từ chối</button>
+                            </div>
+                        </div>`;
+                }).join("");
+            }
+
+            // Thanh thao tác hàng loạt: có chọn người thì áp dụng cho người đã chọn, không thì áp dụng cho tất cả đang hiển thị
+            syncCheckAll("mgReqCheckAll", "mgReqSelText", visible.map(function (r) { return r.id; }), mgReqSelected, "yêu cầu");
+            const targetCount = mgReqSelected.size > 0 ? mgReqSelected.size : visible.length;
+            const suffix = mgReqSelected.size > 0 ? " (" + targetCount + ")" : " tất cả (" + targetCount + ")";
+            const acceptBtn = document.getElementById("mgReqBulkAccept");
+            const rejectBtn = document.getElementById("mgReqBulkReject");
+            acceptBtn.innerHTML = '<i class="fa-solid fa-check-double"></i> Chấp nhận' + suffix;
+            rejectBtn.innerHTML = '<i class="fa-solid fa-xmark"></i> Từ chối' + suffix;
+            acceptBtn.disabled = targetCount === 0 || freeSlots === 0;
+            rejectBtn.disabled = targetCount === 0;
+        }
+
+        function renderMembersPanel(act) {
+            const allIds = new Set(act.members.map(function (m) { return m.id; }));
+            mgMemSelected.forEach(function (id) { if (!allIds.has(id)) { mgMemSelected.delete(id); } });
+
+            const visible = getVisibleMembers(act);
+            const box = document.getElementById("mgMemList");
+            if (act.members.length === 0) {
+                box.innerHTML = '<div class="mg-empty">Chưa có thành viên nào tham gia.</div>';
+            } else if (visible.length === 0) {
+                box.innerHTML = '<div class="mg-empty">Không tìm thấy thành viên nào khớp.</div>';
+            } else {
+                box.innerHTML = visible.map(function (m) {
+                    const index = act.members.indexOf(m);
+                    const checked = mgMemSelected.has(m.id);
+                    return `
+                        <div class="mg-item ${checked ? "selected" : ""}">
+                            <input type="checkbox" class="mg-check" ${checked ? "checked" : ""} onchange="toggleMemberSelect(${m.id}, this.checked)" aria-label="Chọn ${escapeHtml(m.name)}">
+                            ${avatarHtml(m.name, index)}
+                            <div class="mg-item-info">
+                                <div class="mg-item-name">${escapeHtml(m.name)} <span class="mg-pill level">${escapeHtml(m.level)}</span></div>
+                                <div class="mg-item-time"><i class="fa-regular fa-clock"></i> Tham gia: ${escapeHtml(m.joinedAt)}</div>
+                            </div>
+                            <div class="mg-item-actions">
+                                <button type="button" class="btn-danger-outline" onclick="removeMembers([${m.id}])"><i class="fa-solid fa-user-minus"></i> Loại</button>
+                            </div>
+                        </div>`;
+                }).join("");
+            }
+
+            syncCheckAll("mgMemCheckAll", "mgMemSelText", visible.map(function (m) { return m.id; }), mgMemSelected, "thành viên");
+            const removeBtn = document.getElementById("mgMemBulkRemove");
+            removeBtn.innerHTML = '<i class="fa-solid fa-user-minus"></i> Loại khỏi hoạt động' + (mgMemSelected.size > 0 ? " (" + mgMemSelected.size + ")" : "");
+            removeBtn.disabled = mgMemSelected.size === 0;
+        }
+
+        // ----- Chọn người -----
+        function toggleRequestSelect(id, checked) {
+            if (checked) { mgReqSelected.add(id); } else { mgReqSelected.delete(id); }
+            renderRequestsPanel(getManagingActivity());
+        }
+
+        function toggleAllRequests(checked) {
+            const act = getManagingActivity();
+            getVisibleRequests(act).forEach(function (r) {
+                if (checked) { mgReqSelected.add(r.id); } else { mgReqSelected.delete(r.id); }
+            });
+            renderRequestsPanel(act);
+        }
+
+        function toggleMemberSelect(id, checked) {
+            if (checked) { mgMemSelected.add(id); } else { mgMemSelected.delete(id); }
+            renderMembersPanel(getManagingActivity());
+        }
+
+        function toggleAllMembers(checked) {
+            const act = getManagingActivity();
+            getVisibleMembers(act).forEach(function (m) {
+                if (checked) { mgMemSelected.add(m.id); } else { mgMemSelected.delete(m.id); }
+            });
+            renderMembersPanel(act);
+        }
+
+        // ----- Hộp xác nhận -----
+        let confirmAction = null;
+
+        function askConfirm(title, message, okText, onConfirm) {
+            document.getElementById("confirmTitle").textContent = title;
+            document.getElementById("confirmMessage").textContent = message;
+            const okBtn = document.getElementById("confirmOkBtn");
+            okBtn.innerHTML = okText;
+            confirmAction = onConfirm;
+            okBtn.onclick = function () {
+                const action = confirmAction;
+                closeConfirm();
+                if (action) { action(); }
+            };
+            document.getElementById("confirmModal").classList.remove("hidden");
+        }
+
+        function closeConfirm() {
+            confirmAction = null;
+            document.getElementById("confirmModal").classList.add("hidden");
+        }
+
+        // ----- Duyệt yêu cầu -----
+        // Chấp nhận danh sách yêu cầu theo thứ tự trong danh sách, dừng khi hoạt động đủ người
+        function approveRequests(ids) {
+            const act = getManagingActivity();
+            const wanted = new Set(ids);
+            const accepted = [];
+            let skipped = 0;
+            act.requests.forEach(function (r) {
+                if (!wanted.has(r.id)) { return; }
+                if (act.currentParticipants + accepted.length >= act.maxParticipants) {
+                    skipped += 1;
+                    return;
+                }
+                accepted.push(r);
+            });
+            if (accepted.length === 0) {
                 showToast("Hoạt động đã đủ người, không thể chấp nhận thêm.");
                 return;
             }
-            act.requests = act.requests.filter(function (r) { return r.id !== requestId; });
-            act.members.push({ id: requestId, name: req.name, level: req.level, joinedAt: "Vừa xong" });
+            const acceptedIds = new Set(accepted.map(function (r) { return r.id; }));
+            act.requests = act.requests.filter(function (r) { return !acceptedIds.has(r.id); });
+            accepted.forEach(function (r) {
+                act.members.push({ id: r.id, name: r.name, level: r.level, joinedAt: "Vừa xong" });
+                mgReqSelected.delete(r.id);
+            });
             renderManageModal();
-            showToast("Đã chấp nhận " + req.name + " tham gia!");
+            if (accepted.length === 1 && skipped === 0) {
+                showToast("Đã chấp nhận " + accepted[0].name + " tham gia!");
+            } else {
+                showToast("Đã chấp nhận " + accepted.length + " yêu cầu" +
+                    (skipped > 0 ? ". " + skipped + " yêu cầu chưa duyệt vì hoạt động đã đủ người." : "!"));
+            }
         }
 
-        function rejectJoinRequest(requestId) {
+        function rejectRequests(ids) {
             const act = getManagingActivity();
-            const req = act.requests.find(function (r) { return r.id === requestId; });
-            if (!req) { return; }
-            act.requests = act.requests.filter(function (r) { return r.id !== requestId; });
+            const wanted = new Set(ids);
+            const rejected = act.requests.filter(function (r) { return wanted.has(r.id); });
+            if (rejected.length === 0) { return; }
+            act.requests = act.requests.filter(function (r) { return !wanted.has(r.id); });
+            rejected.forEach(function (r) { mgReqSelected.delete(r.id); });
             renderManageModal();
-            showToast("Đã từ chối yêu cầu của " + req.name + ".");
+            showToast(rejected.length === 1
+                ? "Đã từ chối yêu cầu của " + rejected[0].name + "."
+                : "Đã từ chối " + rejected.length + " yêu cầu.");
         }
 
-        function removeMember(memberId) {
+        // Id mà thao tác hàng loạt áp dụng: người đã chọn, nếu chưa chọn ai thì tất cả yêu cầu đang hiển thị
+        function getBulkRequestTargets() {
             const act = getManagingActivity();
-            const member = act.members.find(function (m) { return m.id === memberId; });
-            if (!member) { return; }
-            act.members = act.members.filter(function (m) { return m.id !== memberId; });
-            renderManageModal();
-            showToast("Đã xóa " + member.name + " khỏi hoạt động.");
+            return mgReqSelected.size > 0 ? Array.from(mgReqSelected) : getVisibleRequests(act).map(function (r) { return r.id; });
+        }
+
+        function bulkApproveRequests() {
+            const ids = getBulkRequestTargets();
+            if (ids.length > 0) { approveRequests(ids); }
+        }
+
+        function bulkRejectRequests() {
+            const ids = getBulkRequestTargets();
+            if (ids.length === 0) { return; }
+            const label = mgReqSelected.size > 0 ? "đã chọn" : "đang hiển thị";
+            askConfirm("Từ chối yêu cầu?",
+                "Từ chối " + ids.length + " yêu cầu " + label + "? Người gửi sẽ không được thêm vào hoạt động.",
+                '<i class="fa-solid fa-xmark"></i> Từ chối ' + ids.length + " yêu cầu",
+                function () { rejectRequests(ids); });
+        }
+
+        // ----- Loại thành viên -----
+        function removeMembers(ids) {
+            const act = getManagingActivity();
+            const wanted = new Set(ids);
+            const removed = act.members.filter(function (m) { return wanted.has(m.id); });
+            if (removed.length === 0) { return; }
+            const names = removed.length === 1 ? removed[0].name : removed.length + " thành viên";
+            askConfirm("Loại khỏi hoạt động?",
+                "Loại " + names + " khỏi hoạt động? Số chỗ trống sẽ được giải phóng.",
+                '<i class="fa-solid fa-user-minus"></i> Loại khỏi hoạt động',
+                function () {
+                    act.members = act.members.filter(function (m) { return !wanted.has(m.id); });
+                    removed.forEach(function (m) { mgMemSelected.delete(m.id); });
+                    renderManageModal();
+                    showToast(removed.length === 1
+                        ? "Đã loại " + removed[0].name + " khỏi hoạt động."
+                        : "Đã loại " + removed.length + " thành viên khỏi hoạt động.");
+                });
+        }
+
+        function bulkRemoveMembers() {
+            if (mgMemSelected.size > 0) { removeMembers(Array.from(mgMemSelected)); }
         }
 
         function toggleRegistration() {
@@ -1278,12 +1760,11 @@
             document.getElementById("actCostMin").value = "";
             document.getElementById("actCostMax").value = "";
             document.getElementById("actDateInput").value = "";
-            document.getElementById("actTimeMin").value = "";
-            document.getElementById("actTimeMax").value = "";
-            document.getElementById("actTimeMin").classList.remove("input-invalid");
-            document.getElementById("actTimeMax").classList.remove("input-invalid");
-            document.getElementById("actPeopleMin").value = "";
+            if (actTimeSlider) {
+                actTimeSlider.reset();
+            }
             document.getElementById("actPeopleMax").value = "";
+            checkRangePair("actCostMin", "actCostMax", "actCostError", "");
             actSelectedDateISO = "";
             renderActMiniCalendar();
             document.getElementById("actMiniCalendar").classList.add("hidden");
