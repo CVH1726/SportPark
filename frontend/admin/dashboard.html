@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportPark Admin - Tổng quan</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <script src="../js/api.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>Auth.requireAdmin();</script>
+</head>
+<body class="admin-body">
+    <div class="admin-shell">
+        <aside class="admin-sidebar" id="adminSidebar"></aside>
+        <div class="admin-main">
+            <div class="admin-topbar" id="adminTopbar"></div>
+            <main class="admin-content" id="adminContent"></main>
+        </div>
+    </div>
+
+    <div id="toast">
+        <i class="fa-solid fa-circle-check" style="font-size: 16px;"></i>
+        <span id="toastMsg">Thao tác thành công!</span>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/admin.js"></script>
+    <script>
+        AdminUI.renderShell("Tổng quan", "fa-gauge-high");
+
+        // ==================================================================
+        // 1. DỮ LIỆU & HÀM TIỆN ÍCH
+        // ==================================================================
+        const esc = AdminUI.esc;
+        const acts = AdminStore.get("activities");
+        const parks = AdminStore.get("parks");
+        const groups = AdminStore.get("groups");
+        const news = AdminStore.get("news");
+        const users = AdminStore.get("users");
+        const session = Auth.getSession();
+
+        const num = function (v) { return Number(v) || 0; };
+        const pct = function (n, d) { return d > 0 ? Math.round(n / d * 100) : 0; };
+        const fmt = function (n) { return Number(n).toLocaleString("vi-VN"); };
+        const isShown = function (x) { return x.status !== "hidden"; };
+        const hiddenCount = function (list) { return list.filter(function (x) { return x.status === "hidden"; }).length; };
+        const sportInfo = function (k) { return sportCatalog[k] || { name: k, color: "#64748b", icon: "fa-medal" }; };
+        const parseVi = function (str) {
+            const p = String(str || "").split("/");
+            return p.length === 3 ? new Date(+p[2], +p[1] - 1, +p[0]) : null;
+        };
+        const AVATAR_COLORS = ["#a78bfa", "#3b82f6", "#f43f5e", "#10b981", "#f59e0b", "#06b6d4"];
+
+        const shownActs = acts.filter(isShown);
+        const shownGroups = groups.filter(isShown);
+        const totalJoined = shownActs.reduce(function (s, a) { return s + num(a.currentParticipants); }, 0);
+        const totalCap = shownActs.reduce(function (s, a) { return s + num(a.maxParticipants); }, 0);
+        const totalMembers = shownGroups.reduce(function (s, g) { return s + num(g.members); }, 0);
+        const fillRate = pct(totalJoined, totalCap);
+        const freeCount = shownActs.filter(function (a) { return num(a.costAmount) === 0; }).length;
+
+        const now = new Date();
+        const newUsers30 = users.filter(function (u) {
+            const d = parseVi(u.joined);
+            return d && (now - d) / 86400000 <= 30 && (now - d) >= 0;
+        }).length;
+        const lockedUsers = users.filter(function (u) { return u.status === "locked"; }).length;
+
+        // ---- Thống kê theo môn ----
+        const sportStats = {};
+        const sstat = function (k) { return sportStats[k] = sportStats[k] || { acts: 0, joined: 0, cap: 0, members: 0 }; };
+        shownActs.forEach(function (a) { const t = sstat(a.sport); t.acts++; t.joined += num(a.currentParticipants); t.cap += num(a.maxParticipants); });
+        shownGroups.forEach(function (g) { sstat(g.sport).members += num(g.members); });
+
+        // ---- Công viên ----
+        const parkStats = {};
+        const pstat = function (k) { return parkStats[k] = parkStats[k] || { acts: 0, joined: 0, groups: 0 }; };
+        shownActs.forEach(function (a) { const t = pstat(a.park); t.acts++; t.joined += num(a.currentParticipants); });
+        shownGroups.forEach(function (g) { pstat(g.park).groups++; });
+
+        // ---- Nhóm tích cực: điểm = thành viên + 5 x hoạt động cùng môn & công viên + tỷ lệ lấp đầy / 10 ----
+        const groupRank = shownGroups.map(function (g) {
+            const related = shownActs.filter(function (a) { return a.sport === g.sport && a.park === g.park; });
+            const rj = related.reduce(function (s, a) { return s + num(a.currentParticipants); }, 0);
+            const rc = related.reduce(function (s, a) { return s + num(a.maxParticipants); }, 0);
+            return { g: g, related: related.length, score: num(g.members) + related.length * 5 + Math.round(pct(rj, rc) / 10) };
+        }).sort(function (x, y) { return y.score - x.score; });
+        const idleGroups = groupRank.filter(function (x) { return x.related === 0; }).length;
+
+        // ---- Người dùng tích cực: điểm = 3 x đã tạo + 2 x đã tham gia + 2 x số nhóm ----
+        const userRank = users.filter(function (u) { return u.role !== "admin" && u.status !== "locked"; }).map(function (u) {
+            const st = userActivityStats[u.id] || { joined: 0, created: 0, groups: 0, lastActiveDays: 999 };
+            return { u: u, st: st, score: st.created * 3 + st.joined * 2 + st.groups * 2 };
+        }).sort(function (x, y) { return y.score - x.score; });
+        const inactiveUsers = userRank.filter(function (x) { return x.st.lastActiveDays > 30; }).length;
+
+        // ---- Công viên sôi động: xếp theo lượt đăng ký ----
+        const parkRank = Object.keys(parkStats).map(function (k) {
+            return { name: k, t: parkStats[k], score: parkStats[k].joined };
+        }).sort(function (a, b) { return b.score - a.score; });
+
+        // ==================================================================
+        // 2. HÀM VẼ BIỂU ĐỒ SVG
+        // ==================================================================
+        // Biểu đồ vành khuyên: items = [{ value, color }], giữa vành hiển thị tổng
+        function donutSvg(items, centerTop, centerBottom) {
+            const r = 58, c = 2 * Math.PI * r;
+            const total = items.reduce(function (s, i) { return s + i.value; }, 0);
+            let offset = 0;
+            const segs = total === 0
+                ? '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="var(--bg-panel)" stroke-width="20"/>'
+                : items.map(function (i) {
+                    const len = i.value / total * c;
+                    const seg = '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="' + i.color + '" stroke-width="20" ' +
+                        'stroke-dasharray="' + Math.max(len - 2, 0) + ' ' + (c - Math.max(len - 2, 0)) + '" stroke-dashoffset="' + (-offset) + '" transform="rotate(-90 80 80)"/>';
+                    offset += len;
+                    return seg;
+                }).join("");
+            return '<svg viewBox="0 0 160 160" class="dx-donut" role="img">' + segs +
+                '<text x="80" y="80" text-anchor="middle" class="dx-donut-num">' + esc(centerTop) + '</text>' +
+                '<text x="80" y="98" text-anchor="middle" class="dx-donut-lbl">' + esc(centerBottom) + '</text></svg>';
+        }
+
+        // Vòng tiến độ nhỏ cho thẻ chỉ số (0 - 100%)
+        function ringSvg(percent, color) {
+            const r = 26, c = 2 * Math.PI * r, len = Math.min(percent, 100) / 100 * c;
+            return '<svg viewBox="0 0 64 64" class="dx-ring"><circle cx="32" cy="32" r="' + r + '" fill="none" stroke="var(--bg-panel)" stroke-width="7"/>' +
+                '<circle cx="32" cy="32" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + len + ' ' + c + '" transform="rotate(-90 32 32)"/>' +
+                '<text x="32" y="36" text-anchor="middle" class="dx-ring-txt">' + percent + '%</text></svg>';
+        }
+
+        // Biểu đồ cột: người dùng mới trong 6 tháng gần nhất
+        function monthlyUsersSvg() {
+            const months = [];
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                months.push({ y: d.getFullYear(), m: d.getMonth(), count: 0 });
+            }
+            users.forEach(function (u) {
+                const d = parseVi(u.joined);
+                if (!d) { return; }
+                months.forEach(function (mo) { if (mo.y === d.getFullYear() && mo.m === d.getMonth()) { mo.count++; } });
+            });
+            const max = Math.max.apply(null, months.map(function (m) { return m.count; }).concat([1]));
+            const W = 360, H = 150, base = 120, bw = 34, gap = (W - bw * 6) / 7;
+            let out = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="dx-bars" role="img" preserveAspectRatio="xMidYMid meet">';
+            [0, 0.5, 1].forEach(function (t) {
+                const y = base - t * 90;
+                out += '<line x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '" class="dx-grid"/>';
+            });
+            months.forEach(function (mo, i) {
+                const x = gap + i * (bw + gap);
+                const h = mo.count / max * 90;
+                const isNow = i === months.length - 1;
+                out += '<rect x="' + x + '" y="' + (base - h) + '" width="' + bw + '" height="' + Math.max(h, 2) + '" rx="7" fill="' + (mo.count ? (isNow ? 'url(#dxGradNow)' : 'url(#dxGrad)') : 'var(--bg-panel)') + '"/>';
+                if (mo.count) { out += '<text x="' + (x + bw / 2) + '" y="' + (base - h - 6) + '" text-anchor="middle" class="dx-val">' + mo.count + '</text>'; }
+                out += '<text x="' + (x + bw / 2) + '" y="' + (base + 18) + '" text-anchor="middle" class="dx-axis">T' + (mo.m + 1) + '</text>';
+            });
+            out += '<defs><linearGradient id="dxGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0d9488"/></linearGradient>' +
+                '<linearGradient id="dxGradNow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs></svg>';
+            return out;
+        }
+
+        // ==================================================================
+        // 3. KHUNG TRANG
+        // ==================================================================
+        const hour = now.getHours();
+        const greeting = hour < 11 ? "Chào buổi sáng" : (hour < 14 ? "Chào buổi trưa" : (hour < 18 ? "Chào buổi chiều" : "Chào buổi tối"));
+        const weekdays = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
+        const todayText = weekdays[now.getDay()] + ", " + String(now.getDate()).padStart(2, "0") + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + now.getFullYear();
+
+        // ---- Việc cần xử lý: chỉ hiện mục có số lượng > 0 ----
+        const fullActs = shownActs.filter(function (a) { return num(a.maxParticipants) > 0 && num(a.currentParticipants) >= num(a.maxParticipants); }).length;
+        const lowActs = shownActs.filter(function (a) { return num(a.maxParticipants) > 0 && pct(num(a.currentParticipants), num(a.maxParticipants)) < 30; }).length;
+        const hiddenTotal = hiddenCount(acts) + hiddenCount(groups) + hiddenCount(parks) + hiddenCount(news);
+        const todo = [
+            { n: fullActs,     color: "#f97316", icon: "fa-fire",            text: "hoạt động đã đủ người",                       hint: "Cân nhắc mở thêm buổi",              href: "activities.html" },
+            { n: lowActs,      color: "#eab308", icon: "fa-battery-quarter", text: "hoạt động lấp đầy dưới 30%",                  hint: "Cần quảng bá thêm",                  href: "activities.html" },
+            { n: idleGroups,   color: "#8b5cf6", icon: "fa-people-group",    text: "nhóm chưa có hoạt động cùng môn &amp; công viên", hint: "Gợi ý nhóm tạo hoạt động",       href: "groups.html" },
+            { n: lockedUsers,  color: "#f43f5e", icon: "fa-user-lock",       text: "tài khoản đang bị khóa",                      hint: "Xem lại lý do khóa",                 href: "users.html" },
+            { n: inactiveUsers,color: "#64748b", icon: "fa-user-clock",      text: "người dùng không hoạt động quá 30 ngày",      hint: "Có thể gửi thông báo nhắc quay lại", href: "users.html" },
+            { n: hiddenTotal,  color: "#94a3b8", icon: "fa-eye-slash",       text: "mục đang bị ẩn khỏi trang người dùng",        hint: "Kiểm tra xem còn cần ẩn không",      href: "activities.html" }
+        ].filter(function (t) { return t.n > 0; });
+
+        document.getElementById("adminContent").innerHTML = `
+        <div class="dx">
+            <!-- Chào + lối tắt -->
+            <section class="dx-hero">
+                <div>
+                    <p class="dx-date"><i class="fa-regular fa-calendar"></i> ${todayText}</p>
+                    <h2>${greeting}, ${esc(session ? session.name : "Quản trị viên")}</h2>
+                    <p class="dx-sub">Đây là tình hình SportPark hôm nay: ${fmt(shownActs.length)} hoạt động đang mở, ${fmt(shownGroups.length)} nhóm, ${fmt(users.length)} người dùng.</p>
+                </div>
+                <div class="dx-actions">
+                    <a class="ad-btn primary" href="activities.html"><i class="fa-solid fa-plus"></i> Thêm hoạt động</a>
+                    <a class="ad-btn" href="groups.html"><i class="fa-solid fa-plus"></i> Thêm nhóm</a>
+                    <a class="ad-btn" href="parks.html"><i class="fa-solid fa-plus"></i> Thêm công viên</a>
+                    <a class="ad-btn" href="news.html"><i class="fa-solid fa-plus"></i> Đăng tin</a>
+                </div>
+            </section>
+
+            <!-- 4 chỉ số chính -->
+            <section class="dx-kpis">
+                <a class="dx-kpi" href="users.html">
+                    <div class="dx-kpi-icon" style="--c:#ec4899;"><i class="fa-solid fa-users-gear"></i></div>
+                    <div class="dx-kpi-body">
+                        <span class="dx-kpi-label">Người dùng</span>
+                        <strong class="dx-kpi-num">${fmt(users.length)}</strong>
+                        <span class="dx-kpi-note"><b class="up">+${newUsers30}</b> trong 30 ngày${lockedUsers ? " · " + lockedUsers + " bị khóa" : ""}</span>
+                    </div>
+                </a>
+                <a class="dx-kpi" href="activities.html">
+                    <div class="dx-kpi-icon" style="--c:#10b981;"><i class="fa-solid fa-person-running"></i></div>
+                    <div class="dx-kpi-body">
+                        <span class="dx-kpi-label">Hoạt động đang mở</span>
+                        <strong class="dx-kpi-num">${fmt(shownActs.length)}<small>/${fmt(acts.length)}</small></strong>
+                        <span class="dx-kpi-note">${pct(freeCount, shownActs.length)}% miễn phí${hiddenCount(acts) ? " · " + hiddenCount(acts) + " đang ẩn" : ""}</span>
+                    </div>
+                </a>
+                <a class="dx-kpi" href="groups.html">
+                    <div class="dx-kpi-icon" style="--c:#8b5cf6;"><i class="fa-solid fa-users"></i></div>
+                    <div class="dx-kpi-body">
+                        <span class="dx-kpi-label">Nhóm / CLB</span>
+                        <strong class="dx-kpi-num">${fmt(shownGroups.length)}</strong>
+                        <span class="dx-kpi-note">${fmt(totalMembers)} thành viên${hiddenCount(groups) ? " · " + hiddenCount(groups) + " đang ẩn" : ""}</span>
+                    </div>
+                </a>
+                <div class="dx-kpi">
+                    ${ringSvg(fillRate, fillRate >= 70 ? "#10b981" : (fillRate >= 40 ? "#eab308" : "#f97316"))}
+                    <div class="dx-kpi-body">
+                        <span class="dx-kpi-label">Tỷ lệ lấp đầy</span>
+                        <strong class="dx-kpi-num">${fmt(totalJoined)}<small>/${fmt(totalCap)} chỗ</small></strong>
+                        <span class="dx-kpi-note">Trên các hoạt động đang mở</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="dx-grid-main">
+                <!-- CỘT TRÁI -->
+                <div class="dx-col">
+                    <section class="dx-card">
+                        <header class="dx-card-head">
+                            <h3><i class="fa-solid fa-chart-pie" style="color:var(--accent-orange);"></i> Phân bố theo môn thể thao</h3>
+                            <div class="dx-tabs" id="sportTabs">
+                                <button type="button" class="active" data-metric="acts">Hoạt động</button>
+                                <button type="button" data-metric="joined">Chỗ đăng ký</button>
+                                <button type="button" data-metric="members">Thành viên nhóm</button>
+                            </div>
+                        </header>
+                        <div class="dx-sport" id="sportBody"></div>
+                    </section>
+
+                    <section class="dx-card">
+                        <header class="dx-card-head">
+                            <h3><i class="fa-solid fa-ranking-star" style="color:#eab308;"></i> Bảng xếp hạng</h3>
+                            <div class="dx-tabs" id="rankTabs">
+                                <button type="button" class="active" data-rank="groups">Nhóm</button>
+                                <button type="button" data-rank="users">Người dùng</button>
+                                <button type="button" data-rank="parks">Công viên</button>
+                            </div>
+                        </header>
+                        <div id="rankBody"></div>
+                        <p class="dx-hint" id="rankHint"></p>
+                    </section>
+
+                    <section class="dx-card">
+                        <header class="dx-card-head">
+                            <h3><i class="fa-solid fa-clock-rotate-left" style="color:var(--accent-teal);"></i> Hoạt động mới nhất</h3>
+                            <a href="activities.html" class="dx-link">Xem tất cả <i class="fa-solid fa-arrow-right"></i></a>
+                        </header>
+                        <div class="table-wrap" style="border:none;">
+                            <table class="ad-table dx-table">
+                                <thead><tr><th>Hoạt động</th><th>Công viên</th><th>Lấp đầy</th><th>Phí</th></tr></thead>
+                                <tbody id="recentActs"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- CỘT PHẢI -->
+                <div class="dx-col">
+                    <section class="dx-card">
+                        <header class="dx-card-head">
+                            <h3><i class="fa-solid fa-bell-concierge" style="color:#f97316;"></i> Cần xử lý</h3>
+                            ${todo.length ? '<span class="dx-badge">' + todo.length + '</span>' : ''}
+                        </header>
+                        <ul class="dx-todo">
+                            ${todo.length ? todo.map(function (t) {
+                                return `<li><a href="${t.href}">
+                                    <span class="dx-todo-n" style="--c:${t.color};">${t.n}</span>
+                                    <span class="dx-todo-txt"><strong>${t.text}</strong><small>${t.hint}</small></span>
+                                    <i class="fa-solid fa-chevron-right"></i></a></li>`;
+                            }).join("") : '<li class="dx-allgood"><i class="fa-solid fa-circle-check"></i> Không có việc nào cần xử lý. Mọi thứ đang ổn.</li>'}
+                        </ul>
+                    </section>
+
+                    <section class="dx-card">
+                        <header class="dx-card-head">
+                            <h3><i class="fa-solid fa-user-plus" style="color:#2dd4bf;"></i> Người dùng mới</h3>
+                            <span class="dx-muted">6 tháng gần nhất</span>
+                        </header>
+                        ${monthlyUsersSvg()}
+                    </section>
+
+                    <section class="dx-card">
+                        <header class="dx-card-head">
+                            <h3><i class="fa-solid fa-fire" style="color:var(--accent-orange);"></i> Sắp đầy chỗ</h3>
+                        </header>
+                        <ul class="dx-list" id="almostFull"></ul>
+                    </section>
+
+                    <section class="dx-card">
+                        <header class="dx-card-head">
+                            <h3><i class="fa-regular fa-newspaper" style="color:var(--accent-orange);"></i> Tin tức gần đây</h3>
+                            <a href="news.html" class="dx-link">Quản lý <i class="fa-solid fa-arrow-right"></i></a>
+                        </header>
+                        <ul class="dx-list" id="latestNews"></ul>
+                    </section>
+
+                    <section class="dx-card dx-mini">
+                        <div><i class="fa-solid fa-tree" style="color:#3b82f6;"></i><strong>${fmt(parks.length)}</strong><span>Công viên${hiddenCount(parks) ? " (" + hiddenCount(parks) + " ẩn)" : ""}</span></div>
+                        <div><i class="fa-regular fa-newspaper" style="color:#f97316;"></i><strong>${fmt(news.length)}</strong><span>Tin tức${hiddenCount(news) ? " (" + hiddenCount(news) + " ẩn)" : ""}</span></div>
+                    </section>
+                </div>
+            </div>
+            <p class="dx-foot">Mọi thay đổi ở khu vực quản trị được lưu trong trình duyệt (localStorage) và hiển thị ngay ở trang người dùng. Khi có backend, thay các lời gọi <code>AdminStore</code> bằng API Spring Boot.</p>
+        </div>`;
+
+        // ==================================================================
+        // 4. CÁC KHỐI TƯƠNG TÁC
+        // ==================================================================
+        // ---- Phân bố theo môn: đổi chỉ số bằng tab ----
+        const METRIC_UNIT = { acts: "hoạt động", joined: "chỗ", members: "thành viên" };
+        function renderSports(metric) {
+            const keys = Object.keys(sportStats).filter(function (k) { return sportStats[k][metric] > 0; })
+                .sort(function (a, b) { return sportStats[b][metric] - sportStats[a][metric]; });
+            const total = keys.reduce(function (s, k) { return s + sportStats[k][metric]; }, 0);
+            const top = keys.slice(0, 6);
+            const restVal = keys.slice(6).reduce(function (s, k) { return s + sportStats[k][metric]; }, 0);
+            const items = top.map(function (k) { return { value: sportStats[k][metric], color: sportInfo(k).color }; });
+            if (restVal > 0) { items.push({ value: restVal, color: "#475569" }); }
+
+            const rows = top.map(function (k) {
+                const info = sportInfo(k), t = sportStats[k];
+                const v = t[metric];
+                const extra = metric === "acts" ? pct(t.joined, t.cap) + "% lấp đầy" : (metric === "joined" ? "/" + fmt(t.cap) + " chỗ" : t.acts + " hoạt động");
+                return `<li>
+                    <span class="dx-dot" style="background:${info.color};"></span>
+                    <span class="dx-sport-name"><i class="fa-solid ${info.icon}" style="color:${info.color};"></i> ${esc(info.name)}</span>
+                    <span class="dx-sport-extra">${extra}</span>
+                    <strong>${fmt(v)}</strong>
+                    <span class="dx-pc">${pct(v, total)}%</span></li>`;
+            }).join("");
+            const rest = restVal > 0 ? `<li class="dx-rest"><span class="dx-dot" style="background:#475569;"></span><span class="dx-sport-name">Môn khác (${keys.length - 6})</span><span class="dx-sport-extra"></span><strong>${fmt(restVal)}</strong><span class="dx-pc">${pct(restVal, total)}%</span></li>` : "";
+
+            document.getElementById("sportBody").innerHTML = total === 0
+                ? '<p class="dx-empty">Chưa có dữ liệu.</p>'
+                : `<div class="dx-donut-wrap">${donutSvg(items, fmt(total), METRIC_UNIT[metric])}</div><ul class="dx-sport-list">${rows}${rest}</ul>`;
+        }
+        document.getElementById("sportTabs").addEventListener("click", function (e) {
+            const btn = e.target.closest("button[data-metric]");
+            if (!btn) { return; }
+            this.querySelectorAll("button").forEach(function (b) { b.classList.toggle("active", b === btn); });
+            renderSports(btn.getAttribute("data-metric"));
+        });
+        renderSports("acts");
+
+        // ---- Bảng xếp hạng: Nhóm / Người dùng / Công viên ----
+        const RANK_HINTS = {
+            groups: "Điểm = số thành viên + 5 × số hoạt động cùng môn & công viên + tỷ lệ lấp đầy ÷ 10.",
+            users: "Điểm = 3 × hoạt động đã tạo + 2 × hoạt động đã tham gia + 2 × số nhóm. Không tính tài khoản quản trị và tài khoản bị khóa.",
+            parks: "Xếp theo tổng lượt đăng ký của các hoạt động đang mở tại công viên."
+        };
+        function rankRows(list) {
+            const max = Math.max.apply(null, list.map(function (r) { return r.score; }).concat([1]));
+            if (list.length === 0) { return '<p class="dx-empty">Chưa có dữ liệu.</p>'; }
+            return '<ol class="dx-rank">' + list.slice(0, 5).map(function (r, i) {
+                return `<li>
+                    <span class="dx-no n${i + 1}">${i + 1}</span>
+                    ${r.lead}
+                    <span class="dx-rank-main"><strong>${r.title}</strong><small>${r.sub}</small>
+                        <span class="dx-meter"><i style="width:${r.score / max * 100}%;background:${r.color};"></i></span></span>
+                    <span class="dx-score">${fmt(r.score)}<small>${r.unit}</small></span></li>`;
+            }).join("") + '</ol>';
+        }
+        function renderRank(kind) {
+            let list;
+            if (kind === "groups") {
+                list = groupRank.map(function (x) {
+                    const info = sportInfo(x.g.sport);
+                    return { score: x.score, unit: " đ", color: info.color,
+                        lead: '<span class="dx-lead" style="background:' + info.color + '22;color:' + info.color + ';"><i class="fa-solid ' + info.icon + '"></i></span>',
+                        title: esc(x.g.name), sub: fmt(num(x.g.members)) + " thành viên · " + x.related + " hoạt động · " + esc(x.g.park) };
+                });
+            } else if (kind === "users") {
+                list = userRank.map(function (x, i) {
+                    const color = AVATAR_COLORS[i % AVATAR_COLORS.length];
+                    return { score: x.score, unit: " đ", color: color,
+                        lead: '<span class="dx-lead round" style="background:' + color + ';color:#fff;">' + esc(x.u.name.trim().charAt(0).toUpperCase()) + '</span>',
+                        title: esc(x.u.name), sub: "Tham gia " + x.st.joined + " · Tạo " + x.st.created + " · " + x.st.groups + " nhóm" };
+                });
+            } else {
+                list = parkRank.map(function (x) {
+                    return { score: x.score, unit: " lượt", color: "#3b82f6",
+                        lead: '<span class="dx-lead" style="background:#3b82f622;color:#3b82f6;"><i class="fa-solid fa-tree"></i></span>',
+                        title: esc(x.name), sub: x.t.acts + " hoạt động · " + x.t.groups + " nhóm" };
+                });
+            }
+            document.getElementById("rankBody").innerHTML = rankRows(list);
+            document.getElementById("rankHint").textContent = RANK_HINTS[kind];
+        }
+        document.getElementById("rankTabs").addEventListener("click", function (e) {
+            const btn = e.target.closest("button[data-rank]");
+            if (!btn) { return; }
+            this.querySelectorAll("button").forEach(function (b) { b.classList.toggle("active", b === btn); });
+            renderRank(btn.getAttribute("data-rank"));
+        });
+        renderRank("groups");
+
+        // ---- Hoạt động mới nhất (theo id giảm dần) ----
+        document.getElementById("recentActs").innerHTML = acts.slice().sort(function (a, b) { return num(b.id) - num(a.id); }).slice(0, 6).map(function (a) {
+            const info = sportInfo(a.sport), p = pct(num(a.currentParticipants), num(a.maxParticipants));
+            const full = p >= 100;
+            return `<tr>
+                <td><div class="cell-thumb"><span class="dx-lead sm" style="background:${info.color}22;color:${info.color};"><i class="fa-solid ${info.icon}"></i></span>
+                    <span>${esc(a.title)}<div class="cell-sub">${esc(info.name)}${a.status === "hidden" ? ' · <span class="tag off">Đã ẩn</span>' : ""}</div></span></div></td>
+                <td>${esc(a.park)}</td>
+                <td><span class="dx-meter inline"><i style="width:${Math.min(p, 100)}%;background:${full ? "#f97316" : "#2dd4bf"};"></i></span> <span class="dx-muted">${num(a.currentParticipants)}/${num(a.maxParticipants)}</span></td>
+                <td>${num(a.costAmount) === 0 ? '<span class="tag ok">Miễn phí</span>' : '<span class="tag">' + esc(a.costLabel || "Có phí") + '</span>'}</td></tr>`;
+        }).join("") || '<tr><td colspan="4" class="empty-row">Chưa có hoạt động.</td></tr>';
+
+        // ---- Sắp đầy chỗ ----
+        document.getElementById("almostFull").innerHTML = shownActs
+            .filter(function (a) { return num(a.maxParticipants) > 0; })
+            .map(function (a) { return { a: a, ratio: num(a.currentParticipants) / num(a.maxParticipants) }; })
+            .sort(function (x, y) { return y.ratio - x.ratio; }).slice(0, 5).map(function (x) {
+                const p = Math.round(x.ratio * 100);
+                return `<li><div class="dx-list-top"><span>${esc(x.a.title)}</span><strong>${p}%</strong></div>
+                    <span class="dx-meter"><i style="width:${Math.min(p, 100)}%;background:${p >= 100 ? "#f97316" : "#2dd4bf"};"></i></span>
+                    <small>${esc(x.a.park)} · ${num(x.a.currentParticipants)}/${num(x.a.maxParticipants)} người</small></li>`;
+            }).join("") || '<li class="dx-empty">Chưa có hoạt động.</li>';
+
+        // ---- Tin tức gần đây ----
+        document.getElementById("latestNews").innerHTML = news.slice().sort(function (a, b) { return num(b.id) - num(a.id); }).slice(0, 4).map(function (n) {
+            return `<li><div class="dx-list-top"><span>${esc(n.title)}</span></div><small>${esc(n.date || "")}${n.status === "hidden" ? " · đang ẩn" : ""}</small></li>`;
+        }).join("") || '<li class="dx-empty">Chưa có tin tức.</li>';
+    </script>
+</body>
+</html>
