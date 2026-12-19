@@ -1,7 +1,7 @@
 # SportPark Backend
 
 REST API cho SportPark (Spring Boot 3, Java 21, PostgreSQL, Flyway).
-**Trạng thái: Phần 1 (nền tảng) và Phần 2 (xác thực, phân quyền, gồm cả giao diện đăng nhập/hồ sơ) đã xong.** Các API dữ liệu (công viên, hoạt động, nhóm...) nằm ở Phần 3 trở đi.
+**Trạng thái: Phần 1 (nền tảng), Phần 2 (xác thực, phân quyền) và Phần 3 (API đọc công khai: công viên, hoạt động, tin tức, bản đồ, môn thể thao, liên hệ) đã xong.** Nhóm, đăng ký/tạo hoạt động (Phần 4) và admin (Phần 5) chưa có API.
 
 > Đặt thư mục này vào repo SportPark: `SportPark/backend/` (cạnh `SportPark/src/` của frontend).
 
@@ -67,6 +67,28 @@ Những điểm bảo mật đã xử lý:
 - CORS: mặc định (dev) cho phép mọi cổng của `localhost`/`127.0.0.1` qua `sportpark.cors.allowed-origin-patterns`; profile `prod` tắt mẫu này, chỉ cho phép các origin trong `CORS_ALLOWED_ORIGINS`.
 - Sau reverse proxy, cấu hình `server.forward-headers-strategy` để giới hạn theo IP dùng đúng IP người dùng.
 
+## API công khai (Phần 3)
+
+Không cần đăng nhập, chỉ `GET` (trừ `POST /api/contact`). Dữ liệu `HIDDEN` không bao giờ trả ra. Tham số sai trả 400 kèm thông báo tiếng Việt.
+
+| Phương thức | Đường dẫn | Mô tả |
+|---|---|---|
+| GET | `/api/parks` | Danh sách công viên. Lọc: `q`, `sport` (lặp được), `district`, `ward`. `lat`+`lng` để có `distanceKm`; `sort=name\|rating\|distance` |
+| GET | `/api/parks/{slug}` | Chi tiết công viên (kèm tiện ích, môn thể thao) |
+| GET | `/api/activities` | Danh sách hoạt động, phân trang (`page` từ 0, `size` mặc định 12, tối đa 100). Lọc: `q`, `sport`, `park` (slug), `district`, `level`, `minCost`, `maxCost`, `from`, `to` (yyyy-MM-dd), `timeFrom`, `timeTo` (HH:mm), `minPeople`, `maxPeople`, `upcoming`. Sắp xếp: `sort=startTime\|cost\|title\|maxParticipants`, `order=asc\|desc` |
+| GET | `/api/activities/{id}` | Chi tiết hoạt động (kèm số người đã được duyệt) |
+| GET | `/api/news` | Tin tức mới nhất trước, phân trang. Lọc: `category`, `q` |
+| GET | `/api/news/{id}` | Bài viết đầy đủ (`paragraphs`) |
+| GET | `/api/map/markers` | Marker bản đồ (cùng bộ lọc với `/api/activities`, không phân trang, tối đa 500) |
+| GET | `/api/sports` | Danh mục môn thể thao (`code`, `name`, `icon`, `color`) |
+| POST | `/api/contact` | Gửi liên hệ `{ fullName, email, subject?, message }`; 201, hoặc 429 nếu một IP gửi quá 5 tin / 10 phút |
+
+Ghi chú: thời điểm trả dạng UTC (ISO-8601), giờ lọc `timeFrom`/`timeTo` và ngày `from`/`to` tính theo giờ Việt Nam. `timeFrom`/`timeTo` lọc theo
+"giờ bắt đầu >= timeFrom và giờ kết thúc <= timeTo" (giống bộ lọc ở frontend). Tìm kiếm `q` có phân biệt dấu tiếng Việt.
+
+Frontend nạp các API này qua `frontend/js/public-data.js` (thay cho `parksList`, `activitiesList`, `newsList`, `sportLocations` của `data.js`;
+nếu không gọi được backend thì trang dùng dữ liệu mẫu của `data.js`). Nhóm, hoạt động người dùng tạo, đăng ký tham gia và trang admin vẫn dùng dữ liệu cục bộ cho đến Phần 4 và 5.
+
 ## Cấu trúc
 
 ```
@@ -120,10 +142,10 @@ Các quyết định thiết kế chính:
 - **Hoạt động của nhóm.** `activities.group_id` — tab "Hoạt động trong 7 ngày tới" chỉ là một truy vấn theo `group_id` và khoảng thời gian
   (`ActivityRepository.findByGroupIdAndStatusAndStartTimeBetween...`).
 - **Ẩn thay vì xóa.** `status = HIDDEN` thay cho trường `status: "hidden"` của admin ở frontend.
-- **`distanceKm` không lưu.** Khoảng cách phụ thuộc vị trí người dùng nên sẽ tính ở API (Phần 3) từ `latitude/longitude` của công viên.
+- **`distanceKm` không lưu.** Khoảng cách phụ thuộc vị trí người dùng nên `GET /api/parks` tính từ `latitude/longitude` khi có `lat`+`lng` (haversine). Frontend dùng điểm tham chiếu mặc định là trung tâm Hà Nội (`window.SPORTPARK_REFERENCE_POINT`).
 - **Công viên "Bách Thảo", "Tuổi Trẻ"** xuất hiện trong hoạt động/nhóm nhưng không có trong `parksList`; seed tạo bản ghi tối thiểu ở trạng thái `HIDDEN`.
   Bổ sung thông tin rồi đổi sang `VISIBLE` khi có dữ liệu thật.
-- **`sportLocations` (marker bản đồ)** chưa được seed riêng: Phần 3 sẽ dựng API bản đồ từ `activities` + tọa độ công viên.
+- **`sportLocations` (marker bản đồ)** không seed riêng: `GET /api/map/markers` dựng từ `activities` + tọa độ công viên. Các hoạt động cùng công viên có cùng tọa độ; frontend xếp lệch nhẹ để marker không đè nhau.
 - Seed dev **không** nằm trong Flyway để tránh lẫn tài khoản mẫu vào production và tránh xung đột thứ tự version migration.
 
 ## Sinh lại dữ liệu mẫu
@@ -143,11 +165,12 @@ mvn test        # cần Docker (Testcontainers); không có Docker thì test t�
 ```
 
 `SchemaAndSeedSmokeTest` chạy migration trên PostgreSQL thật, kiểm tra schema khớp entity và đối chiếu số liệu seed với frontend.
+`PublicApiIntegrationTest` kiểm tra các API công khai (lọc, phân trang, lỗi 400/404, giờ Việt Nam, giới hạn gửi liên hệ) và việc các đường dẫn khác vẫn cần đăng nhập.
 
 ## Lộ trình
 
 2. ~~**Auth**~~ (đã xong): Spring Security + JWT, đăng ký/đăng nhập, phân quyền USER/ADMIN.
-3. **API đọc công khai** (parks, activities, news, map) + phân trang/lọc; frontend dùng `fetch` thay `data.js`.
+3. ~~**API đọc công khai**~~ (đã xong): parks, activities, news, map, sports, contact + phân trang/lọc; frontend dùng `fetch` (`public-data.js`) thay `data.js` cho các dữ liệu này.
 4. **Luồng người dùng**: tạo/đăng ký hoạt động, nhóm, duyệt yêu cầu, thông báo.
 5. **Admin**: thay `AdminStore` (localStorage) bằng `/api/admin/**`.
 6. **Hoàn thiện**: Swagger, CI, hướng dẫn triển khai.

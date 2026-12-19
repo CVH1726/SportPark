@@ -1,11 +1,15 @@
 // Trang chủ: Hoạt động nổi bật, Công viên nổi bật, Tin tức, Giới thiệu, Liên hệ, Điều khoản
 document.addEventListener("DOMContentLoaded", function () {
+    renderContactInfo();
+    setupHomeSearch();
+});
+
+// Các khối có dữ liệu công khai (công viên, hoạt động, tin tức, bản đồ) chờ nạp từ backend rồi mới vẽ
+PublicData.whenReady(["parks", "activities", "news", "map"], function () {
     renderHeroStats();
     renderFeaturedActivities();
     renderFeaturedParks();
     renderNews();
-    renderContactInfo();
-    setupHomeSearch();
 });
 
 // Ô tìm kiếm trên header: bấm Enter hoặc nút kính lúp sẽ chuyển sang trang Bản đồ kèm từ khóa
@@ -167,9 +171,28 @@ function renderContactInfo() {
     });
 }
 
-// Gửi form liên hệ (hiện tại chỉ mô phỏng phía giao diện)
-function handleContactSubmit(event) {
+// Gửi form liên hệ tới backend (POST /api/contact, không cần đăng nhập)
+async function handleContactSubmit(event) {
     event.preventDefault();
-    document.getElementById("contactForm").reset();
-    showToast("Cảm ơn bạn! Chúng tôi đã nhận được tin nhắn và sẽ phản hồi sớm.");
+    const form = document.getElementById("contactForm");
+    const submitButton = form.querySelector('button[type="submit"]');
+    const payload = {
+        fullName: document.getElementById("contactNameInput").value.trim(),
+        email: document.getElementById("contactEmailInput").value.trim(),
+        subject: document.getElementById("contactSubject").value,
+        message: document.getElementById("contactMessage").value.trim()
+    };
+
+    submitButton.disabled = true; // tránh bấm hai lần làm gửi trùng
+    try {
+        const receipt = await Api.post("/contact", payload, { auth: false });
+        form.reset();
+        showToast((receipt && receipt.message) || "Cảm ơn bạn! Chúng tôi đã nhận được tin nhắn và sẽ phản hồi sớm.");
+    } catch (error) {
+        // Lỗi nhập liệu có kèm thông báo theo từng trường: hiện thông báo của trường đầu tiên
+        const fieldErrors = error && error.errors ? Object.values(error.errors) : [];
+        showToast(fieldErrors.length > 0 ? fieldErrors[0] : (error.message || "Không gửi được liên hệ. Vui lòng thử lại."));
+    } finally {
+        submitButton.disabled = false;
+    }
 }

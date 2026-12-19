@@ -347,6 +347,16 @@ function openNewsDetailModal(newsId) {
         return;
     }
 
+    // Danh sách tin lấy từ backend chỉ có bản rút gọn: nạp các đoạn nội dung rồi mở lại modal
+    if (!Array.isArray(item.content) && typeof PublicData !== "undefined") {
+        PublicData.loadNewsDetail(newsId).then(function () {
+            openNewsDetailModal(newsId);
+        }).catch(function () {
+            showToast("Không tải được nội dung bài viết. Vui lòng thử lại.");
+        });
+        return;
+    }
+
     headerTitle.innerHTML = `<i class="fa-regular fa-newspaper" style="color:#60a5fa;"></i> Tin Tức`;
 
     let paragraphs = "";

@@ -1,7 +1,7 @@
 // Trang Tin tức: hiển thị toàn bộ tin, mới nhất xếp trên cùng
 let currentNewsCategory = "all";
 
-document.addEventListener("DOMContentLoaded", function () {
+PublicData.whenReady(["news"], function () {
     renderNewsCategoryBar();
     renderNewsPage();
     setupNewsSearch();

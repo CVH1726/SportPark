@@ -19,7 +19,11 @@ document.addEventListener("DOMContentLoaded", function () {
     setupMapSearch();
     setupMapFilterEvents();
     loadKeywordFromUrl();
-    applyMapFilters(false);
+
+    // Điểm đánh dấu lấy từ backend (GET /api/map/markers): vẽ lần đầu sau khi dữ liệu về
+    PublicData.whenReady(["map"], function () {
+        applyMapFilters(false);
+    });
 
     // Trên màn hình nhỏ, mặc định thu gọn thanh bên để thấy bản đồ
     if (window.innerWidth < 768) {
