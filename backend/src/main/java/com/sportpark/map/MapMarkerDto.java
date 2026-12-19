@@ -1,7 +1,6 @@
 package com.sportpark.map;
 
 import com.sportpark.activity.Activity;
-import com.sportpark.common.Labels;
 
 import java.time.Instant;
 
@@ -27,7 +26,6 @@ public record MapMarkerDto(
         String scheduleText,
         int costAmount,
         String level,
-        String levelLabel,
         int currentParticipants,
         int maxParticipants) {
 
@@ -50,7 +48,6 @@ public record MapMarkerDto(
                 a.getScheduleText(),
                 a.getCostAmount(),
                 a.getLevel().name(),
-                Labels.level(a.getLevel()),
                 (int) Math.min(approvedCount, Integer.MAX_VALUE),
                 a.getMaxParticipants());
     }

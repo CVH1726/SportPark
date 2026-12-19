@@ -1,7 +1,6 @@
 package com.sportpark;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.sportpark.contact.ContactMessageRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +27,6 @@ class PublicApiIntegrationTest extends PostgresIntegrationTest {
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
-    @Autowired ContactMessageRepository contactMessages;
 
     /** Gọi GET không token, kỳ vọng 200 và trả JSON. */
     private JsonNode getOk(String url) throws Exception {
@@ -116,68 +114,6 @@ class PublicApiIntegrationTest extends PostgresIntegrationTest {
             assertThat(m.get("longitude").isNumber()).isTrue();
             assertThat(m.get("parkSlug").asText()).isNotBlank();
         }
-    }
-
-    // ---------- sports ----------
-
-    @Test
-    void sportsCatalogIsPublic() throws Exception {
-        JsonNode sports = getOk("/api/sports");
-        assertThat(sports.isArray()).isTrue();
-        assertThat(sports.size()).isGreaterThanOrEqualTo(8);
-        boolean hasBadminton = false;
-        for (JsonNode s : sports) {
-            assertThat(s.get("code").asText()).isNotBlank();
-            assertThat(s.get("name").asText()).isNotBlank();
-            assertThat(s.get("icon").asText()).startsWith("fa-");
-            assertThat(s.get("color").asText()).startsWith("#");
-            hasBadminton |= s.get("code").asText().equals("cầu lông");
-        }
-        assertThat(hasBadminton).isTrue();
-    }
-
-    // ---------- contact ----------
-
-    private int postContact(String ip, String body) throws Exception {
-        return mvc.perform(post("/api/contact").contentType("application/json").content(body)
-                        .with(request -> {
-                            request.setRemoteAddr(ip); // mỗi test dùng IP riêng để bộ giới hạn không ảnh hưởng nhau
-                            return request;
-                        }))
-                .andReturn().getResponse().getStatus();
-    }
-
-    private static String contactJson(String name, String email, String message) {
-        return "{\"fullName\":\"" + name + "\",\"email\":\"" + email + "\",\"subject\":\"Góp ý về trang web\","
-                + "\"message\":\"" + message + "\"}";
-    }
-
-    @Test
-    void contactStoresValidMessageWithoutLogin() throws Exception {
-        long before = contactMessages.count();
-        assertThat(postContact("10.20.0.1", contactJson("Nguyễn Văn A", "a@example.com", "Xin chào, trang rất hữu ích."))).isEqualTo(201);
-        assertThat(contactMessages.count()).isEqualTo(before + 1);
-    }
-
-    @Test
-    void contactRejectsInvalidInput() throws Exception {
-        long before = contactMessages.count();
-        assertThat(postContact("10.20.0.2", contactJson("A", "a@example.com", "Nội dung hợp lệ"))).isEqualTo(400);   // tên quá ngắn
-        assertThat(postContact("10.20.0.2", contactJson("Nguyễn Văn A", "khong-phai-email", "Nội dung hợp lệ"))).isEqualTo(400);
-        assertThat(postContact("10.20.0.2", contactJson("Nguyễn Văn A", "a@example.com", "ngắn"))).isEqualTo(400);     // < 5 ký tự
-        assertThat(postContact("10.20.0.2", "{}")).isEqualTo(400);
-        assertThat(contactMessages.count()).isEqualTo(before);                                                       // không lưu gì
-    }
-
-    @Test
-    void contactIsRateLimitedPerIp() throws Exception {
-        String ip = "10.20.0.3";
-        for (int i = 0; i < 5; i++) {
-            assertThat(postContact(ip, contactJson("Nguyễn Văn A", "a@example.com", "Tin nhắn số " + i))).isEqualTo(201);
-        }
-        assertThat(postContact(ip, contactJson("Nguyễn Văn A", "a@example.com", "Tin nhắn thứ sáu"))).isEqualTo(429);
-        // IP khác không bị ảnh hưởng
-        assertThat(postContact("10.20.0.4", contactJson("Nguyễn Văn A", "a@example.com", "Tin nhắn từ nơi khác"))).isEqualTo(201);
     }
 
     // ---------- bảo mật ----------

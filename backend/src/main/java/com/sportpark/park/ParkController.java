@@ -3,7 +3,6 @@ package com.sportpark.park;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -19,26 +18,15 @@ public class ParkController {
         this.parkService = parkService;
     }
 
-    /**
-     * GET /api/parks?q=&sport=&district=&ward=&lat=&lng=&sort=
-     * sport lặp được (?sport=cầu lông&sport=chạy bộ). lat/lng (cùng nhau) để nhận distanceKm và sort=distance.
-     */
+    /** GET /api/parks: toàn bộ công viên đang hiển thị, xếp theo tên. */
     @GetMapping
-    public List<ParkDto> list(@RequestParam(required = false) String q,
-                              @RequestParam(name = "sport", required = false) List<String> sports,
-                              @RequestParam(required = false) String district,
-                              @RequestParam(required = false) String ward,
-                              @RequestParam(required = false) Double lat,
-                              @RequestParam(required = false) Double lng,
-                              @RequestParam(required = false) String sort) {
-        return parkService.list(q, sports, district, ward, lat, lng, sort);
+    public List<ParkDto> list() {
+        return parkService.list();
     }
 
-    /** GET /api/parks/{slug}?lat=&lng= */
+    /** GET /api/parks/{slug} */
     @GetMapping("/{slug}")
-    public ParkDto get(@PathVariable String slug,
-                       @RequestParam(required = false) Double lat,
-                       @RequestParam(required = false) Double lng) {
-        return parkService.get(slug, lat, lng);
+    public ParkDto get(@PathVariable String slug) {
+        return parkService.get(slug);
     }
 }

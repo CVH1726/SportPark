@@ -43,11 +43,16 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
-                        // Dữ liệu công khai (các API này được thêm ở phần 3). Endpoint con cần đăng nhập
-                        // (ví dụ danh sách đăng ký của hoạt động) sẽ được bảo vệ bằng @PreAuthorize ở phần 4.
+                        // Dữ liệu công khai (Phần 3): chỉ GET và chỉ đúng các đường dẫn dưới đây, KHÔNG dùng "/**".
+                        // Nhờ vậy đường dẫn con thêm ở phần sau (ví dụ /api/activities/{id}/registrations) mặc định
+                        // yêu cầu đăng nhập thay vì vô tình bị mở công khai.
                         .requestMatchers(HttpMethod.GET,
-                                "/api/sports/**", "/api/parks/**", "/api/activities/**", "/api/groups/**",
-                                "/api/news/**", "/api/map/**", "/api/site-info").permitAll()
+                                "/api/parks", "/api/parks/{slug}",
+                                "/api/activities", "/api/activities/{id}",
+                                "/api/news", "/api/news/{id}",
+                                "/api/map/markers").permitAll()
+                        // Chưa có controller tương ứng (thuộc các phần sau); giữ nguyên như cũ
+                        .requestMatchers(HttpMethod.GET, "/api/sports/**", "/api/groups/**", "/api/site-info").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/contact").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
