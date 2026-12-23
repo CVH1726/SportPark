@@ -1,8 +1,20 @@
+<p align="center"><img src="../assets/banners/api-endpoints.svg" alt="Tài liệu REST API" width="100%"></p>
+
+[🏠 Mục lục tài liệu](../README.md)
+
 # REST API
 
 Tổng cộng **65 endpoint**. Base URL dev: `http://localhost:8080`. Nội dung JSON (UTF-8). Endpoint cần đăng nhập dùng header `Authorization: Bearer <accessToken>`.
 
 > JSON mẫu minh họa cấu trúc theo DTO trong code; giá trị là ví dụ, không phải dữ liệu chụp từ server.
+
+## Thống kê
+
+<p align="center"><img src="../assets/charts/api-method.svg" alt="Theo phương thức" width="70%"></p>
+<p align="center"><img src="../assets/charts/api-group.svg" alt="Theo nhóm" width="80%"></p>
+<p align="center"><img src="../assets/charts/api-access.svg" alt="Theo quyền" width="70%"></p>
+
+> 🟢 GET · 🔵 POST · 🟠 PUT · 🟣 PATCH · 🔴 DELETE
 
 ## Quy ước lỗi
 
@@ -42,71 +54,71 @@ Ngoài ra có endpoint hạ tầng: `GET /actuator/health`, `GET /actuator/info`
 
 | Method | Path | Quyền |
 |---|---|---|
-| POST | `/api/auth/register` | Công khai |
-| POST | `/api/auth/login` | Công khai |
-| POST | `/api/auth/refresh` | Công khai |
-| POST | `/api/auth/logout` | Công khai |
-| GET | `/api/me` | Đăng nhập |
-| PATCH | `/api/me` | Đăng nhập |
-| POST | `/api/me/change-password` | Đăng nhập |
-| GET | `/api/me/stats` | Đăng nhập |
-| GET | `/api/sports` | Công khai |
-| GET | `/api/parks` | Công khai |
-| GET | `/api/parks/{slug}` | Công khai |
-| GET | `/api/activities` | Công khai |
-| GET | `/api/activities/{id}` | Công khai |
-| GET | `/api/map/markers` | Công khai |
-| GET | `/api/news` | Công khai |
-| GET | `/api/news/{id}` | Công khai |
-| POST | `/api/contact` | Công khai |
-| GET | `/api/me/activities` | Đăng nhập |
-| POST | `/api/activities` | Đăng nhập |
-| PATCH | `/api/activities/{id}` | Người tổ chức / trưởng nhóm |
-| DELETE | `/api/activities/{id}` | Người tổ chức / trưởng nhóm |
-| POST | `/api/activities/{id}/registrations` | Đăng nhập |
-| DELETE | `/api/activities/{id}/registrations/me` | Đăng nhập |
-| GET | `/api/activities/{id}/registrations` | Người tổ chức / trưởng nhóm |
-| POST | `/api/activities/{id}/registrations/decision` | Người tổ chức / trưởng nhóm |
-| POST | `/api/activities/{id}/registrations/remove` | Người tổ chức / trưởng nhóm |
-| GET | `/api/groups` | Công khai |
-| GET | `/api/groups/{id}` | Công khai |
-| GET | `/api/me/groups` | Đăng nhập |
-| POST | `/api/groups` | Đăng nhập |
-| PUT | `/api/groups/{id}` | Trưởng nhóm |
-| PUT | `/api/groups/{id}/recruiting` | Trưởng nhóm |
-| DELETE | `/api/groups/{id}` | Trưởng nhóm |
-| POST | `/api/groups/{id}/members` | Đăng nhập |
-| DELETE | `/api/groups/{id}/members/me` | Đăng nhập |
-| GET | `/api/groups/{id}/workspace` | Thành viên ACTIVE |
-| POST | `/api/groups/{id}/requests/decision` | Trưởng nhóm |
-| PUT | `/api/groups/{id}/members/{memberId}/role` | Trưởng nhóm |
-| DELETE | `/api/groups/{id}/members/{memberId}` | Trưởng nhóm |
-| POST | `/api/groups/{id}/announcements` | Trưởng nhóm |
-| PUT | `/api/groups/{id}/announcements/{announcementId}/pinned` | Trưởng nhóm |
-| DELETE | `/api/groups/{id}/announcements/{announcementId}` | Trưởng nhóm |
-| GET | `/api/me/notifications` | Đăng nhập |
-| POST | `/api/me/notifications/{id}/read` | Đăng nhập |
-| POST | `/api/me/notifications/read-all` | Đăng nhập |
-| GET | `/api/admin/activities` | ADMIN |
-| POST | `/api/admin/activities` | ADMIN |
-| PUT | `/api/admin/activities/{id}` | ADMIN |
-| PATCH | `/api/admin/activities/status` | ADMIN |
-| GET | `/api/admin/parks` | ADMIN |
-| POST | `/api/admin/parks` | ADMIN |
-| PUT | `/api/admin/parks/{id}` | ADMIN |
-| PATCH | `/api/admin/parks/status` | ADMIN |
-| GET | `/api/admin/groups` | ADMIN |
-| POST | `/api/admin/groups` | ADMIN |
-| PUT | `/api/admin/groups/{id}` | ADMIN |
-| PATCH | `/api/admin/groups/status` | ADMIN |
-| GET | `/api/admin/news` | ADMIN |
-| POST | `/api/admin/news` | ADMIN |
-| PUT | `/api/admin/news/{id}` | ADMIN |
-| PATCH | `/api/admin/news/status` | ADMIN |
-| GET | `/api/admin/users` | ADMIN |
-| POST | `/api/admin/users` | ADMIN |
-| PUT | `/api/admin/users/{id}` | ADMIN |
-| PATCH | `/api/admin/users/status` | ADMIN |
+| 🔵 POST | `/api/auth/register` | Công khai |
+| 🔵 POST | `/api/auth/login` | Công khai |
+| 🔵 POST | `/api/auth/refresh` | Công khai |
+| 🔵 POST | `/api/auth/logout` | Công khai |
+| 🟢 GET | `/api/me` | Đăng nhập |
+| 🟣 PATCH | `/api/me` | Đăng nhập |
+| 🔵 POST | `/api/me/change-password` | Đăng nhập |
+| 🟢 GET | `/api/me/stats` | Đăng nhập |
+| 🟢 GET | `/api/sports` | Công khai |
+| 🟢 GET | `/api/parks` | Công khai |
+| 🟢 GET | `/api/parks/{slug}` | Công khai |
+| 🟢 GET | `/api/activities` | Công khai |
+| 🟢 GET | `/api/activities/{id}` | Công khai |
+| 🟢 GET | `/api/map/markers` | Công khai |
+| 🟢 GET | `/api/news` | Công khai |
+| 🟢 GET | `/api/news/{id}` | Công khai |
+| 🔵 POST | `/api/contact` | Công khai |
+| 🟢 GET | `/api/me/activities` | Đăng nhập |
+| 🔵 POST | `/api/activities` | Đăng nhập |
+| 🟣 PATCH | `/api/activities/{id}` | Người tổ chức / trưởng nhóm |
+| 🔴 DELETE | `/api/activities/{id}` | Người tổ chức / trưởng nhóm |
+| 🔵 POST | `/api/activities/{id}/registrations` | Đăng nhập |
+| 🔴 DELETE | `/api/activities/{id}/registrations/me` | Đăng nhập |
+| 🟢 GET | `/api/activities/{id}/registrations` | Người tổ chức / trưởng nhóm |
+| 🔵 POST | `/api/activities/{id}/registrations/decision` | Người tổ chức / trưởng nhóm |
+| 🔵 POST | `/api/activities/{id}/registrations/remove` | Người tổ chức / trưởng nhóm |
+| 🟢 GET | `/api/groups` | Công khai |
+| 🟢 GET | `/api/groups/{id}` | Công khai |
+| 🟢 GET | `/api/me/groups` | Đăng nhập |
+| 🔵 POST | `/api/groups` | Đăng nhập |
+| 🟠 PUT | `/api/groups/{id}` | Trưởng nhóm |
+| 🟠 PUT | `/api/groups/{id}/recruiting` | Trưởng nhóm |
+| 🔴 DELETE | `/api/groups/{id}` | Trưởng nhóm |
+| 🔵 POST | `/api/groups/{id}/members` | Đăng nhập |
+| 🔴 DELETE | `/api/groups/{id}/members/me` | Đăng nhập |
+| 🟢 GET | `/api/groups/{id}/workspace` | Thành viên ACTIVE |
+| 🔵 POST | `/api/groups/{id}/requests/decision` | Trưởng nhóm |
+| 🟠 PUT | `/api/groups/{id}/members/{memberId}/role` | Trưởng nhóm |
+| 🔴 DELETE | `/api/groups/{id}/members/{memberId}` | Trưởng nhóm |
+| 🔵 POST | `/api/groups/{id}/announcements` | Trưởng nhóm |
+| 🟠 PUT | `/api/groups/{id}/announcements/{announcementId}/pinned` | Trưởng nhóm |
+| 🔴 DELETE | `/api/groups/{id}/announcements/{announcementId}` | Trưởng nhóm |
+| 🟢 GET | `/api/me/notifications` | Đăng nhập |
+| 🔵 POST | `/api/me/notifications/{id}/read` | Đăng nhập |
+| 🔵 POST | `/api/me/notifications/read-all` | Đăng nhập |
+| 🟢 GET | `/api/admin/activities` | ADMIN |
+| 🔵 POST | `/api/admin/activities` | ADMIN |
+| 🟠 PUT | `/api/admin/activities/{id}` | ADMIN |
+| 🟣 PATCH | `/api/admin/activities/status` | ADMIN |
+| 🟢 GET | `/api/admin/parks` | ADMIN |
+| 🔵 POST | `/api/admin/parks` | ADMIN |
+| 🟠 PUT | `/api/admin/parks/{id}` | ADMIN |
+| 🟣 PATCH | `/api/admin/parks/status` | ADMIN |
+| 🟢 GET | `/api/admin/groups` | ADMIN |
+| 🔵 POST | `/api/admin/groups` | ADMIN |
+| 🟠 PUT | `/api/admin/groups/{id}` | ADMIN |
+| 🟣 PATCH | `/api/admin/groups/status` | ADMIN |
+| 🟢 GET | `/api/admin/news` | ADMIN |
+| 🔵 POST | `/api/admin/news` | ADMIN |
+| 🟠 PUT | `/api/admin/news/{id}` | ADMIN |
+| 🟣 PATCH | `/api/admin/news/status` | ADMIN |
+| 🟢 GET | `/api/admin/users` | ADMIN |
+| 🔵 POST | `/api/admin/users` | ADMIN |
+| 🟠 PUT | `/api/admin/users/{id}` | ADMIN |
+| 🟣 PATCH | `/api/admin/users/status` | ADMIN |
 
 ## Xác thực
 
@@ -2285,3 +2297,7 @@ Request:
 Lỗi: **400** ids rỗng; **401** Chưa đăng nhập hoặc token không hợp lệ; **403** Không phải ADMIN; **409** Tự khóa chính mình.
 
 Id không tồn tại bị bỏ qua, vẫn trả 204.
+
+---
+
+[⬅️ Sơ đồ hoạt động và trạng thái](activity-diagrams.md) · [Sơ đồ tuần tự ➡️](sequence-diagrams.md)

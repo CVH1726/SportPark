@@ -1,5 +1,9 @@
 package com.sportpark.news;
 
+import com.sportpark.common.web.PageResponse;
+import com.sportpark.common.web.QueryParams;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import com.sportpark.common.PublishStatus;
 import com.sportpark.common.web.ApiException;
 import org.springframework.stereotype.Service;
@@ -18,10 +22,19 @@ public class NewsService {
         this.newsRepository = newsRepository;
     }
 
-    public List<NewsSummaryDto> list() {
-        return newsRepository.findByStatusOrderByPublishedOnDesc(PublishStatus.VISIBLE).stream()
-                .map(NewsSummaryDto::from)
-                .toList();
+    public PageResponse<NewsSummaryDto> list(String category, String keyword, Pageable pageable) {
+        Specification<News> spec = (root, query, cb) -> {
+            jakarta.persistence.criteria.Predicate condition = cb.equal(root.get("status"), PublishStatus.VISIBLE);
+            if (category != null) {
+                condition = cb.and(condition, cb.equal(root.get("category"), category));
+            }
+            if (keyword != null) {
+                condition = cb.and(condition, cb.like(cb.lower(root.<String>get("title")),
+                        QueryParams.likePattern(keyword), '\\'));
+            }
+            return condition;
+        };
+        return PageResponse.of(newsRepository.findAll(spec, pageable).map(NewsSummaryDto::from));
     }
 
     public NewsDetailDto get(Long id) {

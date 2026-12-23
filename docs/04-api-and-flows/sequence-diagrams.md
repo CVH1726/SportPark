@@ -1,8 +1,13 @@
+<p align="center"><img src="../assets/banners/sequence-diagrams.svg" alt="Sơ đồ tuần tự" width="100%"></p>
+
+[🏠 Mục lục tài liệu](../README.md)
+
 # Sequence Diagram
 
 ## 1. Đăng nhập
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 sequenceDiagram
     actor U as Người dùng
     participant FE as login.html / api.js
@@ -36,6 +41,7 @@ sequenceDiagram
 ## 2. Tự làm mới token
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 sequenceDiagram
     participant FE as api.js
     participant API as Backend
@@ -62,6 +68,7 @@ sequenceDiagram
 ## 3. Đăng ký và duyệt tham gia hoạt động
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 sequenceDiagram
     actor M as Thành viên
     actor O as Người tổ chức
@@ -94,6 +101,7 @@ sequenceDiagram
 ## 4. Tạo hoạt động
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 sequenceDiagram
     actor U as Thành viên
     participant API as ActivityUserService
@@ -114,6 +122,7 @@ sequenceDiagram
 ## 5. Gia nhập nhóm cần duyệt
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 sequenceDiagram
     actor M as Thành viên
     actor L as Nhóm trưởng
@@ -134,6 +143,7 @@ sequenceDiagram
 ## 6. Admin khóa tài khoản
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 sequenceDiagram
     actor A as Admin
     participant API as AdminService
@@ -151,3 +161,7 @@ sequenceDiagram
         API-->>U: 401
     end
 ```
+
+---
+
+[⬅️ Tài liệu REST API](api-endpoints.md) · [Test Cases ➡️](../05-testing/test-cases.md)

@@ -56,16 +56,11 @@
             fields: [
                 { name: "name", label: "Họ tên", required: true },
                 { name: "email", label: "Email", required: true },
-                { name: "role", label: "Vai trò", type: "select", options: [{ value: "user", label: "Thành viên" }, { value: "admin", label: "Quản trị" }] }
+                { name: "role", label: "Vai trò", type: "select", options: [{ value: "user", label: "Thành viên" }, { value: "admin", label: "Quản trị" }] },
+                { name: "password", label: "Mật khẩu", type: "password", hint: "Bắt buộc khi tạo (8+ ký tự). Để trống nếu không đổi." }
             ],
             defaults: function () {
-                const d = new Date();
-                const p = function (n) { return String(n).padStart(2, "0"); };
-                return { name: "", email: "", role: "user", status: "active", joined: p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() };
-            },
-            beforeSave: function (u, isNew, all) {
-                // Không cho tự hạ quyền / khóa chính mình để tránh mất quyền admin
-                if (me && u.email === me.email) { u.role = "admin"; u.status = "active"; }
+                return { name: "", email: "", role: "user", password: "" };
             }
         });
 

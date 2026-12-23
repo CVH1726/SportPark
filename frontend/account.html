@@ -978,16 +978,44 @@
             scrollBox.scrollLeft = scrollBox.scrollWidth;
         }
 
+        // Thống kê và lịch sử lấy từ GET /api/me/stats
+        function loadActivityStats() {
+            if (!Auth.isLoggedIn()) { return; }
+            const daysAgo = function (isoDate) {
+                const parts = isoDate.split("-");
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                return Math.round((today - new Date(parts[0], parts[1] - 1, parts[2])) / 86400000);
+            };
+            Api.get("/me/stats").then(function (stats) {
+                stats.joined.forEach(function (j) {
+                    const days = daysAgo(j.date);
+                    activityLog.push({ daysAgo: days, joined: 1, created: 0 });
+                    joinedActivityHistory.push({ daysAgo: days, activityId: j.activityId, title: j.title, sport: j.sport,
+                        park: j.park, costLabel: j.costAmount ? "Có phí (" + (j.costAmount / 1000) + "k)" : "Miễn phí" });
+                });
+                stats.created.forEach(function (date) {
+                    activityLog.push({ daysAgo: daysAgo(date), joined: 0, created: 1 });
+                });
+            }).catch(showApiError).finally(function () {
+                renderActivityHeatmap();
+                setupHistoryFilters();
+                renderJoinedHistory();
+            });
+        }
+
         document.addEventListener("DOMContentLoaded", function () {
             renderProfileView();
             if (Auth.isLoggedIn()) {
                 loadProfileFromServer();
             }
+            activityLog.splice(0, activityLog.length);
+            joinedActivityHistory.splice(0, joinedActivityHistory.length);
             renderActivityHeatmap();
+            loadActivityStats();
             document.getElementById("accBirthDate").addEventListener("input", function () {
                 formatBirthDateInput(this);
             });
-            setupHistoryFilters();
             setupSettingsPanel();
             setupAccountMenu();
         });

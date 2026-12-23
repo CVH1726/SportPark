@@ -1,3 +1,7 @@
+<p align="center"><img src="../assets/banners/user-stories.svg" alt="User Stories" width="100%"></p>
+
+[🏠 Mục lục tài liệu](../README.md)
+
 # User Stories
 
 Mỗi tiêu chí chấp nhận (AC) là một phép kiểm **Đạt/Không đạt**. Mã HTTP là hành vi của backend.
@@ -144,3 +148,7 @@ Mỗi tiêu chí chấp nhận (AC) là một phép kiểm **Đạt/Không đạ
 | US-16.1 | Tạo tài khoản phải có mật khẩu | ☐ | ☐ |
 | US-16.2 | Khóa tài khoản → token hiện tại hết hiệu lực ngay | ☐ | ☐ |
 | US-16.3 | Tự khóa hoặc tự bỏ quyền admin → 409 | ☐ | ☐ |
+
+---
+
+[⬅️ Use Case](use-cases.md) · [Cấu trúc thư mục ➡️](../02-architecture/folder-structure.md)

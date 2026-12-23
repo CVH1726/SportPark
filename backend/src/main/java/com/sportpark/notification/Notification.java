@@ -41,6 +41,10 @@ public class Notification {
     @Column(length = 60)
     private String icon;
 
+    /** activity | group: khớp với cài đặt thông báo ở trang Tài khoản. */
+    @Column(nullable = false, length = 20)
+    private String category = "activity";
+
     /** null = chưa đọc. */
     @Column(name = "read_at")
     private Instant readAt;

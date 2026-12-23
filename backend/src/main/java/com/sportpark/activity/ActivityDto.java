@@ -1,5 +1,6 @@
 package com.sportpark.activity;
 
+import com.sportpark.common.Labels;
 import com.sportpark.sport.SportDto;
 
 import java.time.Instant;
@@ -23,6 +24,7 @@ public record ActivityDto(
         String scheduleText,
         int costAmount,
         String level,
+        String levelLabel,
         int currentParticipants,
         int maxParticipants,
         boolean full,
@@ -55,6 +57,7 @@ public record ActivityDto(
                 a.getScheduleText(),
                 a.getCostAmount(),
                 a.getLevel().name(),
+                Labels.level(a.getLevel()),
                 current,
                 a.getMaxParticipants(),
                 current >= a.getMaxParticipants(),

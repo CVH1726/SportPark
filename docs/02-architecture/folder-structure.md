@@ -1,3 +1,7 @@
+<p align="center"><img src="../assets/banners/folder-structure.svg" alt="Cấu trúc thư mục" width="100%"></p>
+
+[🏠 Mục lục tài liệu](../README.md)
+
 # Cấu trúc thư mục
 
 ```text
@@ -63,3 +67,7 @@ SportPark/
 | `home.js`, `map.js`, `news.js` | Trang tương ứng |
 | `range-slider.js` | Thanh chọn khoảng |
 | `admin.js` | Khung trang quản trị |
+
+---
+
+[⬅️ User Stories](../01-requirements/user-stories.md) · [Bảo mật và xác thực ➡️](security-and-auth.md)

@@ -34,7 +34,7 @@
         const esc = AdminUI.esc;
         const sportOptions = Object.keys(sportCatalog).map(function (k) { return { value: k, label: sportCatalog[k].name }; });
         AdminUI.crudPage({
-            entity: "groups", singular: "nhóm", searchHint: "tên nhóm, trưởng nhóm, công viên",
+            entity: "groups", needs: ["parks"], singular: "nhóm", searchHint: "tên nhóm, trưởng nhóm, công viên",
             searchText: function (g) { return [g.name, g.leader, g.park].join(" "); },
             filters: [
                 { id: "sport", type: "select", icon: "fa-dumbbell", label: "Môn thể thao", allLabel: "Tất cả môn", options: sportOptions,
@@ -68,10 +68,10 @@
             fields: [
                 { name: "name", label: "Tên nhóm", required: true, full: true },
                 { name: "sport", label: "Môn thể thao", type: "select", options: sportOptions },
-                { name: "park", label: "Công viên", type: "select", options: function () { return AdminStore.get("parks").map(function (p) { return p.name; }); } },
-                { name: "leader", label: "Trưởng nhóm", required: true },
-                { name: "founded", label: "Thành lập", hint: "VD: 03/2024" },
-                { name: "members", label: "Số thành viên", type: "number" },
+                { name: "parkSlug", csvKey: "park", label: "Công viên", type: "select", options: function () { return AdminStore.get("parks").map(function (p) { return { value: p.slug, label: p.name }; }); } },
+                { name: "leaderEmail", label: "Email trưởng nhóm", required: true },
+                { name: "founded", label: "Thành lập", hint: "dd/mm/yyyy" },
+                { name: "maxMembers", label: "Số thành viên tối đa", type: "number" },
                 { name: "statusLabel", label: "Chế độ tham gia", type: "select", options: ["Hoạt động công khai", "Cần phê duyệt"] },
                 { name: "schedule", label: "Lịch sinh hoạt", full: true },
                 { name: "level", label: "Trình độ" },
@@ -83,15 +83,10 @@
                 { name: "image", label: "Link ảnh", full: true }
             ],
             defaults: function () {
-                return { name: "", sport: "cầu lông", park: "", leader: "", founded: "", members: 1, statusLabel: "Hoạt động công khai",
-                         schedule: "", level: "Mọi trình độ", fee: "Miễn phí", meetingPoint: "", description: "",
-                         highlights: [], rules: [], memberPreview: [], image: "", status: "visible" };
-            },
-            beforeSave: function (g, isNew) {
-                const info = sportCatalog[g.sport];
-                if (info) { g.icon = info.icon; g.badgeColor = info.color; }
-                g.badgeStyle = g.statusLabel === "Cần phê duyệt" ? "badge-paid" : "";
-                if (isNew && g.leader) { g.memberPreview = [g.leader]; }
+                const park = AdminStore.get("parks")[0];
+                return { name: "", sport: "cầu lông", parkSlug: park ? park.slug : "", leaderEmail: "", founded: "", maxMembers: 50,
+                         statusLabel: "Hoạt động công khai", schedule: "", level: "Mọi trình độ", fee: "Miễn phí", meetingPoint: "",
+                         description: "", highlights: [], rules: [], image: "" };
             }
         });
 

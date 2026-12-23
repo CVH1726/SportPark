@@ -34,9 +34,10 @@
         const esc = AdminUI.esc;
         const sportOptions = Object.keys(sportCatalog).map(function (k) { return { value: k, label: sportCatalog[k].name }; });
         const parkOptions = function () { return AdminStore.get("parks").map(function (p) { return p.name; }); };
+        const parkChoices = function () { return AdminStore.get("parks").map(function (p) { return { value: p.slug, label: p.name }; }); };
 
         AdminUI.crudPage({
-            entity: "activities", singular: "hoạt động", searchHint: "tên, công viên, người tổ chức",
+            entity: "activities", needs: ["parks"], singular: "hoạt động", searchHint: "tên, công viên, người tổ chức",
             searchText: function (a) { return [a.title, a.park, a.organizer, a.sport].join(" "); },
             filters: [
                 { id: "sport", type: "select", icon: "fa-dumbbell", label: "Môn thể thao", allLabel: "Tất cả môn", options: sportOptions,
@@ -86,30 +87,25 @@
             fields: [
                 { name: "title", label: "Tên hoạt động", required: true, full: true },
                 { name: "sport", label: "Môn thể thao", type: "select", options: sportOptions },
-                { name: "park", label: "Công viên", type: "select", options: parkOptions },
+                { name: "parkSlug", csvKey: "park", label: "Công viên", type: "select", options: parkChoices },
                 { name: "meetingPoint", label: "Điểm tập trung", full: true },
                 { name: "date", label: "Ngày bắt đầu", required: true, hint: "Định dạng dd/mm/yyyy" },
-                { name: "schedule", label: "Lịch tập", hint: "VD: Thứ 3 & 5, 18:00 - 20:00" },
+                { name: "startTime", label: "Giờ bắt đầu", required: true, hint: "HH:MM" },
+                { name: "endTime", label: "Giờ kết thúc", required: true, hint: "HH:MM" },
+                { name: "schedule", label: "Lịch tập (hiển thị)", hint: "VD: Thứ 3 & 5, 18:00 - 20:00" },
                 { name: "level", label: "Trình độ", type: "select", options: ["Người mới", "Trung bình", "Mọi trình độ", "Nâng cao"] },
                 { name: "organizer", label: "Người tổ chức" },
-                { name: "costLabel", label: "Chi phí (hiển thị)", hint: "VD: Miễn phí, 30.000đ/buổi" },
                 { name: "costAmount", label: "Chi phí (số, VNĐ)", type: "number" },
-                { name: "currentParticipants", label: "Đã đăng ký", type: "number" },
                 { name: "maxParticipants", label: "Số người tối đa", type: "number", required: true },
                 { name: "equipmentNote", label: "Dụng cụ cần chuẩn bị", type: "textarea", full: true },
                 { name: "description", label: "Mô tả", type: "textarea", full: true },
                 { name: "image", label: "Link ảnh", full: true }
             ],
             defaults: function () {
-                return { title: "", sport: "cầu lông", park: parkOptions()[0] || "", meetingPoint: "", date: "", schedule: "", level: "Mọi trình độ",
-                         organizer: "", costLabel: "Miễn phí", costAmount: 0, currentParticipants: 0, maxParticipants: 20,
-                         equipmentNote: "", description: "", image: "", status: "visible", badgeStyle: "" };
-            },
-            beforeSave: function (a) {
-                const info = sportCatalog[a.sport];
-                if (info) { a.icon = info.icon; a.badgeColor = info.color; }
-                a.badgeStyle = a.costAmount > 0 ? "badge-paid" : "";
-                if (a.currentParticipants > a.maxParticipants) { a.currentParticipants = a.maxParticipants; }
+                const park = parkChoices()[0];
+                return { title: "", sport: "cầu lông", parkSlug: park ? park.value : "", meetingPoint: "", date: "", startTime: "06:00",
+                         endTime: "08:00", schedule: "", level: "Mọi trình độ", organizer: "", costAmount: 0, maxParticipants: 20,
+                         equipmentNote: "", description: "", image: "" };
             }
         });
 

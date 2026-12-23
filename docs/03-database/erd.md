@@ -1,8 +1,13 @@
+<p align="center"><img src="../assets/banners/erd.svg" alt="Sơ đồ thực thể - quan hệ (ERD)" width="100%"></p>
+
+[🏠 Mục lục tài liệu](../README.md)
+
 # ERD
 
 Sơ đồ quan hệ sinh từ database sau khi chạy migration. Chi tiết cột: [database-schema.md](database-schema.md).
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 erDiagram
     sport_groups |o--o{ activities : "group_id"
     users ||--o{ activities : "organizer_id"
@@ -199,3 +204,7 @@ erDiagram
 ```
 
 `notifications.category` được thêm ở V3; các cột hồ sơ của `users` và bảng `refresh_tokens` được thêm ở V2.
+
+---
+
+[⬅️ Từ điển dữ liệu](database-schema.md) · [Migration với Flyway ➡️](migration-guide.md)

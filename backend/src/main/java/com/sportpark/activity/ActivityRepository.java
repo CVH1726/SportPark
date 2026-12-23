@@ -1,5 +1,10 @@
 package com.sportpark.activity;
 
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -7,7 +12,13 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-public interface ActivityRepository extends JpaRepository<Activity, Long> {
+public interface ActivityRepository extends JpaRepository<Activity, Long>, JpaSpecificationExecutor<Activity> {
+
+    /** Khóa dòng hoạt động để hai người không cùng lấy chỗ cuối cùng. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from Activity a where a.id = :id")
+    Optional<Activity> lockById(@Param("id") Long id);
+
 
     /** "Hoạt động bạn đã tạo". */
     List<Activity> findByOrganizerIdOrderByStartTimeDesc(Long organizerId);

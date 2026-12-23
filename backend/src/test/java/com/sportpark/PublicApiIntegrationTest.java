@@ -63,7 +63,7 @@ class PublicApiIntegrationTest extends PostgresIntegrationTest {
 
     @Test
     void activitiesListAndDetail() throws Exception {
-        JsonNode list = getOk("/api/activities");
+        JsonNode list = getOk("/api/activities").get("items");
         assertThat(list.isArray()).isTrue();
         assertThat(list.size()).isGreaterThan(0);
 
@@ -86,7 +86,7 @@ class PublicApiIntegrationTest extends PostgresIntegrationTest {
 
     @Test
     void newsListNewestFirstAndDetail() throws Exception {
-        JsonNode list = getOk("/api/news");
+        JsonNode list = getOk("/api/news").get("items");
         assertThat(list.size()).isGreaterThan(1);
         LocalDate previous = LocalDate.MAX;
         for (JsonNode n : list) {
@@ -106,7 +106,7 @@ class PublicApiIntegrationTest extends PostgresIntegrationTest {
 
     @Test
     void mapMarkersHaveCoordinates() throws Exception {
-        JsonNode markers = getOk("/api/map/markers");
+        JsonNode markers = getOk("/api/map/markers").get("markers");
         assertThat(markers.isArray()).isTrue();
         assertThat(markers.size()).isGreaterThan(0);
         for (JsonNode m : markers) {

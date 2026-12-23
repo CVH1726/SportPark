@@ -1,6 +1,12 @@
+<p align="center"><img src="../assets/banners/database-schema.svg" alt="Từ điển dữ liệu" width="100%"></p>
+
+[🏠 Mục lục tài liệu](../README.md)
+
 # Từ điển dữ liệu
 
 Sinh từ catalog của PostgreSQL 16 sau khi chạy V1 → V3. Gồm **17 bảng** (không tính `flyway_schema_history` do Flyway tạo). Ký hiệu: **PK** khóa chính, **FK** khóa ngoại, **UQ** duy nhất.
+
+<p align="center"><img src="../assets/charts/db-columns.svg" alt="Số cột mỗi bảng" width="80%"></p>
 
 ## Danh sách bảng
 
@@ -415,3 +421,7 @@ Refresh token
 - `ix_refresh_tokens_user`: `btree (user_id)`
 - `refresh_tokens_pkey`: `btree (id)` (unique)
 - `uq_refresh_tokens_hash`: `btree (token_hash)` (unique)
+
+---
+
+[⬅️ Kiến trúc hệ thống](../02-architecture/system-architecture.md) · [Sơ đồ thực thể - quan hệ (ERD) ➡️](erd.md)

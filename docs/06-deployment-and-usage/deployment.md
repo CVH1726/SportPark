@@ -1,3 +1,7 @@
+<p align="center"><img src="../assets/banners/deployment.svg" alt="Triển khai production" width="100%"></p>
+
+[🏠 Mục lục tài liệu](../README.md)
+
 # Triển khai production
 
 Dựa trên thư mục `deploy/` và `DEPLOY.md`. `[CẦN XÁC NHẬN]` Cấu hình này chưa được build và chạy thử khi lập tài liệu.
@@ -58,3 +62,7 @@ docker compose -f docker-compose.prod.yml --env-file .env exec -T db pg_dump -U 
 - [ ] Rà soát dữ liệu mẫu trong `frontend/js/data.js` (hiện dùng làm dự phòng khi API lỗi)
 
 `[CẦN XÁC NHẬN]` Tên miền, hạ tầng đích, giám sát, lịch sao lưu.
+
+---
+
+[⬅️ Kế hoạch kiểm thử](../05-testing/test-plan.md) · [Cài đặt và chạy local ➡️](setup-local.md)

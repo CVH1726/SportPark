@@ -1,8 +1,13 @@
+<p align="center"><img src="../assets/banners/activity-diagrams.svg" alt="Sơ đồ hoạt động và trạng thái" width="100%"></p>
+
+[🏠 Mục lục tài liệu](../README.md)
+
 # Activity Diagram
 
 ## 1. Đăng ký tham gia hoạt động
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 flowchart TD
     S([Bấm tham gia]) --> L{Đã đăng nhập?}
     L -- Không --> LG[Chuyển tới login.html] --> E([Kết thúc])
@@ -20,6 +25,7 @@ flowchart TD
 ## 2. Vòng đời đăng ký
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 stateDiagram-v2
     [*] --> PENDING: đăng ký
     [*] --> APPROVED: thành viên nhóm / người tổ chức
@@ -35,6 +41,7 @@ stateDiagram-v2
 ## 3. Vòng đời hoạt động
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 stateDiagram-v2
     [*] --> VISIBLE: tạo
     VISIBLE --> CANCELLED: người tổ chức hủy
@@ -45,6 +52,7 @@ stateDiagram-v2
 ## 4. Vòng đời thành viên nhóm
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 stateDiagram-v2
     [*] --> ACTIVE: vào nhóm OPEN hoặc tạo nhóm
     [*] --> PENDING: xin vào nhóm APPROVAL
@@ -60,6 +68,7 @@ stateDiagram-v2
 ## 5. Tạo và quản lý nhóm
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 flowchart TD
     A([Tạo nhóm]) --> B{Dữ liệu hợp lệ?}
     B -- Không --> X[400]
@@ -75,6 +84,7 @@ flowchart TD
 ## 6. Khởi động backend
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 flowchart TD
     A([Khởi động]) --> B[Flyway migrate] --> C[Hibernate validate]
     C --> D{sportpark.seed.enabled?}
@@ -90,3 +100,7 @@ flowchart TD
     J -- Có --> K[Tạo admin] --> Z
     J -- Không --> Q[Dừng với lỗi]
 ```
+
+---
+
+[⬅️ Migration với Flyway](../03-database/migration-guide.md) · [Tài liệu REST API ➡️](api-endpoints.md)

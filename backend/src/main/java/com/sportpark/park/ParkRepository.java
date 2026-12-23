@@ -1,5 +1,6 @@
 package com.sportpark.park;
 
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import com.sportpark.common.PublishStatus;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -7,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
-public interface ParkRepository extends JpaRepository<Park, Long> {
+public interface ParkRepository extends JpaRepository<Park, Long>, JpaSpecificationExecutor<Park> {
 
     Optional<Park> findBySlug(String slug);
 

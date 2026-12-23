@@ -1,5 +1,6 @@
 package com.sportpark.activity;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,6 +15,12 @@ public interface ActivityRegistrationRepository extends JpaRepository<ActivityRe
     long countByActivityIdAndStatus(Long activityId, RegistrationStatus status);
 
     Optional<ActivityRegistration> findByActivityIdAndUserId(Long activityId, Long userId);
+
+    @EntityGraph(attributePaths = "user")
+    List<ActivityRegistration> findByActivityIdAndStatusOrderByCreatedAtAsc(Long activityId, RegistrationStatus status);
+
+    @EntityGraph(attributePaths = {"activity", "activity.sport", "activity.park", "activity.organizer", "activity.group"})
+    List<ActivityRegistration> findByUserIdOrderByCreatedAtDesc(Long userId);
 
     /** "Hoạt động bạn đã đăng ký". */
     List<ActivityRegistration> findByUserIdAndStatus(Long userId, RegistrationStatus status);

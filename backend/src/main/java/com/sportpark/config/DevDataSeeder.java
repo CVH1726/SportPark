@@ -49,6 +49,15 @@ public class DevDataSeeder implements ApplicationRunner {
             connection.setAutoCommit(false);
             try {
                 populator.populate(connection);
+                // Dữ liệu mẫu có ngày cố định: dời nguyên số tuần để hoạt động còn đăng ký được (giữ đúng thứ trong tuần)
+                try (var statement = connection.createStatement()) {
+                    statement.executeUpdate("""
+                            UPDATE activities a SET start_time = a.start_time + s.shift, end_time = a.end_time + s.shift
+                            FROM (SELECT make_interval(weeks => CEIL(EXTRACT(EPOCH FROM (NOW() - MIN(start_time))) / 604800)::int) AS shift
+                                  FROM activities WHERE group_id IS NULL AND start_time < NOW()) s
+                            WHERE a.group_id IS NULL AND s.shift IS NOT NULL
+                            """);
+                }
                 connection.commit();
             } catch (Exception e) {
                 connection.rollback();

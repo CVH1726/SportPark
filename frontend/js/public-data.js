@@ -126,7 +126,8 @@ const PublicData = (function () {
             image: dto.imageUrl || FALLBACK_IMAGE,
             badgeColor: dto.sport.color,
             icon: dto.sport.icon,
-            registrationOpen: dto.registrationOpen
+            registrationOpen: dto.registrationOpen,
+            groupId: dto.group ? dto.group.id : null
         };
     }
 
@@ -313,5 +314,11 @@ const PublicData = (function () {
         });
     }
 
-    return { load: load, whenReady: whenReady, loadNewsDetail: loadNewsDetail };
+    // Nạp lại sau khi dữ liệu thay đổi (đăng ký, tạo, sửa...)
+    function reload(names) {
+        names.forEach(function (name) { delete inFlight[name]; });
+        return load(names);
+    }
+
+    return { load: load, reload: reload, whenReady: whenReady, loadNewsDetail: loadNewsDetail, toActivity: toActivity };
 })();

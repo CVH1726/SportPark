@@ -20,6 +20,7 @@ spring:
       hibernate:
         jdbc:
           time_zone: UTC
+        default_batch_fetch_size: 50
 
   flyway:
     enabled: true
@@ -35,6 +36,9 @@ server:
   port: ${PORT:8080}
 
 sportpark:
+  admin:
+    email: ${ADMIN_EMAIL:}          # tạo admin đầu tiên khi không nạp dữ liệu mẫu
+    password: ${ADMIN_PASSWORD:}
   seed:
     enabled: false                 # chỉ bật ở profile dev
   jwt:

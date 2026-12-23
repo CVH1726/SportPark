@@ -1,4 +1,10 @@
+<p align="center"><img src="../assets/banners/test-plan.svg" alt="Kế hoạch kiểm thử" width="100%"></p>
+
+[🏠 Mục lục tài liệu](../README.md)
+
 # Kế hoạch kiểm thử
+
+<p align="center"><img src="../assets/charts/test-cases.svg" alt="Test case theo nhóm" width="80%"></p>
 
 ## 1. Mục tiêu và phạm vi
 
@@ -45,3 +51,7 @@ CI (`.github/workflows/ci.yml`): `mvn -B verify` và `node --check frontend/js/*
 - Không có test tự động cho frontend.
 - Chưa có test cho `POST /api/contact` và giới hạn tần suất của nó, thông báo nhóm, phân vai, thống kê, phần lớn thao tác CRUD admin, `ProductionBootstrap`.
 - Chưa có test cạnh tranh đồng thời cho sức chứa.
+
+---
+
+[⬅️ Test Cases](test-cases.md) · [Triển khai production ➡️](../06-deployment-and-usage/deployment.md)

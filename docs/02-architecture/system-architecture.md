@@ -1,3 +1,7 @@
+<p align="center"><img src="../assets/banners/system-architecture.svg" alt="Kiến trúc hệ thống" width="100%"></p>
+
+[🏠 Mục lục tài liệu](../README.md)
+
 # Kiến trúc hệ thống
 
 ## 1. Tổng quan
@@ -15,6 +19,7 @@
 ## 2. Môi trường development
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 flowchart LR
     B["Trình duyệt"] -->|"HTML/CSS/JS :5500 hoặc :5501"| LS["Live Server"]
     B -->|"REST JSON :8080, Bearer token"| API["Spring Boot (profile dev)"]
@@ -25,6 +30,7 @@ flowchart LR
 ## 3. Môi trường production (`deploy/docker-compose.prod.yml`)
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 flowchart LR
     U["Người dùng"] -->|HTTPS| TLS["Lớp TLS (tự bổ sung)"]
     TLS -.->|HTTP| WEB
@@ -39,6 +45,7 @@ Compose không chứa lớp TLS.
 ## 4. Phân lớp backend
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 flowchart TD
     REQ["HTTP request"] --> F["CORS + JwtAuthenticationFilter + SecurityConfig"]
     F --> C["Controller: nhận tham số, @Valid"]
@@ -57,6 +64,7 @@ flowchart TD
 ## 5. Kiến trúc frontend
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 flowchart LR
     API_JS["api.js<br/>gọi API, token"] --> AUTH["auth.js"]
     API_JS --> PUB["public-data.js<br/>nạp dữ liệu công khai"]
@@ -75,3 +83,7 @@ flowchart LR
 | Số người tham gia tính từ `activity_registrations` | Không có cột đếm; danh sách dùng truy vấn gộp |
 | "Ẩn" thay vì xóa | Giữ lịch sử |
 | Giới hạn tần suất trong bộ nhớ | Chỉ đúng khi chạy một instance |
+
+---
+
+[⬅️ Bảo mật và xác thực](security-and-auth.md) · [Từ điển dữ liệu ➡️](../03-database/database-schema.md)

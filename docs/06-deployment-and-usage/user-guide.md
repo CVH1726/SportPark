@@ -1,4 +1,12 @@
+<p align="center"><img src="../assets/banners/user-guide.svg" alt="Hướng dẫn sử dụng" width="100%"></p>
+
+[🏠 Mục lục tài liệu](../README.md)
+
 # Hướng dẫn sử dụng
+
+<p align="center"><img src="../assets/screenshots/login.png" alt="Màn hình đăng nhập" width="80%"><br><em>Màn hình đăng nhập (dữ liệu mẫu, chụp khi không chạy backend)</em></p>
+
+<p align="center"><img src="../assets/screenshots/news.png" alt="Trang Tin tức" width="80%"><br><em>Trang Tin tức (dữ liệu mẫu, chụp khi không chạy backend)</em></p>
 
 ## Người dùng
 
@@ -47,3 +55,7 @@ Lưu ý:
 - Khóa tài khoản có hiệu lực ngay.
 - Lọc, sắp xếp và xuất CSV thực hiện trên dữ liệu đã tải về trình duyệt.
 - Tin nhắn liên hệ chưa có trang xem; đọc trực tiếp bảng `contact_messages`.
+
+---
+
+[⬅️ Cài đặt và chạy local](setup-local.md)

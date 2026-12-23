@@ -1,47 +1,87 @@
 // Bộ khung dùng chung cho các trang quản trị: menu, lưu trữ, bảng CRUD, form popup.
-const AdminStore = {
-    PREFIX: "sportpark_admin_",
+// Dữ liệu quản trị lấy và ghi qua /api/admin/**. get() trả bản đã nạp bằng load().
+const AdminStore = (function () {
+    const cache = {};
+    const CROWD = { QUIET: "Thoáng đãng", MODERATE: "Trung bình", CROWDED: "Đông đúc" };
+    const POLICY = { OPEN: "Hoạt động công khai", APPROVAL: "Cần phê duyệt" };
+    const LEVEL = { BEGINNER: "Người mới", INTERMEDIATE: "Trung bình", ADVANCED: "Nâng cao", ALL_LEVELS: "Mọi trình độ" };
 
-    // Lấy danh sách; với users thì tự khởi tạo dữ liệu mẫu lần đầu
-    get: function (entity) {
-        if (typeof SPORTPARK_RAW !== "undefined" && SPORTPARK_RAW[entity]) {
-            return SPORTPARK_RAW[entity];
-        }
-        try {
-            const saved = JSON.parse(localStorage.getItem(this.PREFIX + entity));
-            if (Array.isArray(saved)) { return saved; }
-        } catch (e) { /* bỏ qua */ }
-        const seed = (entity === "users") ? AdminStore.seedUsers() : [];
-        this.save(entity, seed);
-        return seed;
-    },
-
-    save: function (entity, list) {
-        localStorage.setItem(this.PREFIX + entity, JSON.stringify(list));
-        if (typeof SPORTPARK_RAW !== "undefined" && SPORTPARK_RAW[entity]) {
-            SPORTPARK_RAW[entity] = list;
-        }
-    },
-
-    // Xóa mọi chỉnh sửa của admin, trả về dữ liệu gốc trong data.js
-    resetAll: function () {
-        ["activities", "parks", "groups", "news", "users"].forEach(function (k) {
-            localStorage.removeItem(AdminStore.PREFIX + k);
-        });
-    },
-
-    seedUsers: function () {
-        return [
-            { id: 1, name: "Hào Chu Văn",     email: "haochuvan@example.com", role: "user",  status: "active", joined: "01/09/2026" },
-            { id: 2, name: "Quản trị viên",   email: "admin@sportpark.vn",    role: "admin", status: "active", joined: "01/08/2026" },
-            { id: 3, name: "Minh Tuấn",       email: "minhtuan@example.com",  role: "user",  status: "active", joined: "12/09/2026" },
-            { id: 4, name: "Thu Hà",          email: "thuha@example.com",     role: "user",  status: "active", joined: "20/09/2026" },
-            { id: 5, name: "Quang Huy",       email: "quanghuy@example.com",  role: "user",  status: "active", joined: "02/10/2026" },
-            { id: 6, name: "Bảo Ngọc",        email: "baongoc@example.com",   role: "user",  status: "locked", joined: "15/10/2026" },
-            { id: 7, name: "Đức Anh",         email: "ducanh@example.com",    role: "user",  status: "active", joined: "28/10/2026" }
-        ];
+    function codeOf(map, label) {
+        return Object.keys(map).find(function (k) { return map[k] === label; });
     }
-};
+    function viDate(iso) { return iso ? iso.split("-").reverse().join("/") : ""; }
+    function isoDate(vi) {
+        if (!vi) { return null; }
+        const p = String(vi).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (!p) { throw new Error("Ngày phải theo định dạng dd/mm/yyyy."); }
+        return p[3] + "-" + p[2].padStart(2, "0") + "-" + p[1].padStart(2, "0");
+    }
+    function sportView(code) {
+        const s = sportCatalog[code] || { name: code, icon: "fa-medal", color: "#64748b" };
+        return { key: code, name: s.name, icon: s.icon, color: s.color };
+    }
+
+    // Đổi dữ liệu máy chủ sang dạng các trang quản trị đang dùng
+    const toView = {
+        activities: function (a) {
+            const s = sportView(a.sport);
+            return Object.assign({}, a, { date: viDate(a.date), level: a.levelLabel, icon: s.icon, badgeColor: s.color,
+                costLabel: a.costAmount ? "Có phí (" + a.costAmount.toLocaleString("vi-VN") + "đ)" : "Miễn phí" });
+        },
+        parks: function (p) {
+            const label = CROWD[p.crowdLevel] || "Trung bình";
+            return Object.assign({}, p, { crowdLabel: label, crowdLevel: label.toLowerCase(), sports: p.sports.map(sportView) });
+        },
+        groups: function (g) {
+            return Object.assign({}, g, { founded: viDate(g.foundedOn), statusLabel: POLICY[g.joinPolicy] });
+        },
+        news: function (n) { return Object.assign({}, n, { date: viDate(n.date) }); },
+        users: function (u) {
+            return Object.assign({}, u, { role: u.role.toLowerCase(), joined: viDate(u.joined), password: "" });
+        }
+    };
+
+    const toPayload = {
+        activities: function (a) {
+            return Object.assign({}, a, { date: isoDate(a.date), level: codeOf(LEVEL, a.level) });
+        },
+        parks: function (p) {
+            const num = function (v) { return v === "" || v === null || v === undefined ? null : Number(v); };
+            return Object.assign({}, p, { crowdLevel: codeOf(CROWD, p.crowdLabel), rating: num(p.rating),
+                latitude: num(p.latitude), longitude: num(p.longitude),
+                sports: (p.sports || []).map(function (s) { return s.key; }) });
+        },
+        groups: function (g) {
+            return Object.assign({}, g, { foundedOn: isoDate(g.founded), joinPolicy: codeOf(POLICY, g.statusLabel) });
+        },
+        news: function (n) { return Object.assign({}, n, { date: isoDate(n.date) }); },
+        users: function (u) { return Object.assign({}, u, { role: u.role.toUpperCase() }); }
+    };
+
+    function load(entities) {
+        return Promise.all(entities.map(function (e) {
+            return Api.get("/admin/" + e).then(function (rows) { cache[e] = rows.map(toView[e]); });
+        }));
+    }
+
+    return {
+        load: load,
+        get: function (entity) { return cache[entity] || []; },
+        save: async function (entity, item, isNew) {
+            const body = toPayload[entity](item);
+            if (isNew) {
+                await Api.post("/admin/" + entity, body);
+            } else {
+                await Api.put("/admin/" + entity + "/" + item.id, body);
+            }
+            await load([entity]);
+        },
+        setStatus: async function (entity, ids, off) {
+            await Api.patch("/admin/" + entity + "/status", { ids: ids.map(Number), off: off });
+            await load([entity]);
+        }
+    };
+})();
 
 const AdminUI = (function () {
     const MENU = [
@@ -82,9 +122,8 @@ const AdminUI = (function () {
                 }).join("")}
                 <div class="menu-sep"></div>
                 <a href="../index.html"><i class="fa-solid fa-arrow-up-right-from-square"></i><span>Xem trang người dùng</span></a>
-                <a href="#" onclick="AdminUI.resetData(event)"><i class="fa-solid fa-rotate-left"></i><span>Khôi phục dữ liệu gốc</span></a>
             </nav>
-            <div class="admin-side-foot">SportPark Admin · prototype</div>`;
+            <div class="admin-side-foot">SportPark Admin</div>`;
         document.getElementById("adminTopbar").innerHTML = `
             <h1><i class="fa-solid ${icon}"></i> ${esc(title)}</h1>
             <div class="admin-user">
@@ -96,17 +135,14 @@ const AdminUI = (function () {
 
     function logout(e) {
         e.preventDefault();
-        Auth.logout();
-        window.location.href = "../login.html";
+        Promise.resolve(Auth.logout()).finally(function () { window.location.href = "../login.html"; });
     }
 
-    function resetData(e) {
-        e.preventDefault();
-        if (confirm("Khôi phục toàn bộ dữ liệu về bản gốc trong data.js? Mọi chỉnh sửa của admin sẽ mất.")) {
-            AdminStore.resetAll();
-            window.location.reload();
-        }
+    function showError(error) {
+        const field = error && error.errors ? Object.values(error.errors)[0] : null;
+        toast(field || (error && error.message) || "Đã có lỗi xảy ra.");
     }
+
 
     // ---------- Bảng CRUD tổng quát (bộ lọc nâng cao, sắp xếp, phân trang, thao tác hàng loạt, xuất CSV) ----------
     function viDateToISO(str) {
@@ -124,8 +160,16 @@ const AdminUI = (function () {
         return (h > 23 || mi > 59) ? NaN : h * 60 + mi;
     }
 
+    // Nạp dữ liệu từ máy chủ rồi mới dựng trang
     function crudPage(cfg) {
-        const idKey = cfg.idKey || "id";
+        document.getElementById("adminContent").innerHTML = "<p>Đang tải dữ liệu…</p>";
+        AdminStore.load([cfg.entity].concat(cfg.needs || [])).then(function () { buildCrud(cfg); }).catch(function (error) {
+            document.getElementById("adminContent").innerHTML = "<p>Không tải được dữ liệu: " + esc(error.message) + "</p>";
+        });
+    }
+
+    function buildCrud(cfg) {
+        const idKey = "id";
         const toggle = cfg.toggle || { off: "hidden", on: "visible", offLabel: "Đã ẩn", onLabel: "Hiển thị", offIcon: "fa-eye", onIcon: "fa-eye-slash", offTip: "Hiện lại", onTip: "Ẩn" };
         const filters = cfg.filters || [];
         const sorts = cfg.sorts || [{ label: "Mặc định", cmp: function () { return 0; } }];
@@ -133,7 +177,7 @@ const AdminUI = (function () {
         const root = document.getElementById("adminContent");
 
         function list() { return AdminStore.get(cfg.entity); }
-        function isOff(item) { return item.status === toggle.off; }
+        function isOff(item) { return item.status === toggle.off || item.status === "cancelled"; }
         function idOf(item) { return String(item[idKey]); }
 
         function filterControl(f) {
@@ -267,7 +311,6 @@ const AdminUI = (function () {
             bar.innerHTML = `<strong>Đã chọn ${n} ${esc(cfg.singular)}</strong><span class="spacer"></span>
                 <button class="ad-btn sm" data-bulk="on"><i class="fa-solid ${toggle.offIcon}"></i> ${esc(toggle.offTip)}</button>
                 <button class="ad-btn sm" data-bulk="off"><i class="fa-solid ${toggle.onIcon}"></i> ${esc(toggle.onTip)}</button>
-                ${cfg.noDelete ? "" : '<button class="ad-btn sm danger" data-bulk="delete"><i class="fa-solid fa-trash"></i> Xóa</button>'}
                 <button class="ad-btn sm" data-bulk="clear">Bỏ chọn</button>`;
         }
 
@@ -307,11 +350,10 @@ const AdminUI = (function () {
                     return `<tr class="${state.selected.has(idOf(item)) ? "selected" : ""}">
                         <td><input type="checkbox" data-sel="${id}" ${state.selected.has(idOf(item)) ? "checked" : ""}></td>
                         ${cfg.columns.map(function (c) { return `<td>${c.render(item)}</td>`; }).join("")}
-                        <td><span class="tag ${off ? "off" : "ok"}">${off ? toggle.offLabel : toggle.onLabel}</span></td>
+                        <td><span class="tag ${off ? "off" : "ok"}">${item.status === "cancelled" ? "Đã hủy" : (off ? toggle.offLabel : toggle.onLabel)}</span></td>
                         <td><div class="actions">
                             <button class="ad-btn sm" data-act="edit" data-id="${id}" title="Sửa"><i class="fa-solid fa-pen"></i></button>
-                            <button class="ad-btn sm" data-act="toggle" data-id="${id}" title="${off ? toggle.offTip : toggle.onTip}"><i class="fa-solid ${off ? toggle.offIcon : toggle.onIcon}"></i></button>
-                            ${cfg.noDelete ? "" : `<button class="ad-btn sm danger" data-act="delete" data-id="${id}" title="Xóa"><i class="fa-solid fa-trash"></i></button>`}
+                            ${item.status === "cancelled" ? "" : `<button class="ad-btn sm" data-act="toggle" data-id="${id}" title="${off ? toggle.offTip : toggle.onTip}"><i class="fa-solid ${off ? toggle.offIcon : toggle.onIcon}"></i></button>`}
                         </div></td></tr>`;
                 }).join("");
             }
@@ -324,11 +366,13 @@ const AdminUI = (function () {
         // ----- Xuất CSV (theo kết quả đang lọc) -----
         function exportCsv() {
             const rows = filteredRows();
-            const cell = function (v) { return '"' + String(Array.isArray(v) ? v.join(" | ") : (v === undefined || v === null ? "" : v)).replace(/"/g, '""') + '"'; };
-            const fields = cfg.fields.filter(function (f) { return f.type !== "sports"; });
+            const cell = function (v) { let text = String(Array.isArray(v) ? v.join(" | ") : (v === undefined || v === null ? "" : v));
+                if (/^[=+\-@\t\r]/.test(text)) { text = "'" + text; }
+                return '"' + text.replace(/"/g, '""') + '"'; };
+            const fields = cfg.fields.filter(function (f) { return f.type !== "sports" && f.type !== "password"; });
             const head = fields.map(function (f) { return cell(f.label); }).concat([cell("Trạng thái")]).join(",");
             const lines = rows.map(function (item) {
-                return fields.map(function (f) { return cell(item[f.name]); }).concat([cell(isOff(item) ? toggle.offLabel : toggle.onLabel)]).join(",");
+                return fields.map(function (f) { return cell(item[f.csvKey || f.name]); }).concat([cell(isOff(item) ? toggle.offLabel : toggle.onLabel)]).join(",");
             });
             const blob = new Blob(["\uFEFF" + [head].concat(lines).join("\r\n")], { type: "text/csv;charset=utf-8;" });
             const a = document.createElement("a");
@@ -361,7 +405,7 @@ const AdminUI = (function () {
                     return `<label style="font-weight:500;color:var(--text-main);font-size:13px;display:flex;gap:6px;align-items:center;"><input type="checkbox" name="${f.name}" value="${esc(k)}" ${chosen.includes(k) ? "checked" : ""}> ${esc(sportCatalog[k].name)}</label>`;
                 }).join("")}</div>`;
             } else {
-                input = `<input id="${id}" name="${f.name}" type="${f.type === "number" ? "number" : "text"}" ${f.step ? `step="${f.step}"` : ""} value="${esc(value)}">`;
+                input = `<input id="${id}" name="${f.name}" type="${f.type === "number" || f.type === "password" ? f.type : "text"}" ${f.type === "password" ? 'autocomplete="new-password"' : ""} ${f.step ? `step="${f.step}"` : ""} value="${esc(value)}">`;
             }
             return `<div class="ad-field ${f.full ? "full" : ""}">${label}${input}${hint}</div>`;
         }
@@ -389,7 +433,7 @@ const AdminUI = (function () {
                 let v = form.elements[f.name].value;
                 if (f.type === "number") { v = v === "" ? 0 : Number(v); }
                 else if (f.type === "lines") { v = v.split("\n").map(function (x) { return x.trim(); }).filter(Boolean); }
-                else { v = v.trim(); }
+                else if (f.type !== "password") { v = v.trim(); }
                 if (f.required && (v === "" || (Array.isArray(v) && v.length === 0))) {
                     toast("Vui lòng nhập: " + f.label);
                     form.elements[f.name].focus();
@@ -400,27 +444,32 @@ const AdminUI = (function () {
             return out;
         }
 
-        function onSubmit(e) {
+        async function onSubmit(e) {
             e.preventDefault();
             const values = readForm();
             if (!values) { return; }
-            const all = list();
-            if (state.editing) {
-                Object.assign(state.editing, values);
-                if (cfg.beforeSave) { cfg.beforeSave(state.editing, false, all); }
-                toast("Đã cập nhật " + cfg.singular);
-            } else {
-                const item = Object.assign({}, cfg.defaults(), values);
-                if (cfg.beforeSave) { cfg.beforeSave(item, true, all); }
-                if (item[idKey] === undefined || item[idKey] === "") {
-                    item[idKey] = all.reduce(function (m, x) { return Math.max(m, Number(x[idKey]) || 0); }, 0) + 1;
-                }
-                all.push(item);
-                toast("Đã thêm " + cfg.singular);
+            const isNew = !state.editing;
+            const item = Object.assign({}, state.editing || cfg.defaults(), values);
+            const button = document.querySelector('#adForm button[type="submit"]');
+            button.disabled = true;
+            try {
+                await AdminStore.save(cfg.entity, item, isNew);
+                toast((isNew ? "Đã thêm " : "Đã cập nhật ") + cfg.singular);
+                closeForm();
+                render();
+            } catch (error) {
+                showError(error);
+            } finally {
+                button.disabled = false;
             }
-            AdminStore.save(cfg.entity, all);
-            closeForm();
-            render();
+        }
+
+        function changeStatus(ids, off, message) {
+            AdminStore.setStatus(cfg.entity, ids, off).then(function () {
+                state.selected = new Set();
+                toast(message);
+                render();
+            }).catch(showError);
         }
 
         // ----- Sự kiện -----
@@ -443,20 +492,9 @@ const AdminUI = (function () {
         }
 
         function bulkChange(act) {
-            const all = list();
-            const ids = state.selected;
             if (act === "clear") { state.selected = new Set(); render(); return; }
-            if (act === "delete") {
-                if (!confirm("Xóa " + ids.size + " " + cfg.singular + " đã chọn? Hành động không thể hoàn tác.")) { return; }
-                AdminStore.save(cfg.entity, all.filter(function (x) { return !ids.has(idOf(x)); }));
-                toast("Đã xóa " + ids.size + " " + cfg.singular);
-                state.selected = new Set();
-            } else {
-                all.forEach(function (x) { if (ids.has(idOf(x))) { x.status = act === "off" ? toggle.off : toggle.on; } });
-                AdminStore.save(cfg.entity, all);
-                toast("Đã cập nhật " + ids.size + " " + cfg.singular);
-            }
-            render();
+            const ids = Array.from(state.selected);
+            changeStatus(ids, act === "off", "Đã cập nhật " + ids.length + " " + cfg.singular);
         }
 
         root.addEventListener("input", function (e) {
@@ -489,16 +527,8 @@ const AdminUI = (function () {
             if (!item) { return; }
             if (btn.dataset.act === "edit") { openForm(item); }
             if (btn.dataset.act === "toggle") {
-                item.status = isOff(item) ? toggle.on : toggle.off;
-                AdminStore.save(cfg.entity, all);
-                toast("Đã chuyển sang: " + (isOff(item) ? toggle.offLabel : toggle.onLabel));
-                render();
-            }
-            if (btn.dataset.act === "delete" && confirm("Xóa " + cfg.singular + " này? Hành động không thể hoàn tác.")) {
-                AdminStore.save(cfg.entity, all.filter(function (x) { return x !== item; }));
-                state.selected.delete(idOf(item));
-                toast("Đã xóa " + cfg.singular);
-                render();
+                const off = !isOff(item);
+                changeStatus([item.id], off, "Đã chuyển sang: " + (off ? toggle.offLabel : toggle.onLabel));
             }
         });
         document.getElementById("adReset").addEventListener("click", function () {
@@ -524,5 +554,5 @@ const AdminUI = (function () {
             .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
     }
 
-    return { renderShell: renderShell, crudPage: crudPage, parseHHMM: parseHHMM, esc: esc, toast: toast, logout: logout, resetData: resetData, slugify: slugify };
+    return { renderShell: renderShell, crudPage: crudPage, parseHHMM: parseHHMM, esc: esc, toast: toast, logout: logout, showError: showError, slugify: slugify };
 })();

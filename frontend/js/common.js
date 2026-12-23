@@ -71,7 +71,11 @@ function getVisibleNotifications() {
 
 // Tự động chạy khi toàn bộ cấu trúc HTML của trang đã tải xong
 document.addEventListener("DOMContentLoaded", function () {
+    if (typeof notificationsList !== "undefined") {
+        notificationsList.splice(0, notificationsList.length);
+    }
     renderSharedHeader();
+    loadNotifications();
     renderSharedFooter();
     renderSharedModalsAndToast();
     highlightCurrentNavLink();
@@ -224,26 +228,84 @@ function setupNotificationDropdown() {
 
 // Đánh dấu đã đọc một thông báo
 function handleNotificationItemClick(notificationId) {
-    if (typeof notificationsList !== "undefined") {
-        const target = notificationsList.find(function (item) { return item.id === notificationId; });
-        if (target) {
-            target.unread = false;
-        }
+    const target = notificationsList.find(function (item) { return item.id === notificationId; });
+    if (!target || !target.unread) {
+        return;
+    }
+    Api.post("/me/notifications/" + notificationId + "/read").then(function () {
+        target.unread = false;
         renderNotificationsList();
         updateBellDotVisibility();
-    }
+    }).catch(showApiError);
 }
 
 // Đánh dấu đã đọc tất cả thông báo
 function markAllNotificationsRead() {
-    if (typeof notificationsList !== "undefined") {
-        notificationsList.forEach(function (item) {
-            item.unread = false;
-        });
+    if (!Auth.isLoggedIn()) {
+        return;
+    }
+    Api.post("/me/notifications/read-all").then(function () {
+        notificationsList.forEach(function (item) { item.unread = false; });
         renderNotificationsList();
         updateBellDotVisibility();
         showToast("Đã đánh dấu tất cả thông báo là đã đọc!");
+    }).catch(showApiError);
+}
+
+// ----- TIỆN ÍCH GỌI API (dùng chung) -----
+function escapeHtmlText(value) {
+    return escapeHeaderText(value === null || value === undefined ? "" : value);
+}
+
+function showApiError(error) {
+    const fieldError = error && error.errors ? Object.values(error.errors)[0] : null;
+    showToast(fieldError || (error && error.message) || "Đã có lỗi xảy ra.");
+}
+
+// Thao tác cần đăng nhập: chưa đăng nhập thì chuyển sang trang đăng nhập và trả false
+function requireLoginForAction() {
+    if (Auth.isLoggedIn()) {
+        return true;
     }
+    window.location.href = "login.html?need=login";
+    return false;
+}
+
+function relativeTime(iso) {
+    const minutes = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+    if (minutes < 1) { return "Vừa xong"; }
+    if (minutes < 60) { return minutes + " phút trước"; }
+    if (minutes < 1440) { return Math.floor(minutes / 60) + " giờ trước"; }
+    if (minutes < 43200) { return Math.floor(minutes / 1440) + " ngày trước"; }
+    return new Date(iso).toLocaleDateString("vi-VN");
+}
+
+// Thông báo thật của người dùng thay cho dữ liệu mẫu trong data.js
+function loadNotifications() {
+    if (typeof notificationsList === "undefined") {
+        return;
+    }
+    notificationsList.splice(0, notificationsList.length);
+    if (!Auth.isLoggedIn()) {
+        return;
+    }
+    Api.get("/me/notifications").then(function (items) {
+        items.forEach(function (n) {
+            notificationsList.push({
+                id: n.id,
+                category: n.category,
+                title: escapeHtmlText(n.title),
+                message: escapeHtmlText(n.message),
+                icon: escapeHtmlText(n.icon || "fa-bell"),
+                time: relativeTime(n.createdAt),
+                unread: n.unread
+            });
+        });
+        renderNotificationsList();
+        updateBellDotVisibility();
+    }).catch(function (error) {
+        console.warn("[SportPark] Không nạp được thông báo.", error);
+    });
 }
 
 // Ẩn chấm đỏ trên chuông nếu không còn thông báo chưa đọc
@@ -486,20 +548,7 @@ function openParkDetailModal(parkSlug) {
 // currentParticipants là số liệu gốc (đã gồm những hoạt động người dùng đăng ký sẵn từ đầu);
 // nếu người dùng vừa đăng ký thêm / hủy thì cộng / trừ 1 để số liệu luôn khớp.
 function getActivityParticipantCount(act) {
-    const base = act.currentParticipants || 1;
-    if (typeof myJoinedActivityIds === "undefined") {
-        return base;
-    }
-    const initial = (typeof initialJoinedActivityIds !== "undefined") ? initialJoinedActivityIds : [];
-    const joinedNow = myJoinedActivityIds.includes(act.id);
-    const joinedAtStart = initial.includes(act.id);
-    if (joinedNow && !joinedAtStart) {
-        return base + 1;
-    }
-    if (!joinedNow && joinedAtStart) {
-        return Math.max(base - 1, 0);
-    }
-    return base;
+    return act.currentParticipants || 0;
 }
 
 // Vẽ khối "đã tham gia X/Y người" kèm thanh tiến độ (dùng cho thẻ hoạt động)
@@ -580,7 +629,7 @@ function openActivityDetailModal(activityId, customList) {
 
         <div class="detail-modal-footer">
             <button type="button" class="btn-cancel" onclick="closeDetailModal()">Đóng</button>
-            <button type="button" class="btn-save" onclick="handleJoinFromDetailModal(${act.id}, '${act.title.replace(/'/g, "\\'")}')">
+            <button type="button" class="btn-save" onclick="handleJoinFromDetailModal(${act.id})">
                 <i class="fa-solid fa-check"></i> Tham Gia Hoạt Động
             </button>
         </div>
@@ -606,7 +655,7 @@ function openGroupDetailModal(groupId, customList) {
 
     headerTitle.innerHTML = `<i class="fa-solid fa-users" style="color: var(--accent-orange);"></i> Chi Tiết Nhóm`;
 
-    const leader = grp.leader || "Hào Chu Văn";
+    const leader = grp.leader || "Chưa cập nhật";
     const highlights = (grp.highlights && grp.highlights.length > 0) ? grp.highlights : [
         "Sinh hoạt định kỳ theo lịch của nhóm",
         "Kết nối những người cùng sở thích tại công viên"
@@ -639,8 +688,8 @@ function openGroupDetailModal(groupId, customList) {
     }
 
     // Hoạt động sắp tới của nhóm: cùng môn và cùng công viên
-    let groupActivities = [];
-    if (typeof activitiesList !== "undefined") {
+    let groupActivities = grp.upcoming || [];
+    if (!grp.upcoming && typeof activitiesList !== "undefined") {
         groupActivities = activitiesList.filter(function (act) {
             return act.sport === grp.sport && act.park === grp.park;
         });
@@ -655,10 +704,9 @@ function openGroupDetailModal(groupId, customList) {
     }
 
     const joined = (typeof myJoinedGroupIds !== "undefined") && myJoinedGroupIds.includes(grp.id);
-    const safeName = grp.name.replace(/'/g, "\\'");
     const joinButton = joined
         ? `<button type="button" class="btn-save" disabled style="opacity:0.7; cursor:default;"><i class="fa-solid fa-check"></i> Đã Gửi Yêu Cầu / Tham Gia</button>`
-        : `<button type="button" class="btn-save" onclick="handleJoinFromGroupModal(${grp.id}, '${safeName}')"><i class="fa-solid fa-user-plus"></i> Xin Tham Gia Nhóm</button>`;
+        : `<button type="button" class="btn-save" onclick="handleJoinFromGroupModal(${grp.id})"><i class="fa-solid fa-user-plus"></i> Xin Tham Gia Nhóm</button>`;
 
     modalBody.innerHTML = `
         <div class="detail-hero-img">
@@ -724,21 +772,25 @@ function openGroupDetailModal(groupId, customList) {
     modal.classList.remove("hidden");
 }
 
-function handleJoinFromGroupModal(groupId, groupName) {
+function handleJoinFromGroupModal(groupId) {
     closeDetailModal();
     if (typeof requestJoinGroupById === "function") {
-        requestJoinGroupById(groupId, groupName);
-    } else {
-        showToast('Đã gửi yêu cầu tham gia "' + groupName + '"!');
+        requestJoinGroupById(groupId);
+    } else if (requireLoginForAction()) {
+        Api.post("/groups/" + groupId + "/members").then(function (result) {
+            showToast(result.status === "ACTIVE" ? "Đã tham gia nhóm!" : "Đã gửi yêu cầu tham gia nhóm.");
+        }).catch(showApiError);
     }
 }
 
-function handleJoinFromDetailModal(activityId, activityTitle) {
+function handleJoinFromDetailModal(activityId) {
     closeDetailModal();
     if (typeof joinActivityById === "function") {
-        joinActivityById(activityId, activityTitle);
-    } else {
-        showToast('Đã đăng ký tham gia "' + activityTitle + '"!');
+        joinActivityById(activityId);
+    } else if (requireLoginForAction()) {
+        Api.post("/activities/" + activityId + "/registrations").then(function (result) {
+            showToast(result.status === "APPROVED" ? "Đã đăng ký tham gia!" : "Đã gửi yêu cầu, chờ người tổ chức duyệt.");
+        }).catch(showApiError);
     }
 }
 

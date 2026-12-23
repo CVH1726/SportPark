@@ -1,7 +1,7 @@
 # SportPark Backend
 
 REST API cho SportPark (Spring Boot 3, Java 21, PostgreSQL, Flyway).
-**Trạng thái: Phần 1 (nền tảng), Phần 2 (xác thực, phân quyền) và Phần 3 (API đọc công khai: công viên, hoạt động, tin tức, bản đồ, môn thể thao, liên hệ) đã xong.** Nhóm, đăng ký/tạo hoạt động (Phần 4) và admin (Phần 5) chưa có API.
+**Trạng thái: đã viết xong cả 6 phần.** Triển khai: xem `../DEPLOY.md`. Swagger UI (dev): `http://localhost:8080/swagger-ui.html`.
 
 > Đặt thư mục này vào repo SportPark: `SportPark/backend/` (cạnh `SportPark/src/` của frontend).
 
@@ -89,6 +89,37 @@ Ghi chú: thời điểm trả dạng UTC (ISO-8601), giờ lọc `timeFrom`/`ti
 Frontend nạp các API này qua `frontend/js/public-data.js` (thay cho `parksList`, `activitiesList`, `newsList`, `sportLocations` của `data.js`;
 nếu không gọi được backend thì trang dùng dữ liệu mẫu của `data.js`). Nhóm, hoạt động người dùng tạo, đăng ký tham gia và trang admin vẫn dùng dữ liệu cục bộ cho đến Phần 4 và 5.
 
+## Luồng người dùng (Phần 4)
+
+Mọi đường dẫn dưới đây cần đăng nhập, trừ `GET /api/groups` và `GET /api/groups/{id}`.
+
+| Phương thức | Đường dẫn | Mô tả |
+|---|---|---|
+| GET | `/api/me/activities` | Hoạt động đã tạo và đã đăng ký (sắp tới) |
+| POST, PATCH, DELETE | `/api/activities`, `/api/activities/{id}` | Tạo, sửa, hủy (DELETE chuyển sang `CANCELLED`) |
+| POST, DELETE | `/api/activities/{id}/registrations`, `.../registrations/me` | Đăng ký, hủy đăng ký |
+| GET | `/api/activities/{id}/registrations` | Yêu cầu chờ duyệt và thành viên |
+| POST | `.../registrations/decision`, `.../registrations/remove` | Duyệt / từ chối, loại người tham gia |
+| GET | `/api/me/groups`, `/api/groups/{id}/workspace` | Nhóm của tôi; nội dung nội bộ (chỉ thành viên) |
+| POST, PUT, DELETE | `/api/groups`, `/api/groups/{id}` | Tạo, sửa, giải tán (ẩn) |
+| POST, DELETE | `/api/groups/{id}/members`, `.../members/me` | Xin tham gia, rời nhóm |
+| POST, PUT, DELETE | `.../requests/decision`, `.../members/{memberId}`, `.../announcements`, `.../recruiting` | Quản lý (chỉ nhóm trưởng) |
+| GET, POST | `/api/me/notifications`, `.../{id}/read`, `.../read-all` | Thông báo |
+| GET | `/api/me/stats` | Thống kê 12 tháng cho trang Tài khoản |
+
+Quy tắc: đăng ký hoạt động ở trạng thái `PENDING` đến khi người tổ chức duyệt (thành viên nhóm được duyệt ngay với hoạt động của nhóm mình);
+nhóm `OPEN` vào thẳng, `APPROVAL` chờ nhóm trưởng duyệt.
+
+## Quản trị (Phần 5)
+
+Chỉ vai trò `ADMIN`. `{entity}` là `activities`, `parks`, `groups`, `news` hoặc `users`.
+
+| Phương thức | Đường dẫn | Mô tả |
+|---|---|---|
+| GET | `/api/admin/{entity}` | Toàn bộ, kể cả mục đã ẩn (lọc, sắp xếp ở trình duyệt) |
+| POST, PUT | `/api/admin/{entity}`, `/api/admin/{entity}/{id}` | Thêm, sửa |
+| PATCH | `/api/admin/{entity}/status` | `{"ids":[..],"off":true}`: ẩn hoặc khóa. Không có xóa cứng |
+
 ## Cấu trúc
 
 ```
@@ -171,6 +202,6 @@ mvn test        # cần Docker (Testcontainers); không có Docker thì test t�
 
 2. ~~**Auth**~~ (đã xong): Spring Security + JWT, đăng ký/đăng nhập, phân quyền USER/ADMIN.
 3. ~~**API đọc công khai**~~ (đã xong): parks, activities, news, map, sports, contact + phân trang/lọc; frontend dùng `fetch` (`public-data.js`) thay `data.js` cho các dữ liệu này.
-4. **Luồng người dùng**: tạo/đăng ký hoạt động, nhóm, duyệt yêu cầu, thông báo.
-5. **Admin**: thay `AdminStore` (localStorage) bằng `/api/admin/**`.
-6. **Hoàn thiện**: Swagger, CI, hướng dẫn triển khai.
+4. ~~**Luồng người dùng**~~ (đã xong): tạo/đăng ký hoạt động, nhóm, duyệt yêu cầu, thông báo.
+5. ~~**Admin**~~ (đã xong): thay `AdminStore` (localStorage) bằng `/api/admin/**`.
+6. ~~**Hoàn thiện**~~ (đã xong): Swagger, CI, hướng dẫn triển khai.

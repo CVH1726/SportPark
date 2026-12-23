@@ -1,4 +1,17 @@
+<p align="center"><img src="../assets/banners/setup-local.svg" alt="Cài đặt và chạy local" width="100%"></p>
+
+[🏠 Mục lục tài liệu](../README.md)
+
 # Cài đặt và chạy local
+
+## Dữ liệu mẫu
+
+![Dữ liệu mẫu](../assets/charts/kpi-sample.svg)
+
+<p align="center"><img src="../assets/charts/sample-sport.svg" alt="Hoạt động theo môn" width="80%"></p>
+<p align="center"><img src="../assets/charts/sample-park.svg" alt="Hoạt động theo công viên" width="80%"></p>
+
+*Số liệu đếm từ `frontend/js/data.js`.*
 
 ## 1. Cần có
 
@@ -76,3 +89,7 @@ mvn verify      # cần Docker đang chạy, nếu không test bị bỏ qua
 | Ứng dụng không khởi động, lỗi Flyway/validate | Database cũ không khớp: ở dev chạy `docker compose down -v` |
 
 `README.md` và `CAI-DAT-PHAN-2.md` ở gốc dự án có vài chỗ đã cũ (nhắc thư mục `src/`, nói dữ liệu còn đọc từ `data.js`); tài liệu này phản ánh code hiện tại.
+
+---
+
+[⬅️ Triển khai production](deployment.md) · [Hướng dẫn sử dụng ➡️](user-guide.md)

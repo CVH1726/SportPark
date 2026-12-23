@@ -26,9 +26,14 @@ public record ParkDto(
         Double latitude,
         Double longitude,
         List<SportDto> sports,
-        List<String> facilities) {
+        List<String> facilities,
+        Double distanceKm) {
 
     public static ParkDto from(Park park) {
+        return from(park, null);
+    }
+
+    public static ParkDto from(Park park, Double distanceKm) {
         return new ParkDto(
                 park.getSlug(),
                 park.getName(),
@@ -45,7 +50,8 @@ public record ParkDto(
                 park.getLatitude(),
                 park.getLongitude(),
                 park.getSports().stream().sorted(Comparator.comparing(Sport::getId)).map(SportDto::from).toList(),
-                List.copyOf(park.getFacilities()));
+                List.copyOf(park.getFacilities()),
+                distanceKm);
     }
 
     private static String crowdLabel(CrowdLevel level) {

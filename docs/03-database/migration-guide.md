@@ -1,3 +1,7 @@
+<p align="center"><img src="../assets/banners/migration-guide.svg" alt="Migration với Flyway" width="100%"></p>
+
+[🏠 Mục lục tài liệu](../README.md)
+
 # Hướng dẫn migration (Flyway)
 
 ## File hiện có (`backend/src/main/resources/db/migration`)
@@ -44,3 +48,7 @@ docker compose exec -T db pg_dump -U sportpark sportpark > backup.sql
 ```
 
 Không có script rollback. Muốn hoàn tác: khôi phục từ bản sao lưu hoặc viết migration mới.
+
+---
+
+[⬅️ Sơ đồ thực thể - quan hệ (ERD)](erd.md) · [Sơ đồ hoạt động và trạng thái ➡️](../04-api-and-flows/activity-diagrams.md)

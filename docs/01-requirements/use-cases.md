@@ -1,8 +1,13 @@
+<p align="center"><img src="../assets/banners/use-cases.svg" alt="Use Case" width="100%"></p>
+
+[🏠 Mục lục tài liệu](../README.md)
+
 # Use Case
 
 ## Sơ đồ tổng quát
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 flowchart LR
     G(["Khách"])
     M(["Thành viên"])
@@ -209,3 +214,7 @@ flowchart LR
 - E1: Email trùng → 409
 - E2: Tự khóa / tự hạ quyền → 409
 - E3: Mật khẩu ngắn → 400
+
+---
+
+[⬅️ Sơ đồ trang web](sitemap.md) · [User Stories ➡️](user-stories.md)

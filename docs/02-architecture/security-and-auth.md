@@ -1,3 +1,7 @@
+<p align="center"><img src="../assets/banners/security-and-auth.svg" alt="Bảo mật và xác thực" width="100%"></p>
+
+[🏠 Mục lục tài liệu](../README.md)
+
 # Bảo mật và xác thực
 
 ## 1. Token
@@ -14,6 +18,7 @@
 ## 2. Xử lý mỗi request
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ccfbf1","primaryBorderColor":"#0d9488","primaryTextColor":"#0f1923","lineColor":"#f97316","secondaryColor":"#ffedd5","tertiaryColor":"#eff6ff","actorBkg":"#1b2d3d","actorTextColor":"#f1f5f9","actorBorder":"#2dd4bf","noteBkgColor":"#ffedd5","textColor":"#0f1923","actorLineColor":"#94a3b8","signalColor":"#f97316","signalTextColor":"#f97316","labelTextColor":"#0f1923","loopTextColor":"#f97316"}}}%%
 flowchart TD
     A["Request"] --> B{"Có header Bearer?"}
     B -- Không --> G["Xử lý như khách"]
@@ -90,3 +95,7 @@ Admin **không** tự động có quyền ở các API người dùng; admin tha
 - Compose production chỉ phục vụ HTTP.
 - Tài khoản mẫu có mật khẩu yếu; **không chạy profile `dev` trên production**.
 - `[CẦN XÁC NHẬN]` Chính sách xoay vòng `JWT_SECRET`, lưu giữ log, dọn `refresh_tokens` hết hạn (code chưa có tác vụ dọn).
+
+---
+
+[⬅️ Cấu trúc thư mục](folder-structure.md) · [Kiến trúc hệ thống ➡️](system-architecture.md)

@@ -1,6 +1,16 @@
+<p align="center"><img src="../assets/banners/SRS.svg" alt="Đặc tả yêu cầu phần mềm" width="100%"></p>
+
+[🏠 Mục lục tài liệu](../README.md)
+
 # Đặc tả yêu cầu phần mềm (SRS) – SportPark
 
 > Tài liệu này được dựng ngược (reverse-engineering) từ mã nguồn. Chỗ nào mã nguồn không trả lời được được đánh dấu `[CẦN XÁC NHẬN]`.
+
+## Tổng quan bằng số
+
+![Chỉ số dự án](../assets/charts/kpi.svg)
+
+<p align="center"><img src="../assets/charts/code-loc.svg" alt="Quy mô mã nguồn" width="80%"></p>
 
 ## 1. Bài toán
 
@@ -66,3 +76,7 @@ Vai trò **theo ngữ cảnh** (không phải quyền hệ thống):
 - `GET /api/activities/{id}` vẫn trả hoạt động đã `CANCELLED` (chỉ chặn `HIDDEN`).
 - `/api/site-info` được mở công khai trong `SecurityConfig` nhưng không có controller. `[CẦN XÁC NHẬN]` có dự định làm hay bỏ.
 - Mã nguồn backend mới nhất `[CẦN XÁC NHẬN]` đã biên dịch và chạy test thành công hay chưa (xem [test-plan](../05-testing/test-plan.md)).
+
+---
+
+[Sơ đồ trang web ➡️](sitemap.md)

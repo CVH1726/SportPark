@@ -1,5 +1,9 @@
 package com.sportpark.news;
 
+import com.sportpark.common.web.PageResponse;
+import com.sportpark.common.web.QueryParams;
+import org.springframework.data.domain.Sort;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,8 +24,12 @@ public class NewsController {
 
     /** GET /api/news: toàn bộ bài đang hiển thị, mới nhất trước (không kèm nội dung bài). */
     @GetMapping
-    public List<NewsSummaryDto> list() {
-        return newsService.list();
+    public PageResponse<NewsSummaryDto> list(@RequestParam(required = false) String category,
+                                             @RequestParam(required = false) String q,
+                                             @RequestParam(required = false) Integer page,
+                                             @RequestParam(required = false) Integer size) {
+        Sort sort = Sort.by(Sort.Direction.DESC, "publishedOn", "id");
+        return newsService.list(QueryParams.text(category), QueryParams.text(q), QueryParams.page(page, size, sort));
     }
 
     /** GET /api/news/{id}: bài đầy đủ kèm các đoạn nội dung. */

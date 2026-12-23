@@ -31,6 +31,7 @@
     <script>
         AdminUI.renderShell("Tổng quan", "fa-gauge-high");
 
+        AdminStore.load(["activities", "parks", "groups", "news", "users"]).then(function () {
         // ==================================================================
         // 1. DỮ LIỆU & HÀM TIỆN ÍCH
         // ==================================================================
@@ -45,7 +46,7 @@
         const num = function (v) { return Number(v) || 0; };
         const pct = function (n, d) { return d > 0 ? Math.round(n / d * 100) : 0; };
         const fmt = function (n) { return Number(n).toLocaleString("vi-VN"); };
-        const isShown = function (x) { return x.status !== "hidden"; };
+        const isShown = function (x) { return x.status === "visible"; };
         const hiddenCount = function (list) { return list.filter(function (x) { return x.status === "hidden"; }).length; };
         const sportInfo = function (k) { return sportCatalog[k] || { name: k, color: "#64748b", icon: "fa-medal" }; };
         const parseVi = function (str) {
@@ -92,7 +93,7 @@
 
         // ---- Người dùng tích cực: điểm = 3 x đã tạo + 2 x đã tham gia + 2 x số nhóm ----
         const userRank = users.filter(function (u) { return u.role !== "admin" && u.status !== "locked"; }).map(function (u) {
-            const st = userActivityStats[u.id] || { joined: 0, created: 0, groups: 0, lastActiveDays: 999 };
+            const st = { joined: u.joinedCount, created: u.createdCount, groups: u.groupCount, lastActiveDays: u.lastActiveDays };
             return { u: u, st: st, score: st.created * 3 + st.joined * 2 + st.groups * 2 };
         }).sort(function (x, y) { return y.score - x.score; });
         const inactiveUsers = userRank.filter(function (x) { return x.st.lastActiveDays > 30; }).length;
@@ -326,7 +327,7 @@
                     </section>
                 </div>
             </div>
-            <p class="dx-foot">Mọi thay đổi ở khu vực quản trị được lưu trong trình duyệt (localStorage) và hiển thị ngay ở trang người dùng. Khi có backend, thay các lời gọi <code>AdminStore</code> bằng API Spring Boot.</p>
+            
         </div>`;
 
         // ==================================================================
@@ -447,6 +448,10 @@
         document.getElementById("latestNews").innerHTML = news.slice().sort(function (a, b) { return num(b.id) - num(a.id); }).slice(0, 4).map(function (n) {
             return `<li><div class="dx-list-top"><span>${esc(n.title)}</span></div><small>${esc(n.date || "")}${n.status === "hidden" ? " · đang ẩn" : ""}</small></li>`;
         }).join("") || '<li class="dx-empty">Chưa có tin tức.</li>';
+        }).catch(function (error) {
+            console.error(error);
+            AdminUI.showError(error);
+        });
     </script>
 </body>
 </html>

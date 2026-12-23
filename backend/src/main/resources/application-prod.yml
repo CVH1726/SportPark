@@ -5,6 +5,15 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
 
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+server:
+  forward-headers-strategy: native   # sau reverse proxy: lấy đúng IP người dùng (giới hạn đăng nhập sai)
+
 sportpark:
   seed:
     enabled: false
