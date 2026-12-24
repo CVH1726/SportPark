@@ -17,7 +17,12 @@
             <!-- Cột trái: Thẻ hồ sơ và menu tài khoản -->
             <div class="col-4">
                 <div class="profile-card">
-                    <img src="https://marketplace.canva.com/tXH-Q/MAG7IGtXH-Q/1/tl/canva-MAG7IGtXH-Q.jpg" alt="Avatar" class="profile-avatar">
+                    <div class="avatar-edit">
+                        <img src="https://marketplace.canva.com/tXH-Q/MAG7IGtXH-Q/1/tl/canva-MAG7IGtXH-Q.jpg" alt="Ảnh đại diện" class="profile-avatar" id="profileAvatar">
+                        <button type="button" class="avatar-camera" id="avatarPick" title="Đổi ảnh đại diện" aria-label="Đổi ảnh đại diện"><i class="fa-solid fa-camera"></i></button>
+                        <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp" hidden>
+                    </div>
+                    <button type="button" class="avatar-remove hidden" id="avatarRemove">Xóa ảnh</button>
                     <h2 class="profile-name-lg" id="profileCardName">Đang tải...</h2>
                     <p class="profile-role">Thành viên SportPark</p>
 
@@ -1004,7 +1009,73 @@
             });
         }
 
+        // ----- ẢNH ĐẠI DIỆN -----
+        function showAvatar(user) {
+            const src = resolveAvatarUrl(user.avatarUrl);
+            document.getElementById("profileAvatar").src = src;
+            document.querySelectorAll("#shared-header img.avatar").forEach(function (img) { img.src = src; });
+            document.getElementById("avatarRemove").classList.toggle("hidden", !user.avatarUrl);
+        }
+
+        // Cắt vuông ở giữa và thu nhỏ còn 256x256 ngay trên trình duyệt, để ảnh gửi đi nhẹ
+        function resizeAvatar(file) {
+            return new Promise(function (resolve, reject) {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = function () {
+                    const side = Math.min(img.width, img.height);
+                    const canvas = document.createElement("canvas");
+                    canvas.width = canvas.height = 256;
+                    const ctx = canvas.getContext("2d");
+                    ctx.fillStyle = "#fff";
+                    ctx.fillRect(0, 0, 256, 256);
+                    ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+                    URL.revokeObjectURL(url);
+                    resolve(canvas.toDataURL("image/jpeg", 0.88));
+                };
+                img.onerror = function () {
+                    URL.revokeObjectURL(url);
+                    reject(new Error("Không đọc được ảnh, hãy chọn file JPG, PNG hoặc WEBP."));
+                };
+                img.src = url;
+            });
+        }
+
+        function saveAvatar(request, message) {
+            const button = document.getElementById("avatarPick");
+            button.disabled = true;
+            request.then(function (user) {
+                Api.updateSessionUser(user);
+                showAvatar(user);
+                showToast(message);
+            }).catch(showApiError).finally(function () { button.disabled = false; });
+        }
+
+        function setupAvatar() {
+            const input = document.getElementById("avatarInput");
+            document.getElementById("avatarPick").addEventListener("click", function () { input.click(); });
+            input.addEventListener("change", function () {
+                const file = input.files[0];
+                input.value = "";
+                if (!file) { return; }
+                if (file.size > 10 * 1024 * 1024) {
+                    showToast("Ảnh tối đa 10 MB.");
+                    return;
+                }
+                saveAvatar(resizeAvatar(file).then(function (image) {
+                    return Api.put("/me/avatar", { image: image });
+                }), "Đã đổi ảnh đại diện!");
+            });
+            document.getElementById("avatarRemove").addEventListener("click", function () {
+                saveAvatar(Api.del("/me/avatar"), "Đã xóa ảnh đại diện.");
+            });
+            if (Auth.isLoggedIn()) {
+                Api.get("/me").then(showAvatar).catch(showApiError);
+            }
+        }
+
         document.addEventListener("DOMContentLoaded", function () {
+            setupAvatar();
             renderProfileView();
             if (Auth.isLoggedIn()) {
                 loadProfileFromServer();

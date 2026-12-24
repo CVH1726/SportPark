@@ -89,6 +89,16 @@ function escapeHeaderText(value) {
     });
 }
 
+const DEFAULT_AVATAR = "https://marketplace.canva.com/tXH-Q/MAG7IGtXH-Q/1/tl/canva-MAG7IGtXH-Q.jpg";
+
+// Ảnh tải lên được lưu dạng "/api/avatars/...", cần ghép với địa chỉ backend
+function resolveAvatarUrl(url) {
+    if (url && url.indexOf("/api/") === 0 && typeof Api !== "undefined") {
+        return Api.BASE + url.slice(4);
+    }
+    return url && /^https?:\/\//i.test(url) ? url : DEFAULT_AVATAR;
+}
+
 // Tạo phần Header và thanh điều hướng dùng chung cho mọi trang
 function renderSharedHeader() {
     const headerPlaceholder = document.getElementById("shared-header");
@@ -99,9 +109,7 @@ function renderSharedHeader() {
     const session = (typeof Auth !== "undefined") ? Auth.getSession() : null;
     const displayName = session ? escapeHeaderText(session.name) : "Đăng nhập";
     const profileHref = session ? "account.html" : "login.html";
-    const avatarSrc = (session && session.avatarUrl && /^https?:\/\//i.test(session.avatarUrl))
-        ? escapeHeaderText(session.avatarUrl)
-        : "https://marketplace.canva.com/tXH-Q/MAG7IGtXH-Q/1/tl/canva-MAG7IGtXH-Q.jpg";
+    const avatarSrc = escapeHeaderText(resolveAvatarUrl(session && session.avatarUrl));
     const adminLinkHtml = (session && session.role === "admin")
         ? '<a href="admin/dashboard.html" data-page="admin"><i class="fa-solid fa-user-shield"></i> Quản Trị</a>'
         : "";

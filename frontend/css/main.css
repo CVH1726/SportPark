@@ -4177,3 +4177,10 @@ div.setting-row {
     outline: 2px solid var(--accent-teal);
     outline-offset: 2px;
 }
+
+/* Đổi ảnh đại diện ở trang Tài khoản */
+.avatar-edit { position: relative; display: inline-block; }
+.avatar-camera { position: absolute; right: -4px; bottom: 12px; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; background: var(--accent-teal); color: #fff; cursor: pointer; }
+.avatar-camera:disabled { opacity: 0.5; cursor: wait; }
+.avatar-remove { display: block; margin: 0 auto 8px; background: none; border: none; color: inherit; opacity: 0.7; text-decoration: underline; cursor: pointer; font-size: 12px; }
+.avatar-remove.hidden { display: none; }
