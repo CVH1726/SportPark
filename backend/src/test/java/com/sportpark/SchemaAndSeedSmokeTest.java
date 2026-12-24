@@ -48,9 +48,10 @@ class SchemaAndSeedSmokeTest extends PostgresIntegrationTest {
         assertThat(sports.count()).isEqualTo(16);
         assertThat(parks.count()).isEqualTo(7);
         assertThat(parks.findByStatusOrderByNameAsc(PublishStatus.VISIBLE)).hasSize(5);
-        assertThat(activities.count()).isEqualTo(34);
-        assertThat(groups.count()).isEqualTo(9);
-        assertThat(news.count()).isEqualTo(10);
+       // Chỉ đếm dữ liệu mẫu: các test khác dùng chung database và có tạo thêm bản ghi
+        assertThat(activities.findAll()).filteredOn(a -> a.getId() <= 34).hasSize(34);
+        assertThat(groups.findAll()).filteredOn(g -> g.getId() <= 9).hasSize(9);
+        assertThat(news.findAll()).filteredOn(n -> n.getId() <= 10).hasSize(10);
 
         // Số người tham gia / thành viên được TÍNH từ bảng quan hệ và khớp số trong data.js
         assertThat(registrations.countByActivityIdAndStatus(1L, RegistrationStatus.APPROVED)).isEqualTo(8);
