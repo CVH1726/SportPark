@@ -1,5 +1,6 @@
 # Chỉ chạy CSDL:        docker compose up -d db
 # Chạy cả CSDL + app:   docker compose --profile full up --build
+name: sportpark
 services:
   db:
     image: postgres:16-alpine
@@ -20,7 +21,6 @@ services:
       retries: 10
 
   app:
-    profiles: ["full"]
     build: .
     container_name: sportpark-app
     depends_on:

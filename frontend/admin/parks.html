@@ -33,7 +33,7 @@
 
         const esc = AdminUI.esc;
         AdminUI.crudPage({
-            entity: "parks", singular: "công viên", searchHint: "tên, xã/phường, địa chỉ",
+            entity: "parks", deletable: true, singular: "công viên", searchHint: "tên, xã/phường, địa chỉ",
             searchText: function (p) { return [p.name, p.ward, p.address].join(" "); },
             filters: [
                 { id: "ward", type: "select", icon: "fa-location-dot", label: "Địa điểm (Xã / Phường)", allLabel: "Tất cả xã / phường",
@@ -63,7 +63,7 @@
             columns: [
                 { label: "Công viên", render: function (p) {
                     return `<div class="cell-thumb"><img src="${esc(p.image)}" alt=""><div><strong>${esc(p.name)}</strong>
-                        <div class="cell-sub">${esc(p.ward || p.district || "")}</div></div></div>`; } },
+                        <div class="cell-sub">${esc(p.ward || "")}</div></div></div>`; } },
                 { label: "Giờ mở cửa", render: function (p) { return esc(p.openHours); } },
                 { label: "Diện tích", render: function (p) { return esc(p.areaSize); } },
                 { label: "Mật độ", render: function (p) { return esc(p.crowdLabel); } },
@@ -72,12 +72,11 @@
             ],
             fields: [
                 { name: "name", label: "Tên công viên", required: true, full: true },
-                { name: "ward", label: "Xã / Phường", required: true, full: true, hint: "VD: Phường Dịch Vọng" },
+                { name: "ward", label: "Xã / Phường", required: true, full: true, hint: "VD: Phường Cầu Giấy" },
                 { name: "address", label: "Địa chỉ", full: true },
                 { name: "openHours", label: "Giờ mở cửa", hint: "VD: 05:00 - 22:00 hàng ngày" },
                 { name: "areaSize", label: "Diện tích" },
                 { name: "crowdLabel", label: "Mức đông đúc", type: "select", options: ["Thoáng đãng", "Trung bình", "Đông đúc"] },
-                { name: "district", label: "Quận / Huyện" },
                 { name: "latitude", label: "Vĩ độ", type: "text", hint: "VD: 21.0167 (để hiện trên bản đồ)" },
                 { name: "longitude", label: "Kinh độ", type: "text", hint: "VD: 105.8445" },
                 { name: "rating", label: "Đánh giá (0-5)", type: "number", step: "0.1" },
@@ -87,7 +86,7 @@
                 { name: "image", label: "Link ảnh", full: true }
             ],
             defaults: function () {
-                return { name: "", ward: "", district: "", address: "", openHours: "05:00 - 22:00 hàng ngày", areaSize: "",
+                return { name: "", ward: "", address: "", openHours: "05:00 - 22:00 hàng ngày", areaSize: "",
                          crowdLabel: "Trung bình", rating: 4, latitude: "", longitude: "", description: "", facilities: [], sports: [], image: "" };
             }
         });

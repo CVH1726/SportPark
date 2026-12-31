@@ -32,7 +32,6 @@ public class ActivityController {
             @RequestParam(required = false) String q,
             @RequestParam(required = false) List<String> sport,
             @RequestParam(required = false) List<String> park,
-            @RequestParam(required = false) String district,
             @RequestParam(required = false) String level,
             @RequestParam(required = false) Integer minCost,
             @RequestParam(required = false) Integer maxCost,
@@ -47,7 +46,7 @@ public class ActivityController {
             @RequestParam(required = false) String order,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size) {
-        ActivityFilter filter = ActivityFilter.of(q, sport, park, district, level, minCost, maxCost,
+        ActivityFilter filter = ActivityFilter.of(q, sport, park, level, minCost, maxCost,
                 from, to, timeFrom, timeTo, minPeople, maxPeople, upcoming);
         String property = switch (sort) {
             case "startTime" -> "startTime";

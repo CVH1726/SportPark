@@ -507,7 +507,7 @@ function openParkDetailModal(parkSlug) {
     modalBody.innerHTML = `
         <div class="detail-hero-img">
             <img src="${park.image}" alt="${park.name}">
-            <span class="detail-hero-badge">${park.ward || park.district || ''}</span>
+            <span class="detail-hero-badge">${park.ward || ''}</span>
         </div>
         <h2 class="detail-title">${park.name}</h2>
         <p class="detail-desc">${park.description}</p>
@@ -637,6 +637,7 @@ function openActivityDetailModal(activityId, customList) {
 
         <div class="detail-modal-footer">
             <button type="button" class="btn-cancel" onclick="closeDetailModal()">Đóng</button>
+            <a class="btn-cancel detail-map-link" href="map.html?activity=${act.id}"><i class="fa-solid fa-map-location-dot"></i> Xem trên bản đồ</a>
             <button type="button" class="btn-save" onclick="handleJoinFromDetailModal(${act.id})">
                 <i class="fa-solid fa-check"></i> Tham Gia Hoạt Động
             </button>

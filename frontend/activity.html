@@ -89,7 +89,7 @@
                         <option value="Công viên Yên Sở">Công viên Yên Sở</option>
                         <option value="Công viên Bách Thảo">Công viên Bách Thảo</option>
                         <option value="Công viên Thủ Lệ">Công viên Thủ Lệ</option>
-                        <option value="Công viên Tuổi Trẻ">Công viên Tuổi Trẻ</option>
+                        <option value="Công viên Võ Thị Sáu">Công viên Võ Thị Sáu</option>
                         <option value="Công viên Thanh Xuân">Công viên Thanh Xuân</option>
                         <option value="Công viên Yên Hòa">Công viên Yên Hòa</option>
                         <option value="Công viên Nhân Chính">Công viên Nhân Chính</option>
@@ -244,7 +244,7 @@
                             <option value="Công viên Yên Sở">Công viên Yên Sở</option>
                             <option value="Công viên Bách Thảo">Công viên Bách Thảo</option>
                             <option value="Công viên Thủ Lệ">Công viên Thủ Lệ</option>
-                            <option value="Công viên Tuổi Trẻ">Công viên Tuổi Trẻ</option>
+                            <option value="Công viên Võ Thị Sáu">Công viên Võ Thị Sáu</option>
                             <option value="Công viên Thanh Xuân">Công viên Thanh Xuân</option>
                             <option value="Công viên Yên Hòa">Công viên Yên Hòa</option>
                             <option value="Công viên Nhân Chính">Công viên Nhân Chính</option>
@@ -680,6 +680,12 @@
         // Mở thẳng tab Quản lý và cuộn tới đúng khối khi vào trang bằng liên kết #joined (đã đăng ký) hoặc #created (đã tạo)
         function handleActivityHash() {
             const hash = window.location.hash;
+            // #activity-<id>: mở chi tiết một hoạt động (liên kết từ bản đồ)
+            const match = /^#activity-(\d+)$/.exec(hash);
+            if (match) {
+                openActivityFromLink(Number(match[1]));
+                return;
+            }
             let targetId = "";
             if (hash === "#joined") {
                 targetId = "joinedSection";
@@ -699,6 +705,17 @@
                     setTimeout(function () { target.classList.remove("manage-section-highlight"); }, 1800);
                 }
             }, 60);
+        }
+
+        function openActivityFromLink(activityId) {
+            if (getCombinedActivities().some(function (item) { return item.id === activityId; })) {
+                viewActivityDetail(activityId);
+                return;
+            }
+            // Không có sẵn trong danh sách đã tải: hỏi riêng máy chủ
+            Api.get("/activities/" + activityId, { auth: false }).then(function (dto) {
+                openActivityDetailModal(activityId, [PublicData.toActivity(dto)]);
+            }).catch(showApiError);
         }
 
         // Trả về danh sách hợp nhất giữa hoạt động hệ thống và hoạt động người dùng tạo
@@ -1056,9 +1073,9 @@
             const filteredItems = allActivities.filter(function (act) {
                 const matchKeyword =
                     keyword === "" ||
-                    act.title.toLowerCase().includes(keyword) ||
-                    act.park.toLowerCase().includes(keyword) ||
-                    act.sport.toLowerCase().includes(keyword);
+                    vnNorm(act.title).includes(vnNorm(keyword)) ||
+                    vnNorm(act.park).includes(vnNorm(keyword)) ||
+                    vnNorm(act.sport).includes(vnNorm(keyword));
 
                 const matchSport =
                     selectedSport === "all" ||

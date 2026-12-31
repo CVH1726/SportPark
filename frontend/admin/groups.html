@@ -34,7 +34,7 @@
         const esc = AdminUI.esc;
         const sportOptions = Object.keys(sportCatalog).map(function (k) { return { value: k, label: sportCatalog[k].name }; });
         AdminUI.crudPage({
-            entity: "groups", needs: ["parks"], singular: "nhóm", searchHint: "tên nhóm, trưởng nhóm, công viên",
+            entity: "groups", deletable: true, needs: ["parks"], singular: "nhóm", searchHint: "tên nhóm, trưởng nhóm, công viên",
             searchText: function (g) { return [g.name, g.leader, g.park].join(" "); },
             filters: [
                 { id: "sport", type: "select", icon: "fa-dumbbell", label: "Môn thể thao", allLabel: "Tất cả môn", options: sportOptions,

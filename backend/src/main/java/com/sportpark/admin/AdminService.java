@@ -152,7 +152,6 @@ public class AdminService {
             p.setSlug(newSlug(p.getName()));
         }
         p.setWard(in.ward());
-        p.setDistrict(in.district());
         p.setAddress(in.address());
         p.setOpenHours(in.openHours());
         p.setAreaSize(in.areaSize());
@@ -179,7 +178,7 @@ public class AdminService {
     }
 
     private ParkRow row(Park p) {
-        return new ParkRow(p.getId(), p.getSlug(), p.getName(), p.getWard(), p.getDistrict(), p.getAddress(),
+        return new ParkRow(p.getId(), p.getSlug(), p.getName(), p.getWard(), p.getAddress(),
                 p.getOpenHours(), p.getAreaSize(), p.getCrowdLevel(), p.getRating(), p.getLatitude(), p.getLongitude(),
                 p.getDescription(), List.copyOf(p.getFacilities()), p.getSports().stream().map(Sport::getCode).toList(),
                 p.getImageUrl(), p.getStatus().name().toLowerCase());
@@ -367,6 +366,64 @@ public class AdminService {
         return new UserRow(u.getId(), u.getFullName(), u.getEmail(), u.getRole(),
                 u.getStatus().name().toLowerCase(), since, joined, created, inGroups,
                 seen == null ? 0 : Math.max(0, Duration.between(seen, Instant.now()).toDays()));
+    }
+
+    // ---------- xóa vĩnh viễn ----------
+
+    /** Lượt đăng ký của hoạt động được CSDL xóa theo (ON DELETE CASCADE). */
+    public void deleteActivity(Long id) {
+        em.remove(existing(Activity.class, id, "Không tìm thấy hoạt động."));
+    }
+
+    public void deleteNews(Long id) {
+        em.remove(existing(News.class, id, "Không tìm thấy tin tức."));
+    }
+
+    /** Thành viên, thông báo nhóm, nội quy được CSDL xóa theo; hoạt động của nhóm được giữ lại. */
+    public void deleteGroup(Long id) {
+        SportGroup group = existing(SportGroup.class, id, "Không tìm thấy nhóm.");
+        em.createQuery("update Activity a set a.group = null where a.group.id = :id").setParameter("id", id).executeUpdate();
+        em.remove(group);
+    }
+
+    public void deletePark(Long id) {
+        Park park = existing(Park.class, id, "Không tìm thấy công viên.");
+        long usedByActivities = count("select count(a) from Activity a where a.park.id = :id", id);
+        long usedByGroups = count("select count(g) from SportGroup g where g.park.id = :id", id);
+        if (usedByActivities > 0 || usedByGroups > 0) {
+            throw ApiException.conflict("Không thể xóa: công viên còn " + usedByActivities + " hoạt động và "
+                    + usedByGroups + " nhóm. Hãy xóa hoặc chuyển chúng sang công viên khác, hoặc chỉ ẩn công viên.");
+        }
+        em.remove(park);
+    }
+
+    public void deleteUser(Long adminId, Long id) {
+        if (adminId.equals(id)) {
+            throw ApiException.conflict("Không thể tự xóa tài khoản của mình.");
+        }
+        User user = existing(User.class, id, "Không tìm thấy người dùng.");
+        long organized = count("select count(a) from Activity a where a.organizer.id = :id", id);
+        long led = count("select count(g) from SportGroup g where g.leader.id = :id", id);
+        if (organized > 0 || led > 0) {
+            throw ApiException.conflict("Không thể xóa: người dùng đang tổ chức " + organized + " hoạt động và làm trưởng "
+                    + led + " nhóm. Hãy xóa hoạt động, đổi trưởng nhóm, hoặc chỉ khóa tài khoản.");
+        }
+        em.createQuery("delete from ActivityRegistration r where r.user.id = :id").setParameter("id", id).executeUpdate();
+        em.createQuery("delete from GroupMember m where m.user.id = :id").setParameter("id", id).executeUpdate();
+        // thông báo, phiên đăng nhập, ảnh đại diện được CSDL xóa theo
+        em.remove(user);
+    }
+
+    private <T> T existing(Class<T> type, Long id, String message) {
+        T entity = em.find(type, id);
+        if (entity == null) {
+            throw ApiException.notFound(message);
+        }
+        return entity;
+    }
+
+    private long count(String jpql, Long id) {
+        return em.createQuery(jpql, Long.class).setParameter("id", id).getSingleResult();
     }
 
     // ---------- tiện ích ----------

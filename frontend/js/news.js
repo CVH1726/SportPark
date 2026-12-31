@@ -54,9 +54,9 @@ function renderNewsPage() {
         const matchCategory = (currentNewsCategory === "all") || (item.category === currentNewsCategory);
         const matchKeyword =
             keyword === "" ||
-            item.title.toLowerCase().includes(keyword) ||
-            item.summary.toLowerCase().includes(keyword) ||
-            item.category.toLowerCase().includes(keyword);
+            vnNorm(item.title).includes(vnNorm(keyword)) ||
+            vnNorm(item.summary).includes(vnNorm(keyword)) ||
+            vnNorm(item.category).includes(vnNorm(keyword));
         return matchCategory && matchKeyword;
     });
 

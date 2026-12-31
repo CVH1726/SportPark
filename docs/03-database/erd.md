@@ -58,7 +58,6 @@ erDiagram
         bigint id PK
         varchar slug UK
         varchar name
-        varchar district
         varchar ward
         varchar address
         varchar open_hours

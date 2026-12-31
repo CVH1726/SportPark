@@ -36,7 +36,7 @@ Vai trò **theo ngữ cảnh** (không phải quyền hệ thống):
 |---|---|---|
 | FR-01 | Tài khoản | Đăng ký, đăng nhập, làm mới phiên, đăng xuất |
 | FR-02 | Tài khoản | Xem/sửa hồ sơ, đổi mật khẩu |
-| FR-03 | Công viên | Danh sách (lọc theo từ khóa, môn, quận, phường; sắp xếp theo tên, đánh giá, khoảng cách) và chi tiết |
+| FR-03 | Công viên | Danh sách (lọc theo từ khóa, môn, phường; sắp xếp theo tên, đánh giá, khoảng cách) và chi tiết |
 | FR-04 | Hoạt động | Danh sách có lọc, sắp xếp, phân trang; chi tiết |
 | FR-05 | Bản đồ | Đánh dấu hoạt động theo tọa độ công viên (tối đa 500 điểm) |
 | FR-06 | Hoạt động | Tạo, sửa, đóng/mở đăng ký, hủy |

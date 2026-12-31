@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /*
- * Sinh file dữ liệu mẫu cho môi trường dev từ dữ liệu của frontend (src/js/data.js).
+ * Sinh file dữ liệu mẫu cho môi trường dev từ dữ liệu của frontend (frontend/js/data.js).
  *
  *   node tools/generate-seed.js [đường-dẫn-data.js] [đường-dẫn-output.sql]
  *
- * Mặc định:  <repo>/src/js/data.js  ->  src/main/resources/db/seed/dev-seed.sql
+ * Mặc định:  <repo>/frontend/js/data.js  ->  src/main/resources/db/seed/dev-seed.sql
  * (giả định thư mục backend nằm ngay trong repo SportPark: SportPark/backend)
  *
  * Chỉ dùng cho DEV. Mọi tài khoản mẫu đều có mật khẩu đã biết:
@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const DATA_JS = process.argv[2] || path.resolve(__dirname, '..', '..', 'src', 'js', 'data.js');
+const DATA_JS = process.argv[2] || path.resolve(__dirname, '..', '..', 'frontend', 'js', 'data.js');
 const OUT_SQL = process.argv[3] || path.resolve(__dirname, '..', 'src', 'main', 'resources', 'db', 'seed', 'dev-seed.sql');
 
 // BCrypt (cost 12) của "123456" và "admin123" — chỉ dùng cho dev
@@ -158,8 +158,8 @@ const parkCoords = {};
 D.sportLocations.forEach(function (l) { if (!parkCoords[l.park]) { parkCoords[l.park] = [l.lat, l.lng]; } });
 const parks = D.parksList.map(function (p, i) {
     const short = p.name.replace(/^Công viên\s+/, '');
-    const c = parkCoords[short] || [null, null];
-    return { id: i + 1, slug: p.slug, name: p.name, district: p.district, ward: p.ward, address: p.address, openHours: p.openHours,
+    const c = parkCoords[short] || (p.slug === 'bach-thao' ? [21.0405, 105.8335] : [null, null]);
+    return { id: i + 1, slug: p.slug, name: p.name, ward: p.ward, address: p.address, openHours: p.openHours,
         areaSize: p.areaSize, crowd: CROWD[p.crowdLevel], rating: p.rating, description: p.description, image: p.image,
         lat: c[0], lng: c[1], status: 'VISIBLE', facilities: p.facilities, sports: p.sports.map(function (s) { return s.key; }) };
 });
@@ -171,7 +171,8 @@ D.activitiesList.forEach(function (a) { referencedParks.add(a.park); });
 D.groupsList.forEach(function (g) { referencedParks.add(g.park); });
 referencedParks.forEach(function (name) {
     if (!parkId[name]) {
-        const p = { id: parks.length + 1, slug: slug(name.replace(/^Công viên\s+/, '')), name: name, status: 'HIDDEN', facilities: [], sports: [] };
+        const p = Object.assign({ id: parks.length + 1, slug: slug(name.replace(/^Công viên\s+/, '')), name: name, status: 'HIDDEN', facilities: [], sports: [] },
+            name === 'Công viên Võ Thị Sáu' ? {"slug": "tuoi-tre", "ward": "Phường Bạch Mai", "address": "Phố Võ Thị Sáu, Phường Bạch Mai, Hà Nội", "openHours": "05:00 - 22:00 hàng ngày", "areaSize": "Khoảng 26 ha (theo quy hoạch)", "crowd": "MODERATE", "description": "Tên cũ là Công viên Tuổi trẻ Thủ đô, đổi tên tháng 8/2025. Công viên đã được chỉnh trang, có Nhà tưởng niệm Anh hùng Võ Thị Sáu; quy hoạch chi tiết đang được điều chỉnh.", "lat": 21.0035, "lng": 105.8535, "facilities": ["Đường dạo và không gian cây xanh", "Nhà tưởng niệm Anh hùng Võ Thị Sáu"], "sports": ["đi bộ", "chạy bộ"]} : {});
         parks.push(p);
         parkId[name] = p.id;
     }
@@ -286,10 +287,10 @@ sql.push(insert('sports', ['id', 'code', 'name', 'icon', 'color'],
     sportList.map(function (s) { return [s.id, q(s.key), q(s.name), q(s.icon), q(s.color)]; })));
 sql.push(usersSql);
 
-sql.push(insert('parks', ['id', 'slug', 'name', 'district', 'ward', 'address', 'open_hours', 'area_size', 'crowd_level', 'rating',
+sql.push(insert('parks', ['id', 'slug', 'name', 'ward', 'address', 'open_hours', 'area_size', 'crowd_level', 'rating',
     'description', 'image_url', 'latitude', 'longitude', 'status'],
     parks.map(function (p) {
-        return [p.id, q(p.slug), q(p.name), q(p.district), q(p.ward), q(p.address), q(p.openHours), q(p.areaSize), q(p.crowd),
+        return [p.id, q(p.slug), q(p.name), q(p.ward), q(p.address), q(p.openHours), q(p.areaSize), q(p.crowd),
             num(p.rating), q(p.description), q(p.image), num(p.lat), num(p.lng), q(p.status)];
     })));
 

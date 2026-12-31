@@ -2104,7 +2104,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Công viên Thử\",\n  \"ward\": \"Phường A\",\n  \"district\": \"Quận B\",\n  \"address\": \"Số 1\",\n  \"openHours\": \"05:00 - 22:00\",\n  \"areaSize\": \"2 ha\",\n  \"crowdLevel\": \"MODERATE\",\n  \"rating\": 4.0,\n  \"latitude\": 21.0,\n  \"longitude\": 105.8,\n  \"description\": \"\",\n  \"facilities\": [\n    \"Bãi gửi xe\"\n  ],\n  \"sports\": [\n    \"cầu lông\"\n  ],\n  \"image\": \"\"\n}"
+              "raw": "{\n  \"name\": \"Công viên Thử\",\n  \"ward\": \"Phường A\",\n  \"address\": \"Số 1\",\n  \"openHours\": \"05:00 - 22:00\",\n  \"areaSize\": \"2 ha\",\n  \"crowdLevel\": \"MODERATE\",\n  \"rating\": 4.0,\n  \"latitude\": 21.0,\n  \"longitude\": 105.8,\n  \"description\": \"\",\n  \"facilities\": [\n    \"Bãi gửi xe\"\n  ],\n  \"sports\": [\n    \"cầu lông\"\n  ],\n  \"image\": \"\"\n}"
             }
           },
           "event": [
@@ -2143,7 +2143,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Công viên Thử\",\n  \"ward\": \"Phường A\",\n  \"district\": \"Quận B\",\n  \"address\": \"Số 1\",\n  \"openHours\": \"05:00 - 22:00\",\n  \"areaSize\": \"2 ha\",\n  \"crowdLevel\": \"MODERATE\",\n  \"rating\": 4.0,\n  \"latitude\": 21.0,\n  \"longitude\": 105.8,\n  \"description\": \"\",\n  \"facilities\": [\n    \"Bãi gửi xe\"\n  ],\n  \"sports\": [\n    \"cầu lông\"\n  ],\n  \"image\": \"\"\n}"
+              "raw": "{\n  \"name\": \"Công viên Thử\",\n  \"ward\": \"Phường A\",\n  \"address\": \"Số 1\",\n  \"openHours\": \"05:00 - 22:00\",\n  \"areaSize\": \"2 ha\",\n  \"crowdLevel\": \"MODERATE\",\n  \"rating\": 4.0,\n  \"latitude\": 21.0,\n  \"longitude\": 105.8,\n  \"description\": \"\",\n  \"facilities\": [\n    \"Bãi gửi xe\"\n  ],\n  \"sports\": [\n    \"cầu lông\"\n  ],\n  \"image\": \"\"\n}"
             }
           },
           "event": [

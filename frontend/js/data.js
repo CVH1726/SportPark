@@ -5,7 +5,6 @@ const sportLocations = [
         name: "Công viên Thống Nhất - Sân Cầu Lông",
         sport: "cầu lông",
         park: "Thống Nhất",
-        district: "Quận Hai Bà Trưng",
         date: "2026-11-24",
         startHour: "18:00",
         endHour: "20:00",
@@ -16,7 +15,7 @@ const sportLocations = [
         maxPeople: 12,
         lat: 21.0135,
         lng: 105.8450,
-        address: "Hồ Bảy Mẫu, Hai Bà Trưng, Hà Nội",
+        address: "Hồ Bảy Mẫu, Phường Hai Bà Trưng, Hà Nội",
         color: "#10b981",
         icon: "fa-table-tennis-paddle-ball"
     },
@@ -25,7 +24,6 @@ const sportLocations = [
         name: "Công viên Thống Nhất - Đường Chạy Bộ",
         sport: "chạy bộ",
         park: "Thống Nhất",
-        district: "Quận Hai Bà Trưng",
         date: "2026-11-23",
         startHour: "06:00",
         endHour: "08:00",
@@ -36,7 +34,7 @@ const sportLocations = [
         maxPeople: 30,
         lat: 21.0150,
         lng: 105.8430,
-        address: "Đường chạy quanh hồ Bảy Mẫu, Hai Bà Trưng",
+        address: "Đường chạy quanh hồ Bảy Mẫu, Phường Hai Bà Trưng",
         color: "#2563eb",
         icon: "fa-person-running"
     },
@@ -45,7 +43,6 @@ const sportLocations = [
         name: "Công viên Cầu Giấy - Khu Chạy Bộ",
         sport: "chạy bộ",
         park: "Cầu Giấy",
-        district: "Quận Cầu Giấy",
         date: "2026-11-25",
         startHour: "06:30",
         endHour: "08:30",
@@ -56,7 +53,7 @@ const sportLocations = [
         maxPeople: 25,
         lat: 21.0227,
         lng: 105.7937,
-        address: "Khu thể thao Cầu Giấy, Dịch Vọng, Cầu Giấy",
+        address: "Khu thể thao công viên, Phường Cầu Giấy",
         color: "#2563eb",
         icon: "fa-person-running"
     },
@@ -65,7 +62,6 @@ const sportLocations = [
         name: "Sân Bóng Rổ Công viên Cầu Giấy",
         sport: "bóng rổ",
         park: "Cầu Giấy",
-        district: "Quận Cầu Giấy",
         date: "2026-11-26",
         startHour: "16:00",
         endHour: "18:00",
@@ -85,7 +81,6 @@ const sportLocations = [
         name: "Công viên Nghĩa Đô - Khu Calisthenics",
         sport: "gym",
         park: "Nghĩa Đô",
-        district: "Quận Cầu Giấy",
         date: "2026-11-24",
         startHour: "07:00",
         endHour: "09:00",
@@ -96,7 +91,7 @@ const sportLocations = [
         maxPeople: 15,
         lat: 21.0422,
         lng: 105.7985,
-        address: "Khu Calisthenics Nghĩa Đô, Nguyễn Văn Huyên, Cầu Giấy",
+        address: "Khu Calisthenics Nghĩa Đô, Nguyễn Văn Huyên, Phường Nghĩa Đô",
         color: "#8b5cf6",
         icon: "fa-dumbbell"
     },
@@ -105,7 +100,6 @@ const sportLocations = [
         name: "Công viên Hòa Bình - Đường Đạp Xe & Chạy",
         sport: "đạp xe",
         park: "Hòa Bình",
-        district: "Quận Bắc Từ Liêm",
         date: "2026-11-28",
         startHour: "06:00",
         endHour: "09:00",
@@ -116,7 +110,7 @@ const sportLocations = [
         maxPeople: 20,
         lat: 21.0645,
         lng: 105.7872,
-        address: "Đường Phạm Văn Đồng, Xuân Đỉnh, Bắc Từ Liêm",
+        address: "Đường Phạm Văn Đồng, Phường Xuân Đỉnh",
         color: "#0d9488",
         icon: "fa-bicycle"
     },
@@ -125,7 +119,6 @@ const sportLocations = [
         name: "Công viên Yên Sở - Bãi Cỏ Yoga & Bóng Đá",
         sport: "yoga",
         park: "Yên Sở",
-        district: "Quận Hoàng Mai",
         date: "2026-11-29",
         startHour: "16:30",
         endHour: "18:30",
@@ -136,7 +129,7 @@ const sportLocations = [
         maxPeople: 18,
         lat: 20.9628,
         lng: 105.8458,
-        address: "Quốc lộ 1A, Gamuda Central, Hoàng Mai",
+        address: "Quốc lộ 1A, Gamuda Central, Phường Yên Sở",
         color: "#ec4899",
         icon: "fa-spa"
     }
@@ -381,7 +374,7 @@ const activitiesList = [
         id: 10,
         title: "Yoga Buổi Sáng Bên Hồ",
         sport: "yoga",
-        park: "Công viên Tuổi Trẻ",
+        park: "Công viên Võ Thị Sáu",
         meetingPoint: "Bãi cỏ phía hồ trung tâm",
         date: "26/11/2026",
         schedule: "Thứ 5, 06:00 - 07:30",
@@ -654,7 +647,7 @@ const activitiesList = [
         id: 23,
         title: "Yoga Chiều Cuối Tuần Bên Hồ",
         sport: "yoga",
-        park: "Công viên Tuổi Trẻ",
+        park: "Công viên Võ Thị Sáu",
         meetingPoint: "Bãi cỏ phía hồ trung tâm",
         date: "12/12/2026",
         schedule: "Thứ 7, 16:30 - 18:00",
@@ -802,133 +795,269 @@ const activitiesList = [
 // Danh sách các công viên tại Hà Nội
 const parksList = [
     {
-        slug: "thong-nhat",
-        district: "Quận Hai Bà Trưng",
-        ward: "Phường Lê Đại Hành",
-        name: "Công viên Thống Nhất",
-        address: "Số 354A Lê Duẩn, Phường Phương Liên / Lê Đại Hành, Quận Hai Bà Trưng, Hà Nội",
-        openHours: "05:00 - 22:00 hàng ngày",
-        areaSize: "50,8 ha (bao gồm Hồ Bảy Mẫu)",
-        crowdLevel: "trung bình",
-        crowdLabel: "Trung bình",
-        distanceKm: 2.4,
-        rating: 4.8,
-        description: "Khuôn viên rộng lớn với hồ Bảy Mẫu, sở hữu sân cầu lông ngoài trời, đường chạy bộ quanh hồ dài 2,2km và khu tập thể thao nhiều cây xanh.",
-        facilities: [
-            "Đường chạy bộ ven hồ dài 2,2 km mặt nhựa phẳng",
-            "6 sân cầu lông ngoài trời có chắn gió tự nhiên",
-            "Khu xà đơn, xà kép và máy tập thể dục công cộng",
-            "Bãi gửi xe máy/ô tô tại cổng Trần Nhân Tông và Đại Cồ Việt",
-            "Nhà vệ sinh công cộng và quầy nước giải khát"
+        "slug": "thong-nhat",
+        "ward": "Phường Hai Bà Trưng",
+        "name": "Công viên Thống Nhất",
+        "address": "354A đường Lê Duẩn, Phường Hai Bà Trưng, Hà Nội",
+        "openHours": "05:00 - 22:00 hàng ngày",
+        "areaSize": "Khoảng 50 ha (hồ Bảy Mẫu khoảng 28 ha)",
+        "crowdLevel": "trung bình",
+        "crowdLabel": "Trung bình",
+        "distanceKm": 2.4,
+        "rating": 4.8,
+        "description": "Công viên lớn nhất trong nội đô, giáp các phố Trần Nhân Tông, Nguyễn Đình Chiểu, Đại Cồ Việt và Lê Duẩn. Giữa công viên là hồ Bảy Mẫu với đảo Thống Nhất và đảo Hòa Bình; đường ven hồ rợp cây là nơi đi bộ, chạy bộ quen thuộc. Vào cửa miễn phí.",
+        "facilities": [
+            "Đường dạo, chạy bộ ven hồ Bảy Mẫu",
+            "Khoảng sân tập cầu lông, đá cầu và khu xà tập thể lực",
+            "Đảo Thống Nhất với vườn hoa, không gian dã ngoại",
+            "Khu vui chơi trẻ em và đạp vịt trên hồ",
+            "Bãi gửi xe (có thu phí)"
         ],
-        image: "https://baomoi-photo-fbcrawler.bmcdn.me/w1200_r3x2/2025_04_18_294_52008334/3cca165f4c11a54ffc00.jpg",
-        sports: [
-            { key: "cầu lông", name: "Cầu lông", icon: "fa-table-tennis-paddle-ball", color: "#10b981" },
-            { key: "chạy bộ", name: "Chạy bộ", icon: "fa-person-running", color: "#2563eb" },
-            { key: "gym", name: "Gym / Calisthenics", icon: "fa-dumbbell", color: "#8b5cf6" }
+        "image": "https://statics.vinpearl.com/cong-vien-thong-nhat-1_1688014222.jpg",
+        "sports": [
+            {
+                "key": "chạy bộ",
+                "name": "Chạy bộ",
+                "icon": "fa-person-running",
+                "color": "#2563eb"
+            },
+            {
+                "key": "cầu lông",
+                "name": "Cầu lông",
+                "icon": "fa-table-tennis-paddle-ball",
+                "color": "#10b981"
+            },
+            {
+                "key": "gym",
+                "name": "Gym / Calisthenics",
+                "icon": "fa-dumbbell",
+                "color": "#8b5cf6"
+            },
+            {
+                "key": "đá cầu",
+                "name": "Đá cầu",
+                "icon": "fa-feather",
+                "color": "#f97316"
+            }
         ]
     },
     {
-        slug: "cau-giay",
-        district: "Quận Cầu Giấy",
-        ward: "Phường Dịch Vọng",
-        name: "Công viên Cầu Giấy",
-        address: "Phố Thành Thái, Phường Dịch Vọng, Quận Cầu Giấy, Hà Nội",
-        openHours: "05:00 - 22:30 hàng ngày",
-        areaSize: "6,5 ha",
-        crowdLevel: "đông đúc",
-        crowdLabel: "Đông đúc",
-        distanceKm: 5.1,
-        rating: 4.7,
-        description: "Công viên hiện đại, không gian xanh thoáng mát, nổi tiếng với các sân bóng rổ tiêu chuẩn, sân cỏ nhân tạo và khu vận động ngoài trời.",
-        facilities: [
-            "2 sân bóng rổ ngoài trời tiêu chuẩn có đèn chiếu sáng buổi tối",
-            "Đường chạy bộ vòng quanh hồ điều hòa dài 1,1 km",
-            "Khu bãi cỏ rộng phù hợp tập Yoga, Aerobic và giãn cơ",
-            "Bãi đỗ xe rộng ngay cổng chính phố Thành Thái"
+        "slug": "cau-giay",
+        "ward": "Phường Cầu Giấy",
+        "name": "Công viên Cầu Giấy",
+        "address": "Phố Thành Thái, Khu đô thị mới Cầu Giấy, Phường Cầu Giấy, Hà Nội",
+        "openHours": "05:00 - 22:30 hàng ngày",
+        "areaSize": "Khoảng 6.500 m²",
+        "crowdLevel": "đông đúc",
+        "crowdLabel": "Đông đúc",
+        "distanceKm": 5.1,
+        "rating": 4.7,
+        "description": "Công viên trong khu đô thị mới Cầu Giấy, được cải tạo và mở lại năm 2025. Khuôn viên có hồ nước, cây xanh và ba khu chính: vui chơi trẻ em, tập thể dục thể thao và quảng trường. Buổi sáng và chiều tối rất đông người tập.",
+        "facilities": [
+            "Khu vui chơi trẻ em",
+            "Khu tập thể dục, cầu lông, đá cầu",
+            "Quảng trường cho aerobic, dân vũ, trượt patin",
+            "Đường dạo quanh hồ và ghế đá"
         ],
-        image: "https://cdn-images.vtv.vn/thumb_w/730/66349b6076cb4dee98746cf1/2025/11/02/z7143901566081-45254a2e5361b66613c51d0c05c82022-46954429118544025859239-16207647683828488864725.jpg",
-        sports: [
-            { key: "bóng rổ", name: "Bóng rổ", icon: "fa-basketball", color: "#d97706" },
-            { key: "chạy bộ", name: "Chạy bộ", icon: "fa-person-running", color: "#2563eb" },
-            { key: "yoga", name: "Yoga ngoài trời", icon: "fa-spa", color: "#ec4899" }
+        "image": "https://mia.vn/media/uploads/blog-du-lich/cong-vien-cau-giay-mot-trong-nhung-cong-vien-dep-nhat-long-thu-do-ha-noi-1639320557.jpg",
+        "sports": [
+            {
+                "key": "chạy bộ",
+                "name": "Chạy bộ",
+                "icon": "fa-person-running",
+                "color": "#2563eb"
+            },
+            {
+                "key": "cầu lông",
+                "name": "Cầu lông",
+                "icon": "fa-table-tennis-paddle-ball",
+                "color": "#10b981"
+            },
+            {
+                "key": "aerobic",
+                "name": "Aerobic & Nhảy dân vũ",
+                "icon": "fa-music",
+                "color": "#d946ef"
+            },
+            {
+                "key": "yoga",
+                "name": "Yoga ngoài trời",
+                "icon": "fa-spa",
+                "color": "#ec4899"
+            }
         ]
     },
     {
-        slug: "nghia-do",
-        district: "Quận Cầu Giấy",
-        ward: "Phường Nghĩa Đô",
-        name: "Công viên Nghĩa Đô",
-        address: "Đường Nguyễn Văn Huyên, Phường Nghĩa Đô, Quận Cầu Giấy, Hà Nội",
-        openHours: "05:00 - 22:00 hàng ngày",
-        areaSize: "4,7 ha",
-        crowdLevel: "thoáng đãng",
-        crowdLabel: "Thoáng đãng",
-        distanceKm: 6.3,
-        rating: 4.6,
-        description: "Nơi lý tưởng để tập luyện Calisthenics, đi dạo, đánh cầu lông và tham gia các CLB chạy bộ cộng đồng vào mỗi buổi sáng.",
-        facilities: [
-            "Tổ hợp xà đơn, xà kép chuyên dụng cho cộng đồng Calisthenics",
-            "Đường dạo bộ rợp bóng cây cổ thụ quanh hồ nước",
-            "Sân trống lát gạch rộng cho cầu lông và đá cầu",
-            "Khu vực gửi xe thuận tiện phía đường Nguyễn Văn Huyên"
+        "slug": "nghia-do",
+        "ward": "Phường Nghĩa Đô",
+        "name": "Công viên Nghĩa Đô",
+        "address": "Đường Nguyễn Văn Huyên, Phường Nghĩa Đô, Hà Nội",
+        "openHours": "05:00 - 22:00 hàng ngày",
+        "areaSize": "Khoảng 4,2 ha",
+        "crowdLevel": "thoáng đãng",
+        "crowdLabel": "Thoáng đãng",
+        "distanceKm": 6.3,
+        "rating": 4.6,
+        "description": "Công viên cây xanh nằm giữa phố Nguyễn Văn Huyên và Tô Hiệu, đối diện Bảo tàng Dân tộc học Việt Nam. Hồ điều hòa ở giữa cùng nhiều bóng cây tạo không gian đi bộ, tập dưỡng sinh mát mẻ.",
+        "facilities": [
+            "Đường dạo bộ quanh hồ điều hòa",
+            "Sân lát gạch cho cầu lông, đá cầu, dưỡng sinh",
+            "Khu vui chơi trẻ em",
+            "Cổng chính đường Nguyễn Văn Huyên, cổng phụ đường Tô Hiệu"
         ],
-        image: "https://images.unsplash.com/photo-1519861531473-9200262188bf?auto=format&fit=crop&q=80&w=600",
-        sports: [
-            { key: "gym", name: "Gym / Calisthenics", icon: "fa-dumbbell", color: "#8b5cf6" },
-            { key: "chạy bộ", name: "Chạy bộ", icon: "fa-person-running", color: "#2563eb" },
-            { key: "cầu lông", name: "Cầu lông", icon: "fa-table-tennis-paddle-ball", color: "#10b981" }
+        "image": "https://static.vinwonders.com/production/cong-vien-nghia-do-2.jpg",
+        "sports": [
+            {
+                "key": "chạy bộ",
+                "name": "Chạy bộ",
+                "icon": "fa-person-running",
+                "color": "#2563eb"
+            },
+            {
+                "key": "cầu lông",
+                "name": "Cầu lông",
+                "icon": "fa-table-tennis-paddle-ball",
+                "color": "#10b981"
+            },
+            {
+                "key": "gym",
+                "name": "Gym / Calisthenics",
+                "icon": "fa-dumbbell",
+                "color": "#8b5cf6"
+            },
+            {
+                "key": "đi bộ",
+                "name": "Đi bộ nhanh",
+                "icon": "fa-person-walking",
+                "color": "#84cc16"
+            }
         ]
     },
     {
-        slug: "hoa-binh",
-        district: "Quận Bắc Từ Liêm",
-        ward: "Phường Xuân Đỉnh",
-        name: "Công viên Hòa Bình",
-        address: "Đường Phạm Văn Đồng, Phường Xuân Đỉnh, Quận Bắc Từ Liêm, Hà Nội",
-        openHours: "05:30 - 21:30 hàng ngày",
-        areaSize: "20,0 ha",
-        crowdLevel: "thoáng đãng",
-        crowdLabel: "Thoáng đãng",
-        distanceKm: 8.9,
-        rating: 4.5,
-        description: "Không gian rộng lớn phía Tây Bắc Hà Nội với đường nội bộ dài phù hợp đạp xe, chạy bộ đường dài và tập thể dục dưỡng sinh.",
-        facilities: [
-            "Tuyến đường nội bộ rộng rãi dành cho đạp xe và chạy bộ đường dài",
-            "Quảng trường trung tâm thoáng gió cho nhóm tập đông người",
-            "Khu máy tập thể lực ngoài trời miễn phí",
-            "Bãi đỗ xe rộng tại cổng Phạm Văn Đồng và Đỗ Nhuận"
+        "slug": "hoa-binh",
+        "ward": "Phường Xuân Đỉnh",
+        "name": "Công viên Hòa Bình",
+        "address": "Đường Phạm Văn Đồng, Phường Xuân Đỉnh, Hà Nội",
+        "openHours": "05:30 - 21:30 hàng ngày",
+        "areaSize": "Khoảng 20 ha (hồ điều hòa 5,4 ha)",
+        "crowdLevel": "thoáng đãng",
+        "crowdLabel": "Thoáng đãng",
+        "distanceKm": 8.9,
+        "rating": 4.5,
+        "description": "Công viên khánh thành năm 2010 nhân 1.000 năm Thăng Long - Hà Nội. Điểm nhấn là tượng đài Hòa Bình cao khoảng 30 m, cổng chính tạo hình chim hạc và hồ điều hòa rộng. Đường nội bộ dài, thoáng, hợp chạy bộ và đạp xe.",
+        "facilities": [
+            "Đường nội bộ rộng cho chạy bộ, đạp xe",
+            "Sân cầu lông, bóng rổ, tennis, bóng đá",
+            "Quảng trường tượng đài Hòa Bình",
+            "Khu vui chơi trẻ em",
+            "Chòi nghỉ, nhà vệ sinh, bãi đỗ xe"
         ],
-        image: "https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&q=80&w=600",
-        sports: [
-            { key: "đạp xe", name: "Đạp xe", icon: "fa-bicycle", color: "#0d9488" },
-            { key: "chạy bộ", name: "Chạy bộ", icon: "fa-person-running", color: "#2563eb" }
+        "image": "https://static.vinwonders.com/production/cong-vien-hoa-binh-1.jpg",
+        "sports": [
+            {
+                "key": "chạy bộ",
+                "name": "Chạy bộ",
+                "icon": "fa-person-running",
+                "color": "#2563eb"
+            },
+            {
+                "key": "đạp xe",
+                "name": "Đạp xe",
+                "icon": "fa-bicycle",
+                "color": "#0d9488"
+            },
+            {
+                "key": "cầu lông",
+                "name": "Cầu lông",
+                "icon": "fa-table-tennis-paddle-ball",
+                "color": "#10b981"
+            },
+            {
+                "key": "bóng rổ",
+                "name": "Bóng rổ",
+                "icon": "fa-basketball",
+                "color": "#d97706"
+            }
         ]
     },
     {
-        slug: "yen-so",
-        district: "Quận Hoàng Mai",
-        ward: "Phường Yên Sở",
-        name: "Công viên Yên Sở",
-        address: "Nút giao Pháp Vân - Cầu Giẽ, Phường Yên Sở, Quận Hoàng Mai, Hà Nội",
-        openHours: "05:00 - 21:00 hàng ngày",
-        areaSize: "323 ha (Tổng khuôn viên)",
-        crowdLevel: "trung bình",
-        crowdLabel: "Trung bình",
-        distanceKm: 7.5,
-        rating: 4.9,
-        description: "Lá phổi xanh lớn nhất phía Nam thủ đô với thảm cỏ trải dài, hồ nước lớn, rất thích hợp cho chạy trail nhẹ, đạp xe và yoga nhóm.",
-        facilities: [
-            "Thảm cỏ tự nhiên rộng hàng hecta cho Yoga và hoạt động nhóm",
-            "Cung đường chạy bộ và đạp xe ven hồ không khói bụi",
-            "Dịch vụ cho thuê xe đạp thể thao tại cổng chính",
-            "Khu vệ sinh, điểm nghỉ chân và bãi đỗ xe quy mô lớn"
+        "slug": "yen-so",
+        "ward": "Phường Yên Sở",
+        "name": "Công viên Yên Sở",
+        "address": "Khu vực đường Vành đai 3, gần nút giao Pháp Vân, Phường Yên Sở, Hà Nội",
+        "openHours": "05:00 - 19:00 hàng ngày",
+        "areaSize": "Khoảng 323 ha (tổng khuôn viên)",
+        "crowdLevel": "trung bình",
+        "crowdLabel": "Trung bình",
+        "distanceKm": 7.5,
+        "rating": 4.9,
+        "description": "Công viên lớn ở cửa ngõ phía Nam thành phố, gồm hồ điều hòa, đồi cỏ và nhiều cây xanh. Không gian rộng phù hợp đạp xe, chạy bộ, cắm trại và hoạt động đội nhóm. Vào cổng miễn phí, gửi xe có thu phí.",
+        "facilities": [
+            "Cung đường chạy bộ, đạp xe ven hồ",
+            "Bãi cỏ rộng cho cắm trại, yoga, hoạt động nhóm",
+            "Cho thuê xe đạp, đạp vịt, chèo thuyền",
+            "Bãi đỗ xe"
         ],
-        image: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&q=80&w=600",
-        sports: [
-            { key: "yoga", name: "Yoga ngoài trời", icon: "fa-spa", color: "#ec4899" },
-            { key: "đạp xe", name: "Đạp xe", icon: "fa-bicycle", color: "#0d9488" },
-            { key: "chạy bộ", name: "Chạy bộ", icon: "fa-person-running", color: "#2563eb" }
+        "image": "https://mia.vn/media/uploads/blog-du-lich/trai-nghiem-thu-vi-cam-trai-tai-cong-vien-yen-so-1639941386.jpg",
+        "sports": [
+            {
+                "key": "đạp xe",
+                "name": "Đạp xe",
+                "icon": "fa-bicycle",
+                "color": "#0d9488"
+            },
+            {
+                "key": "chạy bộ",
+                "name": "Chạy bộ",
+                "icon": "fa-person-running",
+                "color": "#2563eb"
+            },
+            {
+                "key": "yoga",
+                "name": "Yoga ngoài trời",
+                "icon": "fa-spa",
+                "color": "#ec4899"
+            }
+        ]
+    },
+    {
+        "slug": "bach-thao",
+        "ward": "Phường Ngọc Hà",
+        "name": "Công viên Bách Thảo",
+        "address": "Số 3 đường Hoàng Hoa Thám, Phường Ngọc Hà, Hà Nội",
+        "openHours": "05:30 - 22:00 hàng ngày",
+        "areaSize": "Khoảng 10 ha",
+        "crowdLevel": "trung bình",
+        "crowdLabel": "Trung bình",
+        "distanceKm": 2.0,
+        "rating": 4.7,
+        "description": "Vườn thực vật lâu đời nhất Hà Nội, có từ thời Pháp thuộc, nằm phía sau Phủ Chủ tịch. Vườn có nhiều cây cổ thụ, hồ nước, núi Nùng và đền Núi Sưa; thích hợp đi bộ, chạy nhẹ và tập dưỡng sinh.",
+        "facilities": [
+            "Đường dạo một vòng khoảng 1,1 km, quanh co",
+            "Bãi cỏ, ghế đá dưới tán cây",
+            "Khoảng sân tập dưỡng sinh",
+            "Bãi gửi xe cổng Hoàng Hoa Thám (có thu phí)"
+        ],
+        "image": "https://cdn.xanhsm.com/2024/12/8ee6051b-vuon-bach-thao.jpg",
+        "sports": [
+            {
+                "key": "đi bộ",
+                "name": "Đi bộ nhanh",
+                "icon": "fa-person-walking",
+                "color": "#84cc16"
+            },
+            {
+                "key": "chạy bộ",
+                "name": "Chạy bộ",
+                "icon": "fa-person-running",
+                "color": "#2563eb"
+            },
+            {
+                "key": "yoga",
+                "name": "Yoga ngoài trời",
+                "icon": "fa-spa",
+                "color": "#ec4899"
+            }
         ]
     }
 ];
@@ -1071,7 +1200,7 @@ const groupsList = [
         statusLabel: "Hoạt động công khai",
         badgeStyle: "",
         members: 62,
-        park: "Công viên Tuổi Trẻ",
+        park: "Công viên Võ Thị Sáu",
         schedule: "Thứ 3, 5 (06:00 - 07:15) & Thứ 7 (16:30)",
         description: "Cộng đồng yoga ngoài trời bên hồ, tập các chuỗi động tác nhẹ nhàng và thiền thở mỗi sáng.",
         leader: "Ngọc Mai",
@@ -1432,7 +1561,7 @@ const activityLog = [
 const joinedActivityHistory = [
     { daysAgo: 8,   activityId: 15, title: "Cầu Lông Tối Thứ Sáu",                    sport: "cầu lông",   park: "Công viên Thống Nhất", costLabel: "Miễn phí" },
     { daysAgo: 15,  activityId: 16, title: "Chạy Bộ 5km Quanh Hồ Tây Công Viên",      sport: "chạy bộ",    park: "Công viên Nghĩa Đô",   costLabel: "Miễn phí" },
-    { daysAgo: 15,  activityId: 23, title: "Yoga Chiều Cuối Tuần Bên Hồ",             sport: "yoga",       park: "Công viên Tuổi Trẻ",   costLabel: "Có phí (60k)" },
+    { daysAgo: 15,  activityId: 23, title: "Yoga Chiều Cuối Tuần Bên Hồ",             sport: "yoga",       park: "Công viên Võ Thị Sáu",   costLabel: "Có phí (60k)" },
     { daysAgo: 22,  activityId: 8,  title: "Pickleball Giao Lưu Cuối Tuần",           sport: "pickleball", park: "Công viên Cầu Giấy",   costLabel: "Có phí (40k)" },
     { daysAgo: 31,  activityId: 20, title: "Bóng Rổ 3x3 Tối Thứ Năm",                 sport: "bóng rổ",    park: "Công viên Cầu Giấy",   costLabel: "Có phí (30k)" },
     { daysAgo: 44,  activityId: 9,  title: "Đạp Xe Cuối Tuần Quanh Hồ Yên Sở",        sport: "đạp xe",     park: "Công viên Yên Sở",     costLabel: "Miễn phí" },

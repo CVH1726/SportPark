@@ -29,8 +29,11 @@ public class NewsService {
                 condition = cb.and(condition, cb.equal(root.get("category"), category));
             }
             if (keyword != null) {
-                condition = cb.and(condition, cb.like(cb.lower(root.<String>get("title")),
-                        QueryParams.likePattern(keyword), '\\'));
+                String pattern = QueryParams.likePattern(keyword);
+                condition = cb.and(condition, cb.or(
+                        cb.like(QueryParams.unaccent(cb, root.<String>get("title")), pattern, '\\'),
+                        cb.like(QueryParams.unaccent(cb, root.<String>get("summary")), pattern, '\\'),
+                        cb.like(QueryParams.unaccent(cb, root.<String>get("category")), pattern, '\\')));
             }
             return condition;
         };

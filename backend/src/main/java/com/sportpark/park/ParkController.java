@@ -24,13 +24,11 @@ public class ParkController {
     @GetMapping
     public List<ParkDto> list(@RequestParam(required = false) String q,
                               @RequestParam(required = false) List<String> sport,
-                              @RequestParam(required = false) String district,
                               @RequestParam(required = false) String ward,
                               @RequestParam(required = false) Double lat,
                               @RequestParam(required = false) Double lng,
                               @RequestParam(defaultValue = "name") String sort) {
-        return parkService.list(QueryParams.text(q), QueryParams.list(sport), QueryParams.text(district),
-                QueryParams.text(ward), lat, lng, sort);
+        return parkService.list(QueryParams.text(q), QueryParams.list(sport), QueryParams.text(ward), lat, lng, sort);
     }
 
     /** GET /api/parks/{slug} */

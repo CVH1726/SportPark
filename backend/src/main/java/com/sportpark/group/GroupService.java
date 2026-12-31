@@ -1,5 +1,6 @@
 package com.sportpark.group;
 
+import com.sportpark.common.web.QueryParams;
 import com.sportpark.activity.*;
 import com.sportpark.common.PublishStatus;
 import com.sportpark.common.web.ApiException;
@@ -95,8 +96,12 @@ public class GroupService {
     }
 
     @Transactional(readOnly = true)
-    public List<Card> list() {
-        return groups.findByStatusOrderByNameAsc(PublishStatus.VISIBLE).stream().map(this::card).toList();
+    public List<Card> list(String keyword) {
+        String needle = keyword == null ? null : QueryParams.stripAccents(keyword);
+        return groups.findByStatusOrderByNameAsc(PublishStatus.VISIBLE).stream().map(this::card)
+                .filter(c -> needle == null || QueryParams.stripAccents(
+                        c.name() + "\n" + c.parkName() + "\n" + c.description() + "\n" + c.sport().name()).contains(needle))
+                .toList();
     }
 
     @Transactional(readOnly = true)

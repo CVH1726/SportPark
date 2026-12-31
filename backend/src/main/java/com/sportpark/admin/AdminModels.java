@@ -45,7 +45,7 @@ public final class AdminModels {
             @Size(max = 500) String image) {
     }
 
-    public record ParkRow(Long id, String slug, String name, String ward, String district, String address,
+    public record ParkRow(Long id, String slug, String name, String ward, String address,
                           String openHours, String areaSize, CrowdLevel crowdLevel, BigDecimal rating,
                           Double latitude, Double longitude, String description, List<String> facilities,
                           List<String> sports, String image, String status) {
@@ -54,7 +54,6 @@ public final class AdminModels {
     public record ParkInput(
             @NotBlank @Size(max = 150) String name,
             @Size(max = 100) String ward,
-            @Size(max = 100) String district,
             @Size(max = 255) String address,
             @Size(max = 100) String openHours,
             @Size(max = 60) String areaSize,

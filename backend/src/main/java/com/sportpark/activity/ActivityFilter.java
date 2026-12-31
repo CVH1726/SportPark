@@ -14,7 +14,6 @@ import java.util.List;
  * @param keyword   từ khóa trong tên hoạt động, tên công viên hoặc tên môn
  * @param sports    mã môn (OR giữa các môn)
  * @param parks     slug công viên (OR)
- * @param district  quận/huyện của công viên
  * @param level     trình độ; hoạt động "mọi trình độ" luôn khớp
  * @param minCost   chi phí tối thiểu (đồng)
  * @param maxCost   chi phí tối đa (đồng)
@@ -30,7 +29,6 @@ public record ActivityFilter(
         String keyword,
         List<String> sports,
         List<String> parks,
-        String district,
         SkillLevel level,
         Integer minCost,
         Integer maxCost,
@@ -43,7 +41,7 @@ public record ActivityFilter(
         boolean upcomingOnly) {
 
     /** Chuẩn hóa và kiểm tra tham số thô từ URL; tham số sai trả 400. */
-    public static ActivityFilter of(String q, List<String> sports, List<String> parks, String district, String level,
+    public static ActivityFilter of(String q, List<String> sports, List<String> parks, String level,
                                     Integer minCost, Integer maxCost, String from, String to,
                                     String timeFrom, String timeTo, Integer minPeople, Integer maxPeople,
                                     boolean upcoming) {
@@ -62,7 +60,6 @@ public record ActivityFilter(
                 QueryParams.text(q),
                 QueryParams.list(sports),
                 QueryParams.list(parks),
-                QueryParams.text(district),
                 QueryParams.level(level),
                 minCost, maxCost,
                 fromDate, toDate,

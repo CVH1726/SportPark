@@ -1,5 +1,6 @@
 package com.sportpark.group;
 
+import com.sportpark.common.web.QueryParams;
 import com.sportpark.security.AppUserPrincipal;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
@@ -29,8 +30,8 @@ public class GroupController {
     }
 
     @GetMapping("/groups")
-    public List<GroupService.Card> list() {
-        return service.list();
+    public List<GroupService.Card> list(@RequestParam(required = false) String q) {
+        return service.list(QueryParams.text(q));
     }
 
     @GetMapping("/groups/{id}")

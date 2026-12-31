@@ -34,7 +34,7 @@
         const esc = AdminUI.esc;
         const me = Auth.getSession();
         AdminUI.crudPage({
-            entity: "users", singular: "người dùng", searchHint: "tên, email",
+            entity: "users", deletable: true, singular: "người dùng", searchHint: "tên, email",
             searchText: function (u) { return [u.name, u.email].join(" "); },
             toggle: { off: "locked", on: "active", offLabel: "Đã khóa", onLabel: "Hoạt động", offIcon: "fa-lock-open", onIcon: "fa-lock", offTip: "Mở khóa", onTip: "Khóa tài khoản" },
             filters: [
