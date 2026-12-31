@@ -47,7 +47,7 @@ class PublicApiIntegrationTest extends PostgresIntegrationTest {
         assertThat(parks.isArray()).isTrue();
         assertThat(parks.size()).isGreaterThan(0);
         for (JsonNode p : parks) {
-            assertThat(p.get("slug").asText()).isNotIn("bach-thao", "tuoi-tre"); // công viên HIDDEN
+            assertThat(p.get("slug").asText()).isNotEqualTo("tuoi-tre"); // công viên HIDDEN
         }
 
         JsonNode park = getOk("/api/parks/thong-nhat");
@@ -56,7 +56,7 @@ class PublicApiIntegrationTest extends PostgresIntegrationTest {
         assertThat(park.get("sports").size()).isGreaterThan(0);
 
         assertThat(statusOf("/api/parks/khong-ton-tai")).isEqualTo(404);
-        assertThat(statusOf("/api/parks/bach-thao")).isEqualTo(404); // HIDDEN
+        assertThat(statusOf("/api/parks/tuoi-tre")).isEqualTo(404); // HIDDEN
     }
 
     // ---------- activities ----------

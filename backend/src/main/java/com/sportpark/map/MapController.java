@@ -25,7 +25,6 @@ public class MapController {
             @RequestParam(required = false) String q,
             @RequestParam(required = false) List<String> sport,
             @RequestParam(required = false) List<String> park,
-            @RequestParam(required = false) String district,
             @RequestParam(required = false) String level,
             @RequestParam(required = false) Integer minCost,
             @RequestParam(required = false) Integer maxCost,
@@ -36,7 +35,7 @@ public class MapController {
             @RequestParam(required = false) Integer minPeople,
             @RequestParam(required = false) Integer maxPeople,
             @RequestParam(defaultValue = "false") boolean upcoming) {
-        return mapService.markers(ActivityFilter.of(q, sport, park, district, level, minCost, maxCost,
+        return mapService.markers(ActivityFilter.of(q, sport, park, level, minCost, maxCost,
                 from, to, timeFrom, timeTo, minPeople, maxPeople, upcoming));
     }
 }

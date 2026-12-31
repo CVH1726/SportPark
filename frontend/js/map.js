@@ -23,6 +23,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // Điểm đánh dấu lấy từ backend (GET /api/map/markers): vẽ lần đầu sau khi dữ liệu về
     PublicData.whenReady(["map"], function () {
         applyMapFilters(false);
+        focusActivityFromUrl();
     });
 
     // Trên màn hình nhỏ, mặc định thu gọn thanh bên để thấy bản đồ
@@ -354,6 +355,24 @@ function loadKeywordFromUrl() {
     }
 }
 
+// Marker đang vẽ, tra theo id hoạt động
+let markersByActivityId = {};
+
+// Đi từ trang Hoạt động sang (map.html?activity=<id>): phóng tới đúng điểm và mở khung thông tin
+function focusActivityFromUrl() {
+    const id = parseInt(new URLSearchParams(window.location.search).get("activity"), 10);
+    if (!id || !fullMap) {
+        return;
+    }
+    const marker = markersByActivityId[id];
+    if (!marker) {
+        showToast("Hoạt động này chưa có vị trí trên bản đồ.");
+        return;
+    }
+    fullMap.setView(marker.getLatLng(), 17, { animate: false });
+    marker.openPopup();
+}
+
 // Hiển thị các điểm đánh dấu lên bản đồ
 function drawFullMapMarkers(locationItems, shouldFit) {
     if (!fullMap || !fullMarkersLayer) {
@@ -361,6 +380,7 @@ function drawFullMapMarkers(locationItems, shouldFit) {
     }
 
     fullMarkersLayer.clearLayers();
+    markersByActivityId = {};
     const bounds = [];
 
     locationItems.forEach(function (spot) {
@@ -378,11 +398,13 @@ function drawFullMapMarkers(locationItems, shouldFit) {
                 <strong>${spot.name}</strong><br>
                 <span>${spot.address}</span><br>
                 <small>Môn: <b>${spot.sport}</b> • ${costText}</small><br>
-                <small>Giờ: ${spot.startHour} - ${spot.endHour} • Tối đa ${spot.maxPeople} người</small>
+                <small>Giờ: ${spot.startHour} - ${spot.endHour} • Tối đa ${spot.maxPeople} người</small><br>
+                <a href="activity.html#activity-${spot.id}" class="map-popup-link">Xem hoạt động <i class="fa-solid fa-arrow-right"></i></a>
             </div>
         `);
 
         fullMarkersLayer.addLayer(marker);
+        markersByActivityId[spot.id] = marker;
         bounds.push([spot.lat, spot.lng]);
     });
 
@@ -542,9 +564,9 @@ function applyMapFilters(showToastMsg) {
 
         const matchKeyword =
             (keyword === "") ||
-            spot.name.toLowerCase().includes(keyword) ||
-            spot.sport.toLowerCase().includes(keyword) ||
-            spot.address.toLowerCase().includes(keyword);
+            vnNorm(spot.name).includes(vnNorm(keyword)) ||
+            vnNorm(spot.sport).includes(vnNorm(keyword)) ||
+            vnNorm(spot.address).includes(vnNorm(keyword));
 
         return (
             matchSport && matchLocation && matchMinCost && matchMaxCost &&

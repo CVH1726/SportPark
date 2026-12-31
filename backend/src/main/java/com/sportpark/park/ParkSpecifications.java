@@ -16,7 +16,7 @@ final class ParkSpecifications {
     private ParkSpecifications() {
     }
 
-    static Specification<Park> publicSearch(String keyword, List<String> sportCodes, String district, String ward) {
+    static Specification<Park> publicSearch(String keyword, List<String> sportCodes, String ward) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             predicates.add(cb.equal(root.get("status"), PublishStatus.VISIBLE));
@@ -24,11 +24,10 @@ final class ParkSpecifications {
             if (keyword != null) {
                 String pattern = QueryParams.likePattern(keyword);
                 predicates.add(cb.or(
-                        cb.like(cb.lower(root.<String>get("name")), pattern, '\\'),
-                        cb.like(cb.lower(root.<String>get("address")), pattern, '\\')));
-            }
-            if (district != null) {
-                predicates.add(cb.equal(cb.lower(root.<String>get("district")), district.toLowerCase()));
+                        cb.like(QueryParams.unaccent(cb, root.<String>get("name")), pattern, '\\'),
+                        cb.like(QueryParams.unaccent(cb, root.<String>get("address")), pattern, '\\'),
+                        cb.like(QueryParams.unaccent(cb, root.<String>get("ward")), pattern, '\\'),
+                        cb.like(QueryParams.unaccent(cb, root.<String>get("description")), pattern, '\\')));
             }
             if (ward != null) {
                 predicates.add(cb.equal(cb.lower(root.<String>get("ward")), ward.toLowerCase()));

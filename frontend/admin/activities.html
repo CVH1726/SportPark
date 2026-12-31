@@ -37,7 +37,7 @@
         const parkChoices = function () { return AdminStore.get("parks").map(function (p) { return { value: p.slug, label: p.name }; }); };
 
         AdminUI.crudPage({
-            entity: "activities", needs: ["parks"], singular: "hoạt động", searchHint: "tên, công viên, người tổ chức",
+            entity: "activities", deletable: true, needs: ["parks"], singular: "hoạt động", searchHint: "tên, công viên, người tổ chức",
             searchText: function (a) { return [a.title, a.park, a.organizer, a.sport].join(" "); },
             filters: [
                 { id: "sport", type: "select", icon: "fa-dumbbell", label: "Môn thể thao", allLabel: "Tất cả môn", options: sportOptions,

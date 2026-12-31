@@ -213,3 +213,8 @@ const Api = (function () {
         logoutRequest: logoutRequest
     };
 })();
+
+// So khớp chuỗi không phân biệt hoa thường và dấu tiếng Việt: "cau giay" khớp "Cầu Giấy"
+function vnNorm(text) {
+    return String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase();
+}

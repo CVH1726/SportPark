@@ -73,9 +73,10 @@ Không cần đăng nhập, chỉ `GET` (trừ `POST /api/contact`). Dữ liệu
 
 | Phương thức | Đường dẫn | Mô tả |
 |---|---|---|
-| GET | `/api/parks` | Danh sách công viên. Lọc: `q`, `sport` (lặp được), `district`, `ward`. `lat`+`lng` để có `distanceKm`; `sort=name\|rating\|distance` |
+| GET | `/api/groups` | Danh sách nhóm. Lọc: `q` (không phân biệt dấu) |
+| GET | `/api/parks` | Danh sách công viên. Lọc: `q`, `sport` (lặp được), `ward`. `lat`+`lng` để có `distanceKm`; `sort=name\|rating\|distance` |
 | GET | `/api/parks/{slug}` | Chi tiết công viên (kèm tiện ích, môn thể thao) |
-| GET | `/api/activities` | Danh sách hoạt động, phân trang (`page` từ 0, `size` mặc định 12, tối đa 100). Lọc: `q`, `sport`, `park` (slug), `district`, `level`, `minCost`, `maxCost`, `from`, `to` (yyyy-MM-dd), `timeFrom`, `timeTo` (HH:mm), `minPeople`, `maxPeople`, `upcoming`. Sắp xếp: `sort=startTime\|cost\|title\|maxParticipants`, `order=asc\|desc` |
+| GET | `/api/activities` | Danh sách hoạt động, phân trang (`page` từ 0, `size` mặc định 12, tối đa 100). Lọc: `q`, `sport`, `park` (slug), `level`, `minCost`, `maxCost`, `from`, `to` (yyyy-MM-dd), `timeFrom`, `timeTo` (HH:mm), `minPeople`, `maxPeople`, `upcoming`. Sắp xếp: `sort=startTime\|cost\|title\|maxParticipants`, `order=asc\|desc` |
 | GET | `/api/activities/{id}` | Chi tiết hoạt động (kèm số người đã được duyệt) |
 | GET | `/api/news` | Tin tức mới nhất trước, phân trang. Lọc: `category`, `q` |
 | GET | `/api/news/{id}` | Bài viết đầy đủ (`paragraphs`) |

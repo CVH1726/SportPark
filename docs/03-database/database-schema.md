@@ -93,7 +93,6 @@ Công viên
 | `id` | `bigint` | Không | identity | PK | Khóa chính |
 | `slug` | `character varying(100)` | Không |  | UQ | Định danh trên URL |
 | `name` | `character varying(150)` | Không |  |  | Tên |
-| `district` | `character varying(100)` | Có |  |  |  |
 | `ward` | `character varying(100)` | Có |  |  |  |
 | `address` | `character varying(255)` | Có |  |  |  |
 | `open_hours` | `character varying(100)` | Có |  |  |  |

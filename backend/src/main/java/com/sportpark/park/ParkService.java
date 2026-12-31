@@ -20,7 +20,7 @@ public class ParkService {
     }
 
     /** Lọc công viên; có lat + lng thì tính distanceKm. sort: name | rating | distance. */
-    public List<ParkDto> list(String keyword, List<String> sports, String district, String ward,
+    public List<ParkDto> list(String keyword, List<String> sports, String ward,
                               Double lat, Double lng, String sort) {
         Comparator<ParkDto> order = switch (sort) {
             case "name" -> Comparator.comparing(ParkDto::name);
@@ -28,7 +28,7 @@ public class ParkService {
             case "distance" -> Comparator.comparing(ParkDto::distanceKm, Comparator.nullsLast(Comparator.naturalOrder()));
             default -> throw ApiException.badRequest("Tham số 'sort' không hợp lệ.");
         };
-        return parkRepository.findAll(ParkSpecifications.publicSearch(keyword, sports, district, ward)).stream()
+        return parkRepository.findAll(ParkSpecifications.publicSearch(keyword, sports, ward)).stream()
                 .map(p -> ParkDto.from(p, distanceKm(lat, lng, p.getLatitude(), p.getLongitude())))
                 .sorted(order)
                 .toList();

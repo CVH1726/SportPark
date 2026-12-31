@@ -628,9 +628,9 @@
             const matched = allGroups.filter(function (grp) {
                 const matchKeyword =
                     keyword === "" ||
-                    grp.name.toLowerCase().includes(keyword) ||
-                    grp.park.toLowerCase().includes(keyword) ||
-                    grp.description.toLowerCase().includes(keyword);
+                    vnNorm(grp.name).includes(vnNorm(keyword)) ||
+                    vnNorm(grp.park).includes(vnNorm(keyword)) ||
+                    vnNorm(grp.description).includes(vnNorm(keyword));
 
                 const matchSport =
                     selectedSport === "all" ||
@@ -1045,7 +1045,7 @@
             const roleFilter = document.getElementById("gmMemberRole").value;
 
             const list = g.memberList.filter(function (m) {
-                return (roleFilter === "all" || m.role === roleFilter) && (kw === "" || m.name.toLowerCase().includes(kw));
+                return (roleFilter === "all" || m.role === roleFilter) && (kw === "" || vnNorm(m.name).includes(vnNorm(kw)));
             }).sort(function (a, b) { return GM_ROLE_ORDER[a.role] - GM_ROLE_ORDER[b.role]; });
 
             if (list.length === 0) {
@@ -1585,7 +1585,7 @@
             const kw = document.getElementById("jmMemberSearch").value.trim().toLowerCase();
             const roleFilter = document.getElementById("jmMemberRole").value;
             const list = g.memberList.filter(function (m) {
-                return (roleFilter === "all" || m.role === roleFilter) && (kw === "" || m.name.toLowerCase().includes(kw));
+                return (roleFilter === "all" || m.role === roleFilter) && (kw === "" || vnNorm(m.name).includes(vnNorm(kw)));
             }).sort(function (a, b) { return GM_ROLE_ORDER[a.role] - GM_ROLE_ORDER[b.role]; });
 
             let html = list.length === 0

@@ -20,6 +20,36 @@ public class AdminController {
         this.service = service;
     }
 
+    @DeleteMapping("/activities/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteActivity(@PathVariable Long id) {
+        service.deleteActivity(id);
+    }
+
+    @DeleteMapping("/parks/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePark(@PathVariable Long id) {
+        service.deletePark(id);
+    }
+
+    @DeleteMapping("/news/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteNews(@PathVariable Long id) {
+        service.deleteNews(id);
+    }
+
+    @DeleteMapping("/users/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteUser(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable Long id) {
+        service.deleteUser(me.id(), id);
+    }
+
+    @DeleteMapping("/groups/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteGroup(@PathVariable Long id) {
+        service.deleteGroup(id);
+    }
+
     @GetMapping("/activities")
     public List<ActivityRow> activities() {
         return service.activities();

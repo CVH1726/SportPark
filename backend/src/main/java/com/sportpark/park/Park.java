@@ -44,8 +44,6 @@ public class Park extends AuditedEntity {
     @Column(nullable = false, length = 150)
     private String name;
 
-    @Column(length = 100)
-    private String district;
 
     @Column(length = 100)
     private String ward;

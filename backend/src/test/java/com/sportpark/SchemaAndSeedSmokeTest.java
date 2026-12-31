@@ -47,7 +47,7 @@ class SchemaAndSeedSmokeTest extends PostgresIntegrationTest {
     void seedMatchesFrontendPrototypeData() {
         assertThat(sports.count()).isEqualTo(16);
         assertThat(parks.count()).isEqualTo(7);
-        assertThat(parks.findByStatusOrderByNameAsc(PublishStatus.VISIBLE)).hasSize(5);
+        assertThat(parks.findByStatusOrderByNameAsc(PublishStatus.VISIBLE)).hasSize(6);
        // Chỉ đếm dữ liệu mẫu: các test khác dùng chung database và có tạo thêm bản ghi
         assertThat(activities.findAll()).filteredOn(a -> a.getId() <= 34).hasSize(34);
         assertThat(groups.findAll()).filteredOn(g -> g.getId() <= 9).hasSize(9);

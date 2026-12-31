@@ -38,7 +38,7 @@
             return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear();
         }
         AdminUI.crudPage({
-            entity: "news", singular: "tin tức", searchHint: "tiêu đề, chuyên mục",
+            entity: "news", deletable: true, singular: "tin tức", searchHint: "tiêu đề, chuyên mục",
             searchText: function (n) { return [n.title, n.category, n.summary].join(" "); },
             filters: [
                 { id: "cat", type: "select", icon: "fa-tag", label: "Chuyên mục", allLabel: "Mọi chuyên mục",

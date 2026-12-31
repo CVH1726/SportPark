@@ -5,6 +5,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Expression;
+import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -106,10 +109,21 @@ public final class QueryParams {
     /**
      * Mẫu cho LIKE "chứa từ khóa" không phân biệt hoa thường; ký tự đặc biệt của LIKE (% _ \) được thoát
      * để người dùng gõ "50%" không bị hiểu là ký tự đại diện. Dùng cùng ký tự thoát '\\'.
-     * Lưu ý: tìm kiếm có phân biệt dấu tiếng Việt ("cau" không khớp "cầu").
+     * Không phân biệt dấu tiếng Việt: cột so sánh cần được bọc bằng {@link #unaccent}.
      */
+    public static String stripAccents(String text) {
+        return Normalizer.normalize(text.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "")
+                .replace('đ', 'd');
+    }
+
+    /** lower + unaccent (extension của PostgreSQL) cho một cột chuỗi. */
+    public static Expression<String> unaccent(CriteriaBuilder cb, Expression<String> column) {
+        return cb.function("unaccent", String.class, cb.lower(column));
+    }
+
     public static String likePattern(String keyword) {
-        String escaped = keyword.toLowerCase(Locale.ROOT)
+        String escaped = stripAccents(keyword)
                 .replace("\\", "\\\\")
                 .replace("%", "\\%")
                 .replace("_", "\\_");

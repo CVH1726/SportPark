@@ -13,7 +13,6 @@ import java.util.List;
 public record ParkDto(
         String slug,
         String name,
-        String district,
         String ward,
         String address,
         String openHours,
@@ -37,7 +36,6 @@ public record ParkDto(
         return new ParkDto(
                 park.getSlug(),
                 park.getName(),
-                park.getDistrict(),
                 park.getWard(),
                 park.getAddress(),
                 park.getOpenHours(),

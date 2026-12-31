@@ -80,7 +80,6 @@ const PublicData = (function () {
     function toPark(dto) {
         return {
             slug: dto.slug,
-            district: esc(dto.district),
             ward: esc(dto.ward),
             name: esc(dto.name),
             address: esc(dto.address),
@@ -159,7 +158,6 @@ const PublicData = (function () {
             name: esc(marker.parkName + " - " + marker.title),
             sport: marker.sportCode,
             park: esc(marker.parkName),
-            district: esc(marker.district),
             date: start ? start.isoDate : "",
             startHour: start ? start.time : "",
             endHour: end ? end.time : "",

@@ -53,7 +53,7 @@ public class SecurityConfig {
                                 "/api/news", "/api/news/{id}",
                                 "/api/map/markers").permitAll()
                         // Chưa có controller tương ứng (thuộc các phần sau); giữ nguyên như cũ
-                        .requestMatchers(HttpMethod.GET, "/api/sports", "/api/groups", "/api/groups/{id}", "/api/site-info").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/avatars/{key}", "/api/sports", "/api/groups", "/api/groups/{id}", "/api/site-info").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/contact").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())

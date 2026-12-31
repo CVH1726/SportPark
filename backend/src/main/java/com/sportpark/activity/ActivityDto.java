@@ -34,7 +34,7 @@ public record ActivityDto(
         String imageUrl,
         String status) {
 
-    public record ParkRef(String slug, String name, String district, String ward, String address) {
+    public record ParkRef(String slug, String name, String ward, String address) {
     }
 
     public record GroupRef(Long id, String name) {
@@ -46,8 +46,7 @@ public record ActivityDto(
                 a.getId(),
                 a.getTitle(),
                 SportDto.from(a.getSport()),
-                new ParkRef(a.getPark().getSlug(), a.getPark().getName(), a.getPark().getDistrict(),
-                        a.getPark().getWard(), a.getPark().getAddress()),
+                new ParkRef(a.getPark().getSlug(), a.getPark().getName(), a.getPark().getWard(), a.getPark().getAddress()),
                 a.getGroup() == null ? null : new GroupRef(a.getGroup().getId(), a.getGroup().getName()),
                 a.getMeetingPoint(),
                 a.getOrganizer().getFullName(),

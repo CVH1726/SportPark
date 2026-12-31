@@ -76,6 +76,16 @@ const AdminStore = (function () {
             }
             await load([entity]);
         },
+        // Xóa lần lượt; mục nào bị máy chủ từ chối thì trả về lý do
+        remove: async function (entity, ids) {
+            const errors = [];
+            for (const id of ids) {
+                try { await Api.del("/admin/" + entity + "/" + Number(id)); }
+                catch (error) { errors.push({ id: String(id), message: error.message }); }
+            }
+            await load([entity]);
+            return errors;
+        },
         setStatus: async function (entity, ids, off) {
             await Api.patch("/admin/" + entity + "/status", { ids: ids.map(Number), off: off });
             await load([entity]);
@@ -252,7 +262,7 @@ const AdminUI = (function () {
         // ----- Lọc / sắp xếp -----
         function passesFilters(item) {
             const q = state.keyword.trim().toLowerCase();
-            if (q && !String(cfg.searchText(item)).toLowerCase().includes(q)) { return false; }
+            if (q && !vnNorm(cfg.searchText(item)).includes(vnNorm(q))) { return false; }
             if (state.status === "visible" && isOff(item)) { return false; }
             if (state.status === "off" && !isOff(item)) { return false; }
             for (const f of filters) {
@@ -311,6 +321,7 @@ const AdminUI = (function () {
             bar.innerHTML = `<strong>Đã chọn ${n} ${esc(cfg.singular)}</strong><span class="spacer"></span>
                 <button class="ad-btn sm" data-bulk="on"><i class="fa-solid ${toggle.offIcon}"></i> ${esc(toggle.offTip)}</button>
                 <button class="ad-btn sm" data-bulk="off"><i class="fa-solid ${toggle.onIcon}"></i> ${esc(toggle.onTip)}</button>
+                ${cfg.deletable ? '<button class="ad-btn sm" data-bulk="delete" style="color:#f87171;"><i class="fa-solid fa-trash"></i> Xóa</button>' : ""}
                 <button class="ad-btn sm" data-bulk="clear">Bỏ chọn</button>`;
         }
 
@@ -354,6 +365,7 @@ const AdminUI = (function () {
                         <td><div class="actions">
                             <button class="ad-btn sm" data-act="edit" data-id="${id}" title="Sửa"><i class="fa-solid fa-pen"></i></button>
                             ${item.status === "cancelled" ? "" : `<button class="ad-btn sm" data-act="toggle" data-id="${id}" title="${off ? toggle.offTip : toggle.onTip}"><i class="fa-solid ${off ? toggle.offIcon : toggle.onIcon}"></i></button>`}
+                            ${cfg.deletable ? `<button class="ad-btn sm" data-act="delete" data-id="${id}" title="Xóa" style="color:#f87171;"><i class="fa-solid fa-trash"></i></button>` : ""}
                         </div></td></tr>`;
                 }).join("");
             }
@@ -472,6 +484,22 @@ const AdminUI = (function () {
             }).catch(showError);
         }
 
+        async function removeItems(ids) {
+            const one = ids.length === 1 ? list().find(function (x) { return idOf(x) === String(ids[0]); }) : null;
+            const what = one ? cfg.singular + ' "' + (one.name || one.title) + '"' : ids.length + " " + cfg.singular;
+            if (!window.confirm("Xóa vĩnh viễn " + what + "? Thao tác này không thể hoàn tác.")) { return; }
+            try {
+                const errors = await AdminStore.remove(cfg.entity, ids);
+                state.selected = new Set();
+                render();
+                const done = ids.length - errors.length;
+                if (errors.length === 0) { toast("Đã xóa " + done + " " + cfg.singular); }
+                else { window.alert("Đã xóa " + done + "/" + ids.length + ".\n" + errors.map(function (e) { return e.message; }).join("\n")); }
+            } catch (error) {
+                showError(error);
+            }
+        }
+
         // ----- Sự kiện -----
         function setValue(el) {
             const id = el.dataset.flt;
@@ -494,6 +522,7 @@ const AdminUI = (function () {
         function bulkChange(act) {
             if (act === "clear") { state.selected = new Set(); render(); return; }
             const ids = Array.from(state.selected);
+            if (act === "delete") { removeItems(ids); return; }
             changeStatus(ids, act === "off", "Đã cập nhật " + ids.length + " " + cfg.singular);
         }
 
@@ -526,6 +555,7 @@ const AdminUI = (function () {
             const item = all.find(function (x) { return idOf(x) === btn.dataset.id; });
             if (!item) { return; }
             if (btn.dataset.act === "edit") { openForm(item); }
+            if (btn.dataset.act === "delete") { removeItems([item.id]); }
             if (btn.dataset.act === "toggle") {
                 const off = !isOff(item);
                 changeStatus([item.id], off, "Đã chuyển sang: " + (off ? toggle.offLabel : toggle.onLabel));

@@ -406,7 +406,6 @@ Danh sách công viên đang hiển thị (không phân trang). **Quyền:** Cô
 |---|---|---|
 | `q` | string | Tên hoặc địa chỉ |
 | `sport` | string, lặp được | Có ít nhất một môn |
-| `district` | string |  |
 | `ward` | string |  |
 | `lat, lng` | number | Có cả hai thì tính `distanceKm` |
 | `sort` | name / rating / distance | Mặc định name |
@@ -418,8 +417,7 @@ Response:
   {
     "slug": "thong-nhat",
     "name": "Công viên Thống Nhất",
-    "district": "Hai Bà Trưng",
-    "ward": "Lê Đại Hành",
+    "ward": "Phường Hai Bà Trưng",
     "address": "354 Lê Duẩn",
     "openHours": "05:00 - 22:00",
     "areaSize": "50 ha",
@@ -458,8 +456,7 @@ Response:
 {
   "slug": "thong-nhat",
   "name": "Công viên Thống Nhất",
-  "district": "Hai Bà Trưng",
-  "ward": "Lê Đại Hành",
+  "ward": "Phường Hai Bà Trưng",
   "address": "354 Lê Duẩn",
   "openHours": "05:00 - 22:00",
   "areaSize": "50 ha",
@@ -496,7 +493,6 @@ Tìm hoạt động `VISIBLE`. **Quyền:** Công khai. **Thành công:** 200.
 | `q` | string | Từ khóa trong tiêu đề, tên công viên, tên/mã môn (phân biệt dấu) |
 | `sport` | string, lặp được | Mã môn: `?sport=cầu lông&sport=chạy bộ` |
 | `park` | string, lặp được | Slug công viên |
-| `district` | string | Quận (không phân biệt hoa thường) |
 | `level` | enum | BEGINNER, INTERMEDIATE, ADVANCED, ALL_LEVELS; kết quả luôn gồm cả ALL_LEVELS |
 | `minCost, maxCost` | int ≥ 0 | Khoảng chi phí (VND) |
 | `from, to` | yyyy-MM-dd | Khoảng ngày bắt đầu, gồm cả `to` |
@@ -525,8 +521,7 @@ Response:
       "park": {
         "slug": "thong-nhat",
         "name": "Công viên Thống Nhất",
-        "district": "Hai Bà Trưng",
-        "ward": "Lê Đại Hành",
+        "ward": "Phường Hai Bà Trưng",
         "address": "354 Lê Duẩn"
       },
       "group": null,
@@ -577,8 +572,7 @@ Response:
   "park": {
     "slug": "thong-nhat",
     "name": "Công viên Thống Nhất",
-    "district": "Hai Bà Trưng",
-    "ward": "Lê Đại Hành",
+    "ward": "Phường Hai Bà Trưng",
     "address": "354 Lê Duẩn"
   },
   "group": null,
@@ -613,7 +607,6 @@ Lỗi: **404** Không có hoặc bị ẩn.
 | `q` | string | Từ khóa trong tiêu đề, tên công viên, tên/mã môn (phân biệt dấu) |
 | `sport` | string, lặp được | Mã môn: `?sport=cầu lông&sport=chạy bộ` |
 | `park` | string, lặp được | Slug công viên |
-| `district` | string | Quận (không phân biệt hoa thường) |
 | `level` | enum | BEGINNER, INTERMEDIATE, ADVANCED, ALL_LEVELS; kết quả luôn gồm cả ALL_LEVELS |
 | `minCost, maxCost` | int ≥ 0 | Khoảng chi phí (VND) |
 | `from, to` | yyyy-MM-dd | Khoảng ngày bắt đầu, gồm cả `to` |
@@ -635,7 +628,6 @@ Response:
       "color": "#10b981",
       "parkSlug": "thong-nhat",
       "parkName": "Công viên Thống Nhất",
-      "district": "Hai Bà Trưng",
       "address": "354 Lê Duẩn",
       "latitude": 21.0167,
       "longitude": 105.8445,
@@ -760,8 +752,7 @@ Response:
         "park": {
           "slug": "thong-nhat",
           "name": "Công viên Thống Nhất",
-          "district": "Hai Bà Trưng",
-          "ward": "Lê Đại Hành",
+          "ward": "Phường Hai Bà Trưng",
           "address": "354 Lê Duẩn"
         },
         "group": null,
@@ -800,8 +791,7 @@ Response:
         "park": {
           "slug": "thong-nhat",
           "name": "Công viên Thống Nhất",
-          "district": "Hai Bà Trưng",
-          "ward": "Lê Đại Hành",
+          "ward": "Phường Hai Bà Trưng",
           "address": "354 Lê Duẩn"
         },
         "group": null,
@@ -868,8 +858,7 @@ Response:
   "park": {
     "slug": "thong-nhat",
     "name": "Công viên Thống Nhất",
-    "district": "Hai Bà Trưng",
-    "ward": "Lê Đại Hành",
+    "ward": "Phường Hai Bà Trưng",
     "address": "354 Lê Duẩn"
   },
   "group": null,
@@ -927,8 +916,7 @@ Response:
   "park": {
     "slug": "thong-nhat",
     "name": "Công viên Thống Nhất",
-    "district": "Hai Bà Trưng",
-    "ward": "Lê Đại Hành",
+    "ward": "Phường Hai Bà Trưng",
     "address": "354 Lê Duẩn"
   },
   "group": null,
@@ -1122,8 +1110,7 @@ Response:
       "park": {
         "slug": "thong-nhat",
         "name": "Công viên Thống Nhất",
-        "district": "Hai Bà Trưng",
-        "ward": "Lê Đại Hành",
+        "ward": "Phường Hai Bà Trưng",
         "address": "354 Lê Duẩn"
       },
       "group": null,
@@ -1419,8 +1406,7 @@ Response:
         "park": {
           "slug": "thong-nhat",
           "name": "Công viên Thống Nhất",
-          "district": "Hai Bà Trưng",
-          "ward": "Lê Đại Hành",
+          "ward": "Phường Hai Bà Trưng",
           "address": "354 Lê Duẩn"
         },
         "group": null,
@@ -1735,7 +1721,6 @@ Response:
     "id": 1,
     "name": "Công viên Thử",
     "ward": "Phường A",
-    "district": "Quận B",
     "address": "Số 1",
     "openHours": "05:00 - 22:00",
     "areaSize": "2 ha",
@@ -1769,7 +1754,6 @@ Request:
 {
   "name": "Công viên Thử",
   "ward": "Phường A",
-  "district": "Quận B",
   "address": "Số 1",
   "openHours": "05:00 - 22:00",
   "areaSize": "2 ha",
@@ -1795,7 +1779,6 @@ Response:
   "id": 1,
   "name": "Công viên Thử",
   "ward": "Phường A",
-  "district": "Quận B",
   "address": "Số 1",
   "openHours": "05:00 - 22:00",
   "areaSize": "2 ha",
@@ -1828,7 +1811,6 @@ Request:
 {
   "name": "Công viên Thử",
   "ward": "Phường A",
-  "district": "Quận B",
   "address": "Số 1",
   "openHours": "05:00 - 22:00",
   "areaSize": "2 ha",
@@ -1854,7 +1836,6 @@ Response:
   "id": 1,
   "name": "Công viên Thử",
   "ward": "Phường A",
-  "district": "Quận B",
   "address": "Số 1",
   "openHours": "05:00 - 22:00",
   "areaSize": "2 ha",
@@ -2301,3 +2282,7 @@ Id không tồn tại bị bỏ qua, vẫn trả 204.
 ---
 
 [⬅️ Sơ đồ hoạt động và trạng thái](activity-diagrams.md) · [Sơ đồ tuần tự ➡️](sequence-diagrams.md)
+
+## Xóa (ADMIN)
+
+`DELETE /api/admin/{activities|parks|groups|news|users}/{id}` trả 204; 404 nếu không tồn tại; 409 nếu công viên còn hoạt động/nhóm, hoặc người dùng còn tổ chức hoạt động/làm trưởng nhóm, hoặc tự xóa chính mình.

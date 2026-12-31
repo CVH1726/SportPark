@@ -36,19 +36,16 @@ public final class ActivitySpecifications {
             if (f.keyword() != null) {
                 String pattern = QueryParams.likePattern(f.keyword());
                 ps.add(cb.or(
-                        cb.like(cb.lower(root.<String>get("title")), pattern, '\\'),
-                        cb.like(cb.lower(park.<String>get("name")), pattern, '\\'),
-                        cb.like(cb.lower(sport.<String>get("name")), pattern, '\\'),
-                        cb.like(cb.lower(sport.<String>get("code")), pattern, '\\')));
+                        cb.like(QueryParams.unaccent(cb, root.<String>get("title")), pattern, '\\'),
+                        cb.like(QueryParams.unaccent(cb, park.<String>get("name")), pattern, '\\'),
+                        cb.like(QueryParams.unaccent(cb, sport.<String>get("name")), pattern, '\\'),
+                        cb.like(QueryParams.unaccent(cb, sport.<String>get("code")), pattern, '\\')));
             }
             if (!f.sports().isEmpty()) {
                 ps.add(sport.<String>get("code").in(f.sports()));
             }
             if (!f.parks().isEmpty()) {
                 ps.add(park.<String>get("slug").in(f.parks()));
-            }
-            if (f.district() != null) {
-                ps.add(cb.equal(cb.lower(park.<String>get("district")), f.district().toLowerCase()));
             }
             if (f.level() != null) {
                 // Hoạt động "mọi trình độ" phù hợp với bất kỳ trình độ nào (giống bộ lọc ở frontend)

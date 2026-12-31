@@ -127,7 +127,7 @@ function renderFeaturedParks() {
                     </div>
                     <div class="card-body">
                         <h3 class="card-title-white">${park.name}</h3>
-                        <p class="card-location"><i class="fa-solid fa-location-dot"></i> ${park.ward || park.district || ''}</p>
+                        <p class="card-location"><i class="fa-solid fa-location-dot"></i> ${park.ward || ''}</p>
                         <p class="card-desc">${park.description}</p>
                         <div class="park-sport-chips">${sportsHtml}</div>
                     </div>

@@ -125,8 +125,8 @@
         // Gắn sự kiện cho các ô lọc và ô tìm kiếm chung trên header
         function setupParkFilterEvents() {
             const keywordInput = document.getElementById("parkKeywordInput");
-            const districtSelect = document.getElementById("parkWardSelect");
-            populateWardOptions(districtSelect);
+            const wardSelect = document.getElementById("parkWardSelect");
+            populateWardOptions(wardSelect);
             const sportSelect = document.getElementById("parkSportSelect");
             const crowdSelect = document.getElementById("parkCrowdSelect");
             const distanceSelect = document.getElementById("parkDistanceSelect");
@@ -135,8 +135,8 @@
             if (keywordInput) {
                 keywordInput.addEventListener("input", filterAndRenderParks);
             }
-            if (districtSelect) {
-                districtSelect.addEventListener("change", filterAndRenderParks);
+            if (wardSelect) {
+                wardSelect.addEventListener("change", filterAndRenderParks);
             }
             if (sportSelect) {
                 sportSelect.addEventListener("change", filterAndRenderParks);
@@ -173,7 +173,7 @@
             });
         }
 
-        // Lọc danh sách công viên theo từ khóa, quận/xã, môn thể thao, mức độ đông đúc và khoảng cách
+        // Lọc danh sách công viên theo từ khóa, phường/xã, môn thể thao, mức độ đông đúc và khoảng cách
         function filterAndRenderParks() {
             const keyword = document.getElementById("parkKeywordInput").value.trim().toLowerCase();
             const selectedWard = document.getElementById("parkWardSelect").value;
@@ -186,12 +186,12 @@
             const matchedParks = parksList.filter(function (park) {
                 const matchKeyword =
                     keyword === "" ||
-                    park.name.toLowerCase().includes(keyword) ||
-                    (park.ward && park.ward.toLowerCase().includes(keyword)) ||
-                    (park.address && park.address.toLowerCase().includes(keyword)) ||
-                    park.description.toLowerCase().includes(keyword);
+                    vnNorm(park.name).includes(vnNorm(keyword)) ||
+                    (park.ward && vnNorm(park.ward).includes(vnNorm(keyword))) ||
+                    (park.address && vnNorm(park.address).includes(vnNorm(keyword))) ||
+                    vnNorm(park.description).includes(vnNorm(keyword));
 
-                const matchDistrict =
+                const matchWard =
                     selectedWard === "all" ||
                     park.ward === selectedWard;
 
@@ -212,7 +212,7 @@
                     maxDistance === null ||
                     (typeof park.distanceKm === "number" && park.distanceKm <= maxDistance);
 
-                return matchKeyword && matchDistrict && matchSport && matchCrowd && matchDistance;
+                return matchKeyword && matchWard && matchSport && matchCrowd && matchDistance;
             });
 
             renderParksGrid(matchedParks);
@@ -262,7 +262,7 @@
                             </div>
                             <div class="card-body">
                                 <div class="card-top-meta">
-                                    <span class="card-district">${park.ward || park.district || ""}</span>
+                                    <span class="card-district">${park.ward || ""}</span>
                                     <span class="member-count"><i class="fa-solid fa-route" style="color: var(--accent-orange);"></i> ${park.distanceKm} km • ${park.crowdLabel}</span>
                                 </div>
                                 <h3 class="card-title-white">${park.name}</h3>
