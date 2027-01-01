@@ -71,6 +71,11 @@ body {
 header {
     background-color: var(--bg-card);
     border-bottom: 1px solid var(--border-color);
+}
+
+/* Ghim tiêu đề + thanh menu ở đầu màn hình khi cuộn trang.
+   Đặt sticky trên khung bao ngoài (cao bằng cả body) thay vì trên thẻ header. */
+#shared-header {
     position: sticky;
     top: 0;
     z-index: 1000;
